@@ -1,0 +1,119 @@
+const authService = require('../services/authService');
+const ApiResponse = require('../utils/apiResponse');
+const asyncHandler = require('../utils/asyncHandler');
+
+/**
+ * Handle student registration request
+ */
+const register = asyncHandler(async (req, res) => {
+  const result = await authService.register(req.body);
+  return ApiResponse.success(
+    res,
+    result,
+    'Student registration successful. Welcome aboard!',
+    201,
+  );
+});
+
+/**
+ * Handle login request
+ */
+const login = asyncHandler(async (req, res) => {
+  const {email, password} = req.body;
+  const result = await authService.login(email, password);
+  return ApiResponse.success(
+    res,
+    result,
+    'Login successful. Welcome back!',
+  );
+});
+
+/**
+ * Handle logout request
+ */
+const logout = asyncHandler(async (req, res) => {
+  const {refreshToken} = req.body;
+  await authService.logout(refreshToken);
+  return ApiResponse.success(
+    res,
+    null,
+    'Logout successful.',
+  );
+});
+
+/**
+ * Handle token refresh request
+ */
+const refresh = asyncHandler(async (req, res) => {
+  const {refreshToken} = req.body;
+  const result = await authService.refresh(refreshToken);
+  return ApiResponse.success(
+    res,
+    result,
+    'Access token successfully refreshed.',
+  );
+});
+
+/**
+ * Get current authenticated user profile
+ */
+const getMe = asyncHandler(async (req, res) => {
+  const user = await authService.getMe(req.user.id);
+  const userObj = {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    tenantId: user.tenantId ? user.tenantId.toString() : null,
+    avatarUrl: user.avatarUrl,
+    createdAt: user.createdAt,
+  };
+  return ApiResponse.success(
+    res,
+    userObj,
+    'User profile retrieved successfully.',
+  );
+});
+
+/**
+ * Update current authenticated user profile metadata
+ */
+const updateMe = asyncHandler(async (req, res) => {
+  const updatedUser = await authService.updateProfile(req.user.id, req.body);
+  const userObj = {
+    id: updatedUser._id.toString(),
+    name: updatedUser.name,
+    email: updatedUser.email,
+    role: updatedUser.role,
+    tenantId: updatedUser.tenantId ? updatedUser.tenantId.toString() : null,
+    avatarUrl: updatedUser.avatarUrl,
+  };
+  return ApiResponse.success(
+    res,
+    userObj,
+    'Profile successfully updated.',
+  );
+});
+
+/**
+ * Change current authenticated user's password
+ */
+const changePassword = asyncHandler(async (req, res) => {
+  const {oldPassword, newPassword} = req.body;
+  await authService.changePassword(req.user.id, oldPassword, newPassword);
+  return ApiResponse.success(
+    res,
+    null,
+    'Password changed successfully.',
+  );
+});
+
+module.exports = {
+  register,
+  login,
+  logout,
+  refresh,
+  getMe,
+  updateMe,
+  changePassword,
+};
