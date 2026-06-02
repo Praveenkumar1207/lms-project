@@ -1,0 +1,201 @@
+const {Enrolment} = require('../models');
+const {Course} = require('../models');
+const {User} = require('../models');
+const ApiError = require('../utils/apiError');
+
+const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
+  // 1. Fetch course by id (we will enforce tenant scoping based on course.saleScope)
+  const course = await Course.findById(courseId);
+  if (!course || course.isDeleted) {
+    throw new ApiError(404, 'Course not found.');
+  }
+
+  if (course.status !== 'published') {
+    throw new ApiError(400, 'Cannot enrol in an unpublished course.');
+  }
+
+  // 2. Verify student exists and has student role (student may belong to another tenant)
+  const student = await User.findOne({_id: studentId, role: 'student', isActive: true});
+  if (!student) {
+    throw new ApiError(404, 'Student user account not found or is suspended.');
+  }
+
+  // eslint-disable-next-line
+  // 3. Enforce sale scope: if course.saleScope is 'tenant', only students from same tenant can enroll
+  if (course.saleScope === 'tenant') {
+    if (!student.tenantId || student.tenantId.toString() !== course.tenantId.toString()) {
+      throw new ApiError(403, 'This course is restricted to users of the owning organization.');
+    }
+  }
+
+  // Determine enrolment tenant (student's tenant)
+  const enrolmentTenantId = student.tenantId ? student.tenantId.toString() : null;
+
+  // 4. Check for existing enrolment (active/completed/dropped) scoped to student's tenant
+  let enrolment = await Enrolment.findOne({studentId, courseId, tenantId: enrolmentTenantId});
+  if (enrolment) {
+    if (enrolment.status === 'active' || enrolment.status === 'completed') {
+      throw new ApiError(409, 'Student is already enrolled in this course.');
+    }
+    // Re-activate dropped enrolment
+    enrolment.status = 'active';
+    enrolment.droppedAt = null;
+    enrolment.enrolledBy = enrolledBy;
+    enrolment.enrolledAt = new Date();
+    await enrolment.save();
+    return enrolment;
+  }
+
+  // 4. Create new enrolment
+  enrolment = await Enrolment.create({
+    tenantId: enrolmentTenantId,
+    courseId,
+    studentId,
+    enrolledBy,
+    status: 'active',
+  });
+
+  return enrolment;
+};
+
+const dropEnrolment = async (tenantId, studentId, courseId) => {
+  const enrolment = await Enrolment.findOne({studentId, courseId, tenantId});
+  if (!enrolment || enrolment.status === 'dropped') {
+    throw new ApiError(404, 'No active enrolment found to drop.');
+  }
+
+  enrolment.status = 'dropped';
+  enrolment.droppedAt = new Date();
+  await enrolment.save();
+
+  return enrolment;
+};
+
+const listStudentEnrolments = async (tenantId, studentId) => {
+  return Enrolment.find({tenantId, studentId, status: {$ne: 'dropped'}})
+    .populate({
+      path: 'courseId',
+      select: 'title description thumbnailUrl difficulty totalLessons',
+      populate: {
+        path: 'teacherId',
+        select: 'name avatarUrl',
+      },
+    })
+    .sort({enrolledAt: -1});
+};
+
+const listCourseStudents = async (tenantId, courseId, page = 1, limit = 20) => {
+  const skip = (page - 1) * limit;
+
+  const query = {tenantId, courseId, status: {$ne: 'dropped'}};
+
+  const total = await Enrolment.countDocuments(query);
+  const enrolments = await Enrolment.find(query)
+    .populate('studentId', 'name email avatarUrl')
+    .sort({enrolledAt: -1})
+    .skip(skip)
+    .limit(limit);
+
+  return {
+    enrolments,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  };
+};
+
+const bulkEnrol = async (tenantId, courseId, studentIds, enrolledBy) => {
+  // 1. Verify course
+  const course = await Course.findOne({_id: courseId, tenantId, isDeleted: false});
+  if (!course) {
+    throw new ApiError(404, 'Course not found.');
+  }
+
+  const results = {
+    enrolled: [],
+    skipped: [],
+    failed: [],
+  };
+
+  for (const studentId of studentIds) {
+    try {
+      // Check if student exists
+      // eslint-disable-next-line
+      const student = await User.findOne({_id: studentId, tenantId, role: 'student', isActive: true});
+      if (!student) {
+        results.failed.push({studentId, reason: 'Invalid or inactive student account'});
+        continue;
+      }
+
+      // Try enroling
+      let enrolment = await Enrolment.findOne({studentId, courseId, tenantId});
+      if (enrolment) {
+        if (enrolment.status === 'active' || enrolment.status === 'completed') {
+          results.skipped.push({studentId, reason: 'Already enrolled'});
+          continue;
+        }
+        enrolment.status = 'active';
+        enrolment.droppedAt = null;
+        enrolment.enrolledBy = enrolledBy;
+        await enrolment.save();
+        results.enrolled.push(enrolment);
+      } else {
+        enrolment = await Enrolment.create({
+          tenantId,
+          courseId,
+          studentId,
+          enrolledBy,
+          status: 'active',
+        });
+        results.enrolled.push(enrolment);
+      }
+    } catch (err) {
+      results.failed.push({studentId, reason: err.message});
+    }
+  }
+
+  return results;
+};
+
+const listTenantEnrolments = async (tenantId, page = 1, limit = 20) => {
+  const skip = (page - 1) * limit;
+  const total = await Enrolment.countDocuments({tenantId});
+  const enrolments = await Enrolment.find({tenantId})
+    .populate('studentId', 'name email avatarUrl')
+    .populate('courseId', 'title description thumbnailUrl')
+    .sort({enrolledAt: -1})
+    .skip(skip)
+    .limit(limit);
+
+  return {
+    enrolments,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  };
+};
+
+const dropEnrolmentById = async (tenantId, enrolmentId) => {
+  const enrolment = await Enrolment.findOne({_id: enrolmentId, tenantId});
+  if (!enrolment || enrolment.status === 'dropped') {
+    throw new ApiError(404, 'Enrolment not found or already dropped.');
+  }
+
+  enrolment.status = 'dropped';
+  enrolment.droppedAt = new Date();
+  await enrolment.save();
+
+  return enrolment;
+};
+
+module.exports = {
+  enrol,
+  dropEnrolment,
+  listStudentEnrolments,
+  listCourseStudents,
+  bulkEnrol,
+  listTenantEnrolments,
+  dropEnrolmentById,
+};
