@@ -10,6 +10,7 @@ export const API_PATHS = {
     CHANGE_PASSWORD: '/auth/me/change-password',
   },
   PUBLIC_TENANTS: '/tenants/public',
+  STATS: '/stats',
 
   SUPERADMIN: {
     TENANTS: '/admin/tenants',
