@@ -37,8 +37,9 @@ router.use('/', certificateRoutes);
 router.use('/', announcementRoutes);
 router.use('/media', mediaRoutes);
 router.use('/', statsRoutes);
-// Public tenant registration (freelancers)
+// Public tenant endpoints
 router.post('/tenants/register', publicTenantController.registerTenant);
+router.get('/tenants/public', publicTenantController.getPublicTenants);
 
 // Health check endpoint
 router.get('/', (req, res) => {

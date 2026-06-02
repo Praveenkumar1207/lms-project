@@ -33,6 +33,16 @@ const registerTenant = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, {accessToken, refreshToken, tenantId: tenant._id, userId: newAdmin._id}, 'Tenant and admin registered successfully.', 201);
 });
 
+/**
+ * Public endpoint to fetch active tenants for registration dropdown.
+ */
+const getPublicTenants = asyncHandler(async (req, res) => {
+  const {Tenant} = require('../models');
+  const tenants = await Tenant.find({ status: 'active' }).select('name slug -_id');
+  return ApiResponse.success(res, tenants, 'Active tenants retrieved successfully.', 200);
+});
+
 module.exports = {
   registerTenant,
+  getPublicTenants,
 };
