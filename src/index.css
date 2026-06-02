@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+:root {
+  /* Switched to dark color-scheme for native browser elements */
+  color-scheme: dark;
+
+  /* "Obsidian & Amber" Theme Palette */
+  --primary: #0cdeed;
+  /* Amber 500 - Main CTA */
+  --primary-hover: #1be7e0;
+  /* Amber 600 */
+  --accent: #16d7f9;
+  /* Orange 500 - Highlight/Progress */
+  --accent-hover: #1ac4ee;
+  /* Orange 600 */
+  --accent-light: rgba(249, 115, 22, 0.15);
+
+  --success: #10b981;
+  --success-light: rgba(16, 185, 129, 0.1);
+  --warning: #f59e0b;
+  --warning-light: rgba(245, 158, 11, 0.1);
+  --danger: #ef4444;
+  --danger-light: rgba(239, 68, 68, 0.1);
+
+  --surface: #18181b;
+  /* Zinc 900 - Cards/Wrappers */
+  --surface2: #09090b;
+  /* Deep Black - Base Background */
+  --surface3: #27272a;
+  /* Zinc 800 - Hover surfaces */
+
+  --border: #27272a;
+  /* Zinc 800 */
+  --border2: #3f3f46;
+  /* Zinc 700 */
+
+  --text1: #fafafa;
+  /* Purest White/Zinc 50 - Primary Headings & Text */
+  --text2: #d4d4d8;
+  /* Zinc 300 - Secondary Text */
+  --text3: #a1a1aa;
+  /* Zinc 400 - Muted Details */
+
+  --font: "Sora", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
+  --sidebar-w: 220px;
+}
+
+@theme inline {
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
+  --color-warning: var(--warning);
+  --color-warning-light: var(--warning-light);
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-surface3: var(--surface3);
+  --color-border: var(--border);
+  --color-border2: var(--border2);
+  --color-text1: var(--text1);
+  --color-text2: var(--text2);
+  --color-text3: var(--text3);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r);
+  --radius-lg: var(--r-lg);
+}
+
+* {
+  box-sizing: border-box;
+  /* Hide scrollbar for IE, Edge and Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--surface2);
+  color: var(--text1);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* =========================================
+   Ant Design Dark Mode Overrides
+   Ensures standard components match the new theme
+========================================= */
+.ant-form-item-label > label {
+  color: var(--text2) !important;
+  font-weight: 500;
+}
+
+.ant-input,
+.ant-input-password {
+  background-color: var(--surface2) !important;
+  border-color: var(--border) !important;
+  color: var(--text1) !important;
+}
+
+.ant-input:focus,
+.ant-input-password:focus,
+.ant-input-focused {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-light) !important;
+}
+
+.ant-input::placeholder {
+  color: var(--text3) !important;
+}
+
+.ant-input-password-icon {
+  color: var(--text3) !important;
+}
+
+.ant-btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #09090b !important;
+  /* Dark text on Amber button for high contrast */
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px 0 rgba(245, 158, 11, 0.25) !important;
+  /* Amber glow */
+  transition: all 0.2s ease-in-out !important;
+}
+
+.ant-btn-primary:hover {
+  background-color: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35) !important;
+}
+
+.ant-alert-error {
+  background-color: var(--danger-light) !important;
+  border-color: var(--danger) !important;
+}
+
+.ant-alert-error .ant-alert-message {
+  color: var(--text1) !important;
+}
+
+.ant-alert-icon {
+  color: var(--danger) !important;
+}
+
+/* Modal Overrides */
+.ant-modal-content,
+.ant-modal-header {
+  background-color: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.ant-modal-title {
+  color: var(--text1) !important;
+  background-color: transparent !important;
+}
+
+.ant-modal-close {
+  color: var(--text3) !important;
+}
+
+.ant-modal-close:hover {
+  color: var(--text1) !important;
+  background-color: var(--surface3) !important;
+}
+
+/* Table Overrides */
+.ant-table,
+.ant-table-wrapper {
+  background: transparent !important;
+  color: var(--text2) !important;
+}
+
+.ant-table-thead > tr > th {
+  background-color: var(--surface3) !important;
+  color: var(--text1) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+
+.ant-table-tbody > tr > td {
+  background-color: var(--surface) !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text2) !important;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: var(--surface3) !important;
+}
+
+.ant-table-empty .ant-table-placeholder {
+  background-color: var(--surface) !important;
+}
+
+/* Select Overrides */
+.ant-select-selector {
+  background-color: var(--surface2) !important;
+  border-color: var(--border) !important;
+  color: var(--text1) !important;
+}
+
+.ant-select-dropdown {
+  background-color: var(--surface3) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.ant-select-item {
+  color: var(--text2) !important;
+}
+
+.ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+  background-color: var(--surface) !important;
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background-color: var(--surface) !important;
+  color: var(--primary) !important;
+}
+
+.ant-select-arrow {
+  color: var(--text3) !important;
+}
+
+/* Pagination Overrides */
+.ant-pagination-item {
+  background-color: var(--surface2) !important;
+  border-color: var(--border) !important;
+}
+
+.ant-pagination-item a {
+  color: var(--text2) !important;
+}
+
+.ant-pagination-item-active {
+  border-color: var(--primary) !important;
+}
+
+.ant-pagination-item-active a {
+  color: var(--primary) !important;
+}
+
+.ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination-next .ant-pagination-item-link {
+  background-color: var(--surface2) !important;
+  border-color: var(--border) !important;
+  color: var(--text2) !important;
+}
+
+.ant-pagination-disabled .ant-pagination-item-link {
+  color: var(--text3) !important;
+  border-color: var(--border) !important;
+}
