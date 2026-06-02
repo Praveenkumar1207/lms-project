@@ -4,7 +4,7 @@ import {setAuthStore} from '../services/api';
 import authReducer, {
   clearCredentials,
   setCredentials,
-} from '../features/loginAndSignUp/authSlice';
+} from '../features/auth/authSlice';
 
 export const store = configureStore({
   reducer: {

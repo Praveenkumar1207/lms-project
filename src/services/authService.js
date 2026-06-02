@@ -66,3 +66,7 @@ export const updateProfile = (data) => {
 export const changePassword = (passwords) => {
   return api.put('/auth/change-password', passwords);
 };
+
+export const getPublicTenants = () => {
+  return api.get('/tenants/public');
+};

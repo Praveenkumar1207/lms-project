@@ -8,13 +8,13 @@ import {
   TEACHER_ROUTES,
   TENANT_ADMIN_ROUTES,
 } from '../constants/routes';
-import LoginPage from '../features/loginAndSignUp/LoginPage';
-import RegisterPage from '../features/loginAndSignUp/RegisterPage';
+import LoginPage from '../features/auth/LoginPage';
+import RegisterPage from '../features/auth/RegisterPage';
 import {PlaceholderPage} from './routePlaceholders';
-import TenantDashboardPage from '../features/tenantAdmin/tenantAdmin';
+import TenantDashboardPage from '../features/tenantAdmin/DashboardPage';
 import SuperAdminDashboardPage from '../features/superadmin/SuperAdminDashboardPage';
-import EducatorPage from '../features/educator/Educatorpage';
-import UserPage from '../features/user/userPage';
+import EducatorPage from '../features/educator/EducatorPage';
+import UserPage from '../features/user/UserPage';
 const page = (eyebrow, title, description) => (
   <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
 );

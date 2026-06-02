@@ -4,7 +4,7 @@ import {Route, Routes} from 'react-router-dom';
 import {Spin} from 'antd';
 
 import {getMe} from './services/authService';
-import {clearCredentials, setCredentials} from './features/loginAndSignUp/authSlice';
+import {clearCredentials, setCredentials} from './features/auth/authSlice';
 import {
   authRoutes,
   publicRoutes,
