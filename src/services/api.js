@@ -1,0 +1,90 @@
+import axios from 'axios';
+
+// Create a custom axios instance
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Request Interceptor: Attach access token to headers
+api.interceptors.request.use(
+    (config) => {
+    // You can read the token from localStorage or your Redux store
+    // Ensure you store the token securely upon login
+      const accessToken = localStorage.getItem('accessToken');
+      if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`;
+      }
+      return config;
+    },
+    (error) => {
+      return Promise.reject(error);
+    },
+);
+
+let authStore = null;
+let authActions = null;
+
+export const setAuthStore = (store, actions) => {
+  authStore = store;
+  authActions = actions;
+};
+
+// Response Interceptor: Handle errors and potentially refresh tokens globally
+api.interceptors.response.use(
+    (response) => response.data,
+    async (error) => {
+      const originalRequest = error.config;
+
+      // Handle 401 Unauthorized (Token expiry)
+      if (error.response?.status === 401 && !originalRequest._retry) {
+        originalRequest._retry = true;
+        try {
+          const refreshToken = localStorage.getItem('refreshToken');
+          if (refreshToken) {
+            const res = await axios.post(`${api.defaults.baseURL}/auth/refresh`,
+                {refreshToken});
+            const {accessToken, refreshToken: newRefreshToken, user} = res.data.data;
+
+            localStorage.setItem('accessToken', accessToken);
+            localStorage.setItem('refreshToken', newRefreshToken);
+
+            if (authStore && authActions) {
+              authStore.dispatch(authActions.setCredentials({user, accessToken, refreshToken: newRefreshToken}));
+            }
+
+            // Retry the original request
+            api.defaults.headers.common['Authorization'] =
+            `Bearer ${accessToken}`;
+            return api(originalRequest);
+          }
+        } catch (refreshError) {
+        // If refresh fails, log the user out
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          if (authStore && authActions) {
+            authStore.dispatch(authActions.clearCredentials());
+          }
+          window.location.href = '/login';
+          return Promise.reject(refreshError);
+        }
+      }
+
+      // Pass the error back down to the calling service
+      return Promise.reject(error?.response?.data || error);
+    },
+);
+
+export const getStoredAccessToken = () => localStorage.getItem('accessToken');
+export const setStoredTokens = ({accessToken, refreshToken}) => {
+  if (accessToken) localStorage.setItem('accessToken', accessToken);
+  if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+};
+export const clearStoredTokens = () => {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+};
+
+export default api;
