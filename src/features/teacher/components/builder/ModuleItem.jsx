@@ -12,7 +12,7 @@ import {
 } from '@ant-design/icons';
 import LessonItem from './LessonItem';
 import AddLessonModal from './AddLessonModal';
-import {useModuleLessons} from '../hooks/useModuleLessons';
+import {useModuleLessons} from '../../hooks/useModuleLessons';
 
 function ModuleItem({
   moduleObj,

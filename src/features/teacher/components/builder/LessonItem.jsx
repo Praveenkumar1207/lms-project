@@ -12,7 +12,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import {useNavigate, useParams} from 'react-router-dom';
-import {TEACHER_ROUTES} from '../../../constants/routes';
+import {TEACHER_ROUTES} from '../../../../constants/routes';
 
 function LessonItem({
   lesson,

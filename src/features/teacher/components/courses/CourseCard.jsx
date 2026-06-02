@@ -7,7 +7,7 @@ import {
   TeamOutlined,
   BookOutlined,
 } from '@ant-design/icons';
-import {TEACHER_ROUTES} from '../../../constants/routes';
+import {TEACHER_ROUTES} from '../../../../constants/routes';
 
 function CourseCard({course, onEdit}) {
   const navigate = useNavigate();

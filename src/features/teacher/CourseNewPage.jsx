@@ -8,7 +8,7 @@ import {
 } from '@ant-design/icons';
 import {createCourse, getCategories} from '../../services/courseService';
 import {TEACHER_ROUTES} from '../../constants/routes';
-import {fieldRules} from './components/CourseFormRules';
+import {fieldRules} from './components/courses/CourseFormRules';
 
 function CourseNewPage() {
   const navigate = useNavigate();

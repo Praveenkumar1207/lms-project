@@ -8,8 +8,8 @@ import {
   SyncOutlined,
 } from '@ant-design/icons';
 import {getCourses, getCategories} from '../../services/courseService';
-import CourseCard from './components/CourseCard';
-import CoursesFilterBar from './components/CoursesFilterBar';
+import CourseCard from './components/courses/CourseCard';
+import CoursesFilterBar from './components/courses/CoursesFilterBar';
 import {TEACHER_ROUTES} from '../../constants/routes';
 
 function CoursesPage() {

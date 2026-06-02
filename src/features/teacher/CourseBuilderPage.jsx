@@ -2,8 +2,8 @@ import React from 'react';
 import {useParams, useNavigate} from 'react-router-dom';
 import {Button, Spin} from 'antd';
 import {ArrowLeftOutlined, PlusOutlined, BookOutlined} from '@ant-design/icons';
-import ModuleItem from './components/ModuleItem';
-import AddModuleModal from './components/AddModuleModal';
+import ModuleItem from './components/builder/ModuleItem';
+import AddModuleModal from './components/builder/AddModuleModal';
 import {TEACHER_ROUTES} from '../../constants/routes';
 import {useCourseBuilder} from './hooks/useCourseBuilder';
 

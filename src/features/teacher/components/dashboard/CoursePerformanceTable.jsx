@@ -2,7 +2,7 @@ import React from 'react';
 import {Table, Tag, Progress, Button} from 'antd';
 import {EditOutlined, BuildOutlined, TeamOutlined} from '@ant-design/icons';
 import {useNavigate} from 'react-router-dom';
-import {TEACHER_ROUTES} from '../../../constants/routes';
+import {TEACHER_ROUTES} from '../../../../constants/routes';
 
 function CoursePerformanceTable({courseStats}) {
   const navigate = useNavigate();

@@ -8,8 +8,8 @@ import {
   SyncOutlined,
 } from '@ant-design/icons';
 import {getStats} from '../../services/statsService';
-import StatsOverview from './components/StatsOverview';
-import CoursePerformanceTable from './components/CoursePerformanceTable';
+import StatsOverview from './components/dashboard/StatsOverview';
+import CoursePerformanceTable from './components/dashboard/CoursePerformanceTable';
 import {TEACHER_ROUTES} from '../../constants/routes';
 
 function DashboardPage() {
