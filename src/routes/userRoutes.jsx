@@ -8,6 +8,7 @@ import {PlaceholderPage} from './routePlaceholders';
 import EducatorPage from '../features/teacher/DashboardPage';
 import CoursesPage from '../features/teacher/CoursesPage';
 import CourseNewPage from '../features/teacher/CourseNewPage';
+import CourseBuilderPage from '../features/teacher/CourseBuilderPage';
 import UserPage from '../features/student/DashboardPage';
 
 const page = (eyebrow, title, description) => (
@@ -37,7 +38,7 @@ export const teacherRoutes = [
   },
   {
     path: TEACHER_ROUTES.COURSE_BUILD,
-    element: page('Teacher', 'Course Builder', 'Manage modules and lessons.'),
+    element: <CourseBuilderPage />,
   },
   {
     path: TEACHER_ROUTES.LESSON_EDIT,
