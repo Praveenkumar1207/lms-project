@@ -81,6 +81,7 @@ const listCourseStudents = asyncHandler(async (req, res) => {
     req.params.courseId,
     page,
     limit,
+    req.user.role,
   );
   return ApiResponse.success(res, result, 'Course roster list retrieved successfully.');
 });

@@ -67,14 +67,17 @@ const createLesson = async (tenantId, courseId, moduleId, data) => {
   return lesson;
 };
 
-const getLesson = async (tenantId, courseId, moduleId, lessonId) => {
-  const lesson = await Lesson.findOne({
+const getLesson = async (tenantId, courseId, moduleId, lessonId, userRole) => {
+  const query = {
     _id: lessonId,
     moduleId,
     courseId,
-    tenantId,
     isDeleted: false,
-  });
+  };
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
+  const lesson = await Lesson.findOne(query);
 
   if (!lesson) {
     throw new ApiError(404, 'Lesson not found.');
@@ -160,13 +163,21 @@ const reorderLessons = async (tenantId, courseId, moduleId, orderedLessonIds) =>
   return Lesson.find({moduleId, courseId, tenantId, isDeleted: false}).sort({order: 1});
 };
 
-const listLessons = async (tenantId, courseId, moduleId) => {
-  const moduleObj = await Module.findOne({_id: moduleId, courseId, tenantId, isDeleted: false});
+const listLessons = async (tenantId, courseId, moduleId, userRole) => {
+  const moduleQuery = {_id: moduleId, courseId, isDeleted: false};
+  if (userRole !== 'superadmin') {
+    moduleQuery.tenantId = tenantId;
+  }
+  const moduleObj = await Module.findOne(moduleQuery);
   if (!moduleObj) {
     throw new ApiError(404, 'Module not found.');
   }
 
-  return Lesson.find({moduleId, courseId, tenantId, isDeleted: false}).sort({order: 1});
+  const lessonQuery = {moduleId, courseId, isDeleted: false};
+  if (userRole !== 'superadmin') {
+    lessonQuery.tenantId = tenantId;
+  }
+  return Lesson.find(lessonQuery).sort({order: 1});
 };
 
 module.exports = {

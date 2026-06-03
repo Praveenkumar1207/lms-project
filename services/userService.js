@@ -248,6 +248,52 @@ const getTenantUser = async (tenantId, userId) => {
 };
 
 /**
+ * Update any user's profile details and association (Super Admin only)
+ * @param {string} userId
+ * @param {Object} data - { name, email, role, tenantId }
+ * @returns {Promise<Object>} Updated User
+ */
+const updateUser = async (userId, data) => {
+  const {name, email, role, tenantId} = data;
+  const updates = {};
+
+  if (name !== undefined) updates.name = name;
+  if (role !== undefined) updates.role = role;
+
+  if (email !== undefined) {
+    const existing = await User.findOne({email, _id: {$ne: userId}, isDeleted: false});
+    if (existing) {
+      throw new ApiError(400, 'Email address is already in use.');
+    }
+    updates.email = email;
+  }
+
+  if (tenantId !== undefined) {
+    if (tenantId === null || tenantId === '') {
+      updates.tenantId = null;
+    } else {
+      const tenant = await Tenant.findById(tenantId);
+      if (!tenant) {
+        throw new ApiError(404, 'Organisation not found.');
+      }
+      updates.tenantId = tenantId;
+    }
+  }
+
+  const user = await User.findByIdAndUpdate(
+    userId,
+    updates,
+    {new: true, runValidators: true},
+  ).populate('tenantId', 'name slug');
+
+  if (!user) {
+    throw new ApiError(404, 'User not found.');
+  }
+
+  return user;
+};
+
+/**
  * List all users capable of being educators (teachers and tenantadmins) in a tenant
  * @param {string} tenantId
  * @returns {Promise<Array>} List of user documents
@@ -271,5 +317,6 @@ module.exports = {
   listTenantUsers,
   getTenantUser,
   getUserStatus,
+  updateUser,
   listTenantEducators,
 };

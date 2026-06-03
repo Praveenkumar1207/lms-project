@@ -83,6 +83,18 @@ const courseSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    tenantName: {
+      type: String,
+      default: '',
+    },
+    teacherName: {
+      type: String,
+      default: '',
+    },
+    educatorNames: {
+      type: [String],
+      default: [],
+    },
     publishedAt: {
       type: Date,
       default: null,

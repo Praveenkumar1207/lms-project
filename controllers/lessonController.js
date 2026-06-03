@@ -82,6 +82,7 @@ const getLesson = asyncHandler(async (req, res) => {
     req.params.courseId,
     req.params.moduleId,
     req.params.lessonId,
+    req.user.role,
   );
   return ApiResponse.success(res, lesson, 'Lesson details retrieved successfully.');
 });
@@ -153,6 +154,7 @@ const listLessons = asyncHandler(async (req, res) => {
     req.user.tenantId,
     req.params.courseId,
     req.params.moduleId,
+    req.user.role,
   );
   return ApiResponse.success(res, lessons, 'Module lessons retrieved successfully.');
 });

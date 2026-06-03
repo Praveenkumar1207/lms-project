@@ -37,7 +37,7 @@ const listCourses = asyncHandler(async (req, res) => {
 const getCourse = asyncHandler(async (req, res) => {
   // If preloaded by a middleware, use it
   // eslint-disable-next-line
-  const course = req.resource || await courseService.getCourse(req.user.tenantId, req.params.courseId);
+  const course = req.resource || await courseService.getCourse(req.user.tenantId, req.params.courseId, req.user.role);
   return ApiResponse.success(res, course, 'Course details retrieved successfully.');
 });
 

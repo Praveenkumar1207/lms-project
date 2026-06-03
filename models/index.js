@@ -13,6 +13,7 @@ const QuizAttempt = require('./quizAttempt');
 const Certificate = require('./certificate');
 const Announcement = require('./announcement');
 const MediaAsset = require('./mediaAsset');
+const AuditLog = require('./auditLog');
 
 module.exports = {
   Tenant,
@@ -30,4 +31,5 @@ module.exports = {
   Certificate,
   Announcement,
   MediaAsset,
+  AuditLog,
 };

@@ -31,8 +31,12 @@ const createQuiz = async (tenantId, courseId, data) => {
   return quiz;
 };
 
-const listQuizzes = async (tenantId, courseId) => {
-  const quizzes = await Quiz.find({courseId, tenantId}).sort({createdAt: -1}).lean();
+const listQuizzes = async (tenantId, courseId, userRole) => {
+  const query = {courseId};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
+  const quizzes = await Quiz.find(query).sort({createdAt: -1}).lean();
   const quizIds = quizzes.map((q) => q._id);
   const counts = await Question.aggregate([
     {$match: {quizId: {$in: quizIds}}},
@@ -45,8 +49,12 @@ const listQuizzes = async (tenantId, courseId) => {
   return quizzes.map((q) => ({...q, totalQuestions: countMap[q._id.toString()] || 0}));
 };
 
-const getQuiz = async (tenantId, quizId, isStudent = false) => {
-  const quiz = await Quiz.findOne({_id: quizId, tenantId});
+const getQuiz = async (tenantId, quizId, isStudent = false, userRole) => {
+  const query = {_id: quizId};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
+  const quiz = await Quiz.findOne(query);
   if (!quiz) {
     throw new ApiError(404, 'Quiz not found.');
   }
