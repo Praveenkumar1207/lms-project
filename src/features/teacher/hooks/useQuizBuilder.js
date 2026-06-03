@@ -59,7 +59,11 @@ export function useQuizBuilder(courseId) {
   const handleCreateQuiz = async (data) => {
     setSubmitting(true);
     try {
-      const res = await createQuiz(courseId, data);
+      const payload = {
+        ...data,
+        passMark: parseInt(data.passMark || 60, 10),
+      };
+      const res = await createQuiz(courseId, payload);
       const created = res?.data ?? res;
       setQuizzes((prev) => [...prev, created]);
       message.success('Quiz created successfully.');

@@ -37,8 +37,24 @@ function NewQuizModal({open, loading, onSubmit, onCancel}) {
         <Form.Item name="description" label="Description (optional)">
           <Input.TextArea rows={3} placeholder="Brief description of this quiz..." className="rounded-md" />
         </Form.Item>
-        <Form.Item name="passingScore" label="Passing Score (%)">
-          <Input type="number" min={0} max={100} defaultValue={60} className="rounded-md" />
+        <Form.Item
+          name="passMark"
+          label="Passing Score (%)"
+          initialValue={60}
+          rules={[
+            {required: true, message: 'Passing score is required'},
+            {
+              validator: (_, value) => {
+                const val = parseInt(value, 10);
+                if (isNaN(val) || val < 0 || val > 100) {
+                  return Promise.reject(new Error('Passing score must be between 0 and 100'));
+                }
+                return Promise.resolve();
+              },
+            },
+          ]}
+        >
+          <Input type="number" min={0} max={100} className="rounded-md" />
         </Form.Item>
       </Form>
     </Modal>
