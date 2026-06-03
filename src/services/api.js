@@ -3,19 +3,19 @@ import axios from 'axios';
 // Create a custom axios instance
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
-// Request Interceptor: Attach access token to headers
+// Request Interceptor: Attach access token and set Content-Type dynamically
 api.interceptors.request.use(
     (config) => {
-    // You can read the token from localStorage or your Redux store
-    // Ensure you store the token securely upon login
       const accessToken = localStorage.getItem('accessToken');
       if (accessToken) {
         config.headers.Authorization = `Bearer ${accessToken}`;
+      }
+      // Let axios auto-detect Content-Type for FormData (multipart/form-data),
+      // otherwise default to application/json for plain object payloads.
+      if (!(config.data instanceof FormData)) {
+        config.headers['Content-Type'] = config.headers['Content-Type'] || 'application/json';
       }
       return config;
     },
