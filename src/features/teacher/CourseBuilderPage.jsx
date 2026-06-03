@@ -4,6 +4,7 @@ import {Button, Spin} from 'antd';
 import {ArrowLeftOutlined, PlusOutlined, BookOutlined} from '@ant-design/icons';
 import ModuleItem from './components/builder/ModuleItem';
 import AddModuleModal from './components/builder/AddModuleModal';
+import CourseNavigationTabs from './components/builder/CourseNavigationTabs';
 import {TEACHER_ROUTES} from '../../constants/routes';
 import {useCourseBuilder} from './hooks/useCourseBuilder';
 
@@ -79,6 +80,8 @@ function CourseBuilderPage() {
           Add Module
         </Button>
       </div>
+
+      <CourseNavigationTabs courseId={courseId} activeTab="builder" />
 
       {/* Modules List Container */}
       <div className="flex flex-col gap-4">
