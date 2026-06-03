@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
-import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, Modal, message} from 'antd';
+import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, Modal, Space, message} from 'antd';
 import {
   ArrowLeftOutlined,
   BookOutlined,
@@ -21,7 +21,6 @@ function CourseDetailPage() {
   const navigate = useNavigate();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [previewLesson, setPreviewLesson] = useState(null);
 
   // Sub-resource states
   const [modules, setModules] = useState([]);
@@ -37,6 +36,14 @@ function CourseDetailPage() {
 
   const [announcements, setAnnouncements] = useState([]);
   const [announcementsLoading, setAnnouncementsLoading] = useState(false);
+
+  // Lesson preview state
+  const [previewLesson, setPreviewLesson] = useState(null);
+
+  // Quiz questions preview state
+  const [selectedQuiz, setSelectedQuiz] = useState(null);
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [quizQuestionsLoading, setQuizQuestionsLoading] = useState(false);
 
   // Fetch course general details
   useEffect(() => {
@@ -126,6 +133,20 @@ function CourseDetailPage() {
     }
   };
 
+  const fetchQuizQuestions = async (quizId) => {
+    setQuizQuestionsLoading(true);
+    try {
+      const url = API_PATHS.QUIZZES.QUESTIONS.replace(':quizId', quizId);
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setQuizQuestions(data?.data ?? data ?? []);
+    } catch {
+      message.error('Failed to load quiz questions.');
+    } finally {
+      setQuizQuestionsLoading(false);
+    }
+  };
+
   // Fetch announcements
   const fetchAnnouncements = async () => {
     setAnnouncementsLoading(true);
@@ -202,6 +223,22 @@ function CourseDetailPage() {
       dataIndex: 'isPublished',
       key: 'status',
       render: (pub) => <StatusBadge status={pub ? 'published' : 'draft'} />,
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, record) => (
+        <Button
+          type='link'
+          size='small'
+          onClick={() => {
+            setSelectedQuiz(record);
+            fetchQuizQuestions(record._id);
+          }}
+        >
+          View Questions
+        </Button>
+      ),
     },
   ];
 
@@ -457,6 +494,87 @@ function CourseDetailPage() {
                 )}
               />
             </div>
+          )}
+        </div>
+      </Modal>
+
+      <Modal
+        title={selectedQuiz ? `Questions: ${selectedQuiz.title}` : 'Quiz Questions'}
+        open={!!selectedQuiz}
+        onCancel={() => {
+          setSelectedQuiz(null);
+          setQuizQuestions([]);
+        }}
+        footer={null}
+        width={720}
+        destroyOnClose
+      >
+        <div className='flex flex-col gap-4 mt-4 max-h-[60vh] overflow-y-auto pr-2'>
+          {quizQuestionsLoading ? (
+            <div className='flex justify-center py-8'><Spin size='large' /></div>
+          ) : quizQuestions.length === 0 ? (
+            <Typography.Text className='text-text3 text-center py-4 block'>
+              No questions added to this quiz yet.
+            </Typography.Text>
+          ) : (
+            <List
+              dataSource={quizQuestions}
+              renderItem={(q, index) => (
+                <Card key={q._id} className='border-border bg-surface shadow-sm mb-3' size='small'>
+                  <div className='flex justify-between items-start mb-2'>
+                    <span className='font-semibold text-text1'>
+                      Q{index + 1}. {q.text}
+                    </span>
+                    <Space>
+                      <Tag color='blue' className='m-0 uppercase font-mono text-xs'>{q.type}</Tag>
+                      <Tag color='gold' className='m-0 text-xs'>{q.marks} {q.marks === 1 ? 'Mark' : 'Marks'}</Tag>
+                    </Space>
+                  </div>
+
+                  {/* MCQ options */}
+                  {q.type === 'mcq' && q.options && (
+                    <div className='flex flex-col gap-2 pl-4 mb-2'>
+                      {q.options.map((opt) => {
+                        const isCorrect = opt.label === q.correctOption;
+                        return (
+                          <div
+                            key={opt._id}
+                            className={`p-2 rounded border text-sm ${
+                              isCorrect
+                                ? 'bg-green-500/10 border-green-500/30 text-green-600 font-medium'
+                                : 'border-border text-text2'
+                            }`}
+                          >
+                            <span className='font-bold mr-2'>{opt.label}.</span>
+                            {opt.text}
+                            {isCorrect && <span className='ml-2 text-xs text-green-500'>(Correct Answer)</span>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* True / False answer */}
+                  {q.type === 'true_false' && (
+                    <div className='pl-4 mb-2'>
+                      <span className='text-text2 text-sm'>
+                        Correct Answer:{' '}
+                        <Tag color={q.correctBool ? 'green' : 'red'}>
+                          {q.correctBool ? 'True' : 'False'}
+                        </Tag>
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Explanation */}
+                  {q.explanation && (
+                    <div className='mt-2 p-2 bg-text3/5 rounded text-xs text-text3 border-l-2 border-primary'>
+                      <strong>Explanation:</strong> {q.explanation}
+                    </div>
+                  )}
+                </Card>
+              )}
+            />
           )}
         </div>
       </Modal>
