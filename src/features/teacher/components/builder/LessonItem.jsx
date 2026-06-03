@@ -1,5 +1,5 @@
-import React from 'react';
-import {Button, Tag, Popconfirm} from 'antd';
+import React, {useState} from 'react';
+import {Button, Tag, Popconfirm, Modal} from 'antd';
 import {
   PlayCircleOutlined,
   FileTextOutlined,
@@ -25,6 +25,7 @@ function LessonItem({
 }) {
   const navigate = useNavigate();
   const {courseId} = useParams();
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const getLessonIcon = (type) => {
     switch (type) {
@@ -101,6 +102,18 @@ function LessonItem({
           className="text-text3 hover:text-primary disabled:opacity-20 mr-1.5"
         />
 
+        {lesson.type === 'video' && lesson.videoUrl && (
+          <Button
+            type="text"
+            icon={<PlayCircleOutlined className="text-cyan-400" />}
+            size="small"
+            onClick={() => setPreviewOpen(true)}
+            className="text-text2 hover:text-cyan-400 font-medium mr-1.5"
+          >
+            Play
+          </Button>
+        )}
+
         {/* Content Editing (Sprint 3 Link) */}
         <Button
           type="primary"
@@ -139,6 +152,29 @@ function LessonItem({
           />
         </Popconfirm>
       </div>
+
+      <Modal
+        open={previewOpen}
+        title={`Video Preview: ${lesson.title}`}
+        footer={null}
+        onCancel={() => setPreviewOpen(false)}
+        destroyOnClose
+        centered
+        width={720}
+        className="dark-theme-modal"
+      >
+        <div className={
+          'mt-4 aspect-video bg-black rounded-lg ' +
+          'overflow-hidden flex items-center justify-center'
+        }>
+          <video
+            src={lesson.videoUrl}
+            controls
+            autoPlay
+            className="w-full h-full object-contain"
+          />
+        </div>
+      </Modal>
     </div>
   );
 }

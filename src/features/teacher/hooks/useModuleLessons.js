@@ -51,16 +51,33 @@ export function useModuleLessons(courseId, moduleId, expanded) {
   const handleLessonSubmit = async (values) => {
     setSubmitting(true);
     try {
+      let payload;
+      if (values.video) {
+        payload = new FormData();
+        payload.append('title', values.title);
+        payload.append('type', values.type);
+        payload.append('isFreePreview', String(!!values.isFreePreview));
+        payload.append('video', values.video);
+      } else {
+        payload = {
+          title: values.title,
+          type: values.type,
+          isFreePreview: !!values.isFreePreview,
+        };
+      }
+
       if (editingLesson) {
-        const response = await updateLesson(courseId, moduleId, editingLesson._id, values);
+        const response = await updateLesson(courseId, moduleId, editingLesson._id, payload);
         const updated = response?.data ?? response;
         setLessons((prev) => prev.map((l) => (l._id === editingLesson._id ? updated : l)));
         message.success('Lesson updated successfully.');
       } else {
-        const response = await createLesson(courseId, moduleId, {
-          ...values,
-          order: lessons.length + 1,
-        });
+        if (values.video) {
+          payload.append('order', String(lessons.length + 1));
+        } else {
+          payload.order = lessons.length + 1;
+        }
+        const response = await createLesson(courseId, moduleId, payload);
         const created = response?.data ?? response;
         setLessons((prev) => [...prev, created]);
         message.success('Lesson added successfully.');
