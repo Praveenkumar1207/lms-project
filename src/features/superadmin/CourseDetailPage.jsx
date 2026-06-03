@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
-import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, message} from 'antd';
+import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, Modal, message} from 'antd';
 import {
   ArrowLeftOutlined,
   BookOutlined,
@@ -16,13 +16,12 @@ import PageHeader from '../shared/components/PageHeader';
 import StatusBadge from '../shared/components/StatusBadge';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
 
-const {Panel} = Collapse;
-
 function CourseDetailPage() {
   const {courseId} = useParams();
   const navigate = useNavigate();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [previewLesson, setPreviewLesson] = useState(null);
 
   // Sub-resource states
   const [modules, setModules] = useState([]);
@@ -101,7 +100,7 @@ function CourseDetailPage() {
   const fetchStudents = async () => {
     setStudentsLoading(true);
     try {
-      const url = `${API_PATHS.COURSES.LIST}/${courseId}/students`;
+      const url = API_PATHS.COURSES.STUDENTS.replace(':courseId', courseId);
       const res = await api.get(url);
       const data = res.data ?? res;
       setStudents(data?.data?.enrolments ?? data?.enrolments ?? []);
@@ -269,41 +268,52 @@ function CourseDetailPage() {
               No modules defined for this course.
             </Typography.Text>
           ) : (
-            <Collapse accordion onChange={(activeKeys) => {
-              if (activeKeys.length > 0) {
-                // Collapse can output a string or array depending on mode. We handle both.
-                const activeKey = Array.isArray(activeKeys) ? activeKeys[0] : activeKeys;
-                if (activeKey) fetchLessons(activeKey);
-              }
-            }}>
-              {modules.map((m) => (
-                <Panel header={<span className='font-semibold text-text1'>{m.title}</span>} key={m._id}>
-                  {lessonsLoading[m._id] ? (
-                    <div className='flex justify-center py-4'><Spin size='small' /></div>
-                  ) : (
-                    <List
-                      dataSource={lessonsData[m._id] ?? []}
-                      renderItem={(lesson) => (
-                        <List.Item
-                          className='border-b last:border-0 py-2 border-border flex justify-between items-center'
-                        >
-                          <div>
-                            <span className='font-medium text-text2'>{lesson.title}</span>
-                            <Tag className='ml-2 font-mono uppercase text-xs'>{lesson.type}</Tag>
-                          </div>
-                          {lesson.type === 'video' && (
-                            <span className='text-xs text-text3'>
-                              {Math.round(lesson.videoDuration / 60)} mins
-                            </span>
-                          )}
-                        </List.Item>
-                      )}
-                      locale={{emptyText: 'No lessons inside this module yet.'}}
-                    />
-                  )}
-                </Panel>
-              ))}
-            </Collapse>
+            <Collapse
+              accordion
+              onChange={(activeKeys) => {
+                if (activeKeys.length > 0) {
+                  const activeKey = Array.isArray(activeKeys) ? activeKeys[0] : activeKeys;
+                  if (activeKey) fetchLessons(activeKey);
+                }
+              }}
+              items={modules.map((m) => ({
+                key: m._id,
+                label: <span className='font-semibold text-text1'>{m.title}</span>,
+                children: lessonsLoading[m._id] ? (
+                  <div className='flex justify-center py-4'><Spin size='small' /></div>
+                ) : (
+                  <List
+                    dataSource={lessonsData[m._id] ?? []}
+                    renderItem={(lesson) => (
+                      <List.Item
+                        className='border-b last:border-0 py-2 border-border flex justify-between items-center'
+                        actions={[
+                          <Button
+                            key='preview'
+                            type='link'
+                            size='small'
+                            onClick={() => setPreviewLesson(lesson)}
+                          >
+                            Preview
+                          </Button>,
+                        ]}
+                      >
+                        <div>
+                          <span className='font-medium text-text2'>{lesson.title}</span>
+                          <Tag className='ml-2 font-mono uppercase text-xs'>{lesson.type}</Tag>
+                        </div>
+                        {lesson.type === 'video' && lesson.videoDuration && (
+                          <span className='text-xs text-text3 mr-2'>
+                            {Math.round(lesson.videoDuration / 60)} mins
+                          </span>
+                        )}
+                      </List.Item>
+                    )}
+                    locale={{emptyText: 'No lessons inside this module yet.'}}
+                  />
+                ),
+              }))}
+            />
           )}
         </Card>
       ),
@@ -397,6 +407,59 @@ function CourseDetailPage() {
         onChange={handleTabChange}
         className='font-medium'
       />
+
+      <Modal
+        title={previewLesson?.title ?? 'Lesson Preview'}
+        open={!!previewLesson}
+        onCancel={() => setPreviewLesson(null)}
+        footer={null}
+        width={720}
+        destroyOnClose
+      >
+        <div className='flex flex-col gap-4 mt-4'>
+          {/* Video Player */}
+          {(previewLesson?.type === 'video' || previewLesson?.type === 'mixed') && previewLesson?.videoUrl && (
+            <div className='w-full bg-black rounded-md overflow-hidden aspect-video shadow-md'>
+              <video
+                src={previewLesson.videoUrl}
+                controls
+                controlsList='nodownload'
+                className='w-full h-full object-contain'
+              />
+            </div>
+          )}
+
+          {/* Text Content */}
+          {(previewLesson?.type === 'text' || previewLesson?.type === 'mixed') && previewLesson?.textContent && (
+            <Card className='border-border bg-surface shadow-sm'>
+              <div
+                className='text-text2 overflow-auto max-h-[300px]'
+                style={{whiteSpace: 'pre-wrap'}}
+                dangerouslySetInnerHTML={{__html: previewLesson.textContent}}
+              />
+            </Card>
+          )}
+
+          {/* Resources */}
+          {previewLesson?.resources && previewLesson.resources.length > 0 && (
+            <div className='mt-2'>
+              <span className='font-semibold text-text1 block mb-2'>Lesson Resources:</span>
+              <List
+                size='small'
+                bordered
+                dataSource={previewLesson.resources}
+                renderItem={(item) => (
+                  <List.Item>
+                    <Typography.Link href={item.url} target='_blank' rel='noopener noreferrer'>
+                      {item.label || 'Resource Attachment'}
+                    </Typography.Link>
+                  </List.Item>
+                )}
+              />
+            </div>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }
