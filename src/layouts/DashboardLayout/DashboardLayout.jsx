@@ -1,49 +1,33 @@
-import {Layout} from 'antd';
+import React, {useState} from 'react';
 import {Outlet} from 'react-router-dom';
-
 import Sidebar from './Sidebar';
-import DashboardNavbar from './Navbar';
+import Navbar from './Navbar';
 
-const {Content} = Layout;
-
-/**
- * DashboardLayout
- *
- * The main shell for all authenticated role dashboards:
- *   - SuperAdmin  (/superadmin/*)
- *   - TenantAdmin (/admin/*)
- *   - Teacher     (/teacher/*)
- *   - Student     (/learn/*)
- *
- * Structure:
- *   <Layout>
- *     <Sidebar />          ← collapsible, role-aware nav
- *     <Layout vertical>
- *       <DashboardNavbar />  ← top bar: role badge + user + logout
- *       <Content>
- *         <Outlet />       ← page content rendered here
- *       </Content>
- *     </Layout>
- *   </Layout>
- *
- * DashboardLayout does NOT contain any data-fetching logic.
- * Pages are responsible for their own API calls.
- */
 function DashboardLayout() {
+  const [collapsed, setCollapsed] = useState(false);
+
+  const toggleCollapse = () => {
+    setCollapsed(!collapsed);
+  };
+
   return (
-    <Layout className='h-screen overflow-hidden !bg-surface2'>
-      <Sidebar />
+    <div className="flex h-screen w-full bg-surface2 overflow-hidden">
+      {/* Sidebar Navigation */}
+      <Sidebar collapsed={collapsed} />
 
-      <Layout className='h-screen overflow-hidden !bg-surface2'>
-        <DashboardNavbar />
+      {/* Main Workspace Area */}
+      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+        {/* Navbar Header */}
+        <Navbar collapsed={collapsed} toggleCollapse={toggleCollapse} />
 
-        <Content className='h-[calc(100vh-64px)] overflow-y-auto p-6'>
-          <div className='mx-auto max-w-7xl'>
+        {/* Dynamic Page Content Scroll Wrapper */}
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-surface2">
+          <div className="mx-auto max-w-7xl w-full">
             <Outlet />
           </div>
-        </Content>
-      </Layout>
-    </Layout>
+        </main>
+      </div>
+    </div>
   );
 }
 
