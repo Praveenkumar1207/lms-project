@@ -11,6 +11,11 @@ export const getSuperAdminStats = async () => {
   return response.data;
 };
 
+export const getSystemHealth = async () => {
+  const response = await api.get(API_PATHS.SUPERADMIN.HEALTH);
+  return response.data;
+};
+
 export const getStats = async () => {
   const response = await api.get(API_PATHS.STATS);
   return response.data;

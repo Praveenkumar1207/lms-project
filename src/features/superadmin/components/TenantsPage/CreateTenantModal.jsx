@@ -1,7 +1,7 @@
 import {Form, Input, Modal, Select, message} from 'antd';
 import {useState} from 'react';
 
-import {createTenant} from '../../../services/superAdminService';
+import {createTenant} from '../../../../services/superAdminService';
 
 function CreateTenantModal({isOpen, onClose, onSuccess}) {
   const [form] = Form.useForm();

@@ -7,10 +7,12 @@ import {
   MenuUnfoldOutlined,
   LogoutOutlined,
   UserOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import {clearCredentials} from '../../features/auth/authSlice';
+import {logout as logoutApi} from '../../services/authService';
 import {ROLE_LABELS} from '../../constants/roles';
-import {PUBLIC_ROUTES} from '../../constants/routes';
+import {PUBLIC_ROUTES, SHARED_ROUTES} from '../../constants/routes';
 
 function Navbar({collapsed, toggleCollapse}) {
   const dispatch = useDispatch();
@@ -18,9 +20,18 @@ function Navbar({collapsed, toggleCollapse}) {
   const location = useLocation();
   const {user} = useSelector((state) => state.auth);
 
-  const handleLogout = () => {
-    dispatch(clearCredentials());
-    navigate(PUBLIC_ROUTES.LOGIN, {replace: true});
+  const handleLogout = async () => {
+    try {
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) await logoutApi(refreshToken);
+    } catch {
+      // Proceed regardless — clear local state
+    } finally {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      dispatch(clearCredentials());
+      navigate(PUBLIC_ROUTES.LOGIN, {replace: true});
+    }
   };
 
   // Derive dynamic page title from pathname
@@ -32,10 +43,14 @@ function Navbar({collapsed, toggleCollapse}) {
     if (path.includes('/edit')) return 'Edit Course Details';
     if (path.includes('/lessons')) return 'Lesson Editor';
     if (path.includes('/students')) return 'Student Progress';
+    if (path.includes('/profile/change-password')) return 'Change Password';
     if (path.includes('/profile')) return 'User Profile';
     if (path.includes('/settings')) return 'Settings';
     if (path.includes('/categories')) return 'Categories';
     if (path.includes('/enrolments')) return 'Enrolment Management';
+    if (path.includes('/tenants')) return 'Organisations';
+    if (path.includes('/users')) return 'Users';
+    if (path.includes('/audit-logs')) return 'Audit Logs';
     return 'LMS Workspace';
   };
 
@@ -59,7 +74,13 @@ function Navbar({collapsed, toggleCollapse}) {
       key: 'profile',
       label: 'My Profile',
       icon: <UserOutlined />,
-      onClick: () => navigate('/profile'),
+      onClick: () => navigate(SHARED_ROUTES.PROFILE),
+    },
+    {
+      key: 'change-password',
+      label: 'Change Password',
+      icon: <LockOutlined />,
+      onClick: () => navigate(SHARED_ROUTES.CHANGE_PASSWORD),
     },
     {
       type: 'divider',

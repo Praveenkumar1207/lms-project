@@ -1,0 +1,404 @@
+import {useEffect, useState} from 'react';
+import {useNavigate, useParams} from 'react-router-dom';
+import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, message} from 'antd';
+import {
+  ArrowLeftOutlined,
+  BookOutlined,
+  SolutionOutlined,
+  BulbOutlined,
+  QuestionCircleOutlined,
+  InfoCircleOutlined,
+} from '@ant-design/icons';
+
+import api from '../../services/api';
+import {API_PATHS} from '../../constants/api';
+import PageHeader from '../shared/components/PageHeader';
+import StatusBadge from '../shared/components/StatusBadge';
+import {SUPERADMIN_ROUTES} from '../../constants/routes';
+
+const {Panel} = Collapse;
+
+function CourseDetailPage() {
+  const {courseId} = useParams();
+  const navigate = useNavigate();
+  const [course, setCourse] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Sub-resource states
+  const [modules, setModules] = useState([]);
+  const [modulesLoading, setModulesLoading] = useState(false);
+  const [lessonsData, setLessonsData] = useState({}); // { [moduleId]: lessons[] }
+  const [lessonsLoading, setLessonsLoading] = useState({}); // { [moduleId]: boolean }
+
+  const [students, setStudents] = useState([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
+
+  const [quizzes, setQuizzes] = useState([]);
+  const [quizzesLoading, setQuizzesLoading] = useState(false);
+
+  const [announcements, setAnnouncements] = useState([]);
+  const [announcementsLoading, setAnnouncementsLoading] = useState(false);
+
+  // Fetch course general details
+  useEffect(() => {
+    const fetchCourse = async () => {
+      try {
+        const url = API_PATHS.COURSES.DETAIL.replace(':courseId', courseId);
+        const res = await api.get(url);
+        const data = res.data ?? res;
+        setCourse(data?.data ?? data);
+      } catch {
+        message.error('Failed to load course details.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCourse();
+  }, [courseId]);
+
+  if (loading) {
+    return (
+      <div className='flex h-[50vh] items-center justify-center'>
+        <Spin size='large' />
+      </div>
+    );
+  }
+
+  // Fetch modules list
+  const fetchModules = async () => {
+    setModulesLoading(true);
+    try {
+      const url = API_PATHS.MODULES.LIST.replace(':courseId', courseId);
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setModules(data?.data ?? data ?? []);
+    } catch {
+      message.error('Failed to load modules.');
+    } finally {
+      setModulesLoading(false);
+    }
+  };
+
+  // Fetch lessons for a specific module
+  const fetchLessons = async (moduleId) => {
+    if (lessonsData[moduleId]) return; // already loaded
+    setLessonsLoading((prev) => ({...prev, [moduleId]: true}));
+    try {
+      const url = API_PATHS.LESSONS.LIST
+          .replace(':courseId', courseId)
+          .replace(':moduleId', moduleId);
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setLessonsData((prev) => ({...prev, [moduleId]: data?.data ?? data ?? []}));
+    } catch {
+      message.error('Failed to load lessons for this module.');
+    } finally {
+      setLessonsLoading((prev) => ({...prev, [moduleId]: false}));
+    }
+  };
+
+  // Fetch students
+  const fetchStudents = async () => {
+    setStudentsLoading(true);
+    try {
+      const url = `${API_PATHS.COURSES.LIST}/${courseId}/students`;
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setStudents(data?.data?.enrolments ?? data?.enrolments ?? []);
+    } catch {
+      message.error('Failed to load course students.');
+    } finally {
+      setStudentsLoading(false);
+    }
+  };
+
+  // Fetch quizzes
+  const fetchQuizzes = async () => {
+    setQuizzesLoading(true);
+    try {
+      const url = API_PATHS.QUIZZES.COURSE_LIST.replace(':courseId', courseId);
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setQuizzes(data?.data ?? data ?? []);
+    } catch {
+      message.error('Failed to load quizzes.');
+    } finally {
+      setQuizzesLoading(false);
+    }
+  };
+
+  // Fetch announcements
+  const fetchAnnouncements = async () => {
+    setAnnouncementsLoading(true);
+    try {
+      const url = API_PATHS.ANNOUNCEMENTS.COURSE_LIST.replace(':courseId', courseId);
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setAnnouncements(data?.data ?? data ?? []);
+    } catch {
+      message.error('Failed to load announcements.');
+    } finally {
+      setAnnouncementsLoading(false);
+    }
+  };
+
+  // Handle tab change to lazy-load resource data
+  const handleTabChange = (key) => {
+    if (key === 'syllabus') fetchModules();
+    if (key === 'students') fetchStudents();
+    if (key === 'quizzes') fetchQuizzes();
+    if (key === 'announcements') fetchAnnouncements();
+  };
+
+  // Columns for students table
+  const studentColumns = [
+    {
+      title: 'Name',
+      dataIndex: ['studentId', 'name'],
+      key: 'name',
+      render: (_, r) => <span className='font-medium text-text1'>{r.studentId?.name ?? '—'}</span>,
+    },
+    {
+      title: 'Email',
+      dataIndex: ['studentId', 'email'],
+      key: 'email',
+      render: (_, r) => <span className='text-text2'>{r.studentId?.email ?? '—'}</span>,
+    },
+    {
+      title: 'Enrolled At',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (d) => <span className='text-text3'>{new Date(d).toLocaleDateString()}</span>,
+    },
+    {
+      title: 'Progress',
+      dataIndex: 'progress',
+      key: 'progress',
+      render: (p) => <span className='font-medium text-primary'>{p ?? 0}%</span>,
+    },
+  ];
+
+  // Columns for quizzes table
+  const quizColumns = [
+    {
+      title: 'Title',
+      dataIndex: 'title',
+      key: 'title',
+      render: (text) => <span className='font-medium text-text1'>{text}</span>,
+    },
+    {
+      title: 'Passing Score',
+      dataIndex: 'passMark',
+      key: 'passMark',
+      render: (m) => <span className='text-text2'>{m}%</span>,
+    },
+    {
+      title: 'Time Limit',
+      dataIndex: 'timeLimit',
+      key: 'timeLimit',
+      render: (t) => <span className='text-text3'>{t > 0 ? `${t} mins` : 'No limit'}</span>,
+    },
+    {
+      title: 'Status',
+      dataIndex: 'isPublished',
+      key: 'status',
+      render: (pub) => <StatusBadge status={pub ? 'published' : 'draft'} />,
+    },
+  ];
+
+  const tabItems = [
+    {
+      key: 'general',
+      label: (
+        <span>
+          <InfoCircleOutlined /> General Info
+        </span>
+      ),
+      children: (
+        <Card className='border-border bg-surface shadow-sm'>
+          {course && (
+            <Descriptions column={{xs: 1, sm: 2}} size='small' colon={false}>
+              <Descriptions.Item label='Title'>
+                <span className='font-medium text-text1'>{course.title}</span>
+              </Descriptions.Item>
+              <Descriptions.Item label='Organisation'>
+                <span className='font-medium text-text1'>
+                  {course.tenantId?.name ?? course.tenantName ?? '—'}
+                </span>
+              </Descriptions.Item>
+              <Descriptions.Item label='Status'>
+                <StatusBadge status={course.status} />
+              </Descriptions.Item>
+              <Descriptions.Item label='Teacher'>
+                <span className='text-text2'>{course.teacherId?.name ?? course.teacherName ?? '—'}</span>
+              </Descriptions.Item>
+              <Descriptions.Item label='Educators'>
+                <span className='text-text2'>
+                  {course.educatorNames && course.educatorNames.length > 0 ?
+                    course.educatorNames.join(', ') :
+                    (course.educators?.map((e) => e.name).join(', ') || '—')}
+                </span>
+              </Descriptions.Item>
+              <Descriptions.Item label='Modules'>
+                <span className='text-text3'>{course.moduleCount ?? 0}</span>
+              </Descriptions.Item>
+              <Descriptions.Item label='Description' span={2}>
+                <span className='text-text3'>{course.description ?? '—'}</span>
+              </Descriptions.Item>
+              <Descriptions.Item label='Created'>
+                <span className='text-text3'>
+                  {new Date(course.createdAt).toLocaleDateString()}
+                </span>
+              </Descriptions.Item>
+            </Descriptions>
+          )}
+        </Card>
+      ),
+    },
+    {
+      key: 'syllabus',
+      label: (
+        <span>
+          <BookOutlined /> Syllabus
+        </span>
+      ),
+      children: (
+        <Card className='border-border bg-surface shadow-sm' loading={modulesLoading}>
+          {modules.length === 0 ? (
+            <Typography.Text className='text-text3 block text-center py-4'>
+              No modules defined for this course.
+            </Typography.Text>
+          ) : (
+            <Collapse accordion onChange={(activeKeys) => {
+              if (activeKeys.length > 0) {
+                // Collapse can output a string or array depending on mode. We handle both.
+                const activeKey = Array.isArray(activeKeys) ? activeKeys[0] : activeKeys;
+                if (activeKey) fetchLessons(activeKey);
+              }
+            }}>
+              {modules.map((m) => (
+                <Panel header={<span className='font-semibold text-text1'>{m.title}</span>} key={m._id}>
+                  {lessonsLoading[m._id] ? (
+                    <div className='flex justify-center py-4'><Spin size='small' /></div>
+                  ) : (
+                    <List
+                      dataSource={lessonsData[m._id] ?? []}
+                      renderItem={(lesson) => (
+                        <List.Item
+                          className='border-b last:border-0 py-2 border-border flex justify-between items-center'
+                        >
+                          <div>
+                            <span className='font-medium text-text2'>{lesson.title}</span>
+                            <Tag className='ml-2 font-mono uppercase text-xs'>{lesson.type}</Tag>
+                          </div>
+                          {lesson.type === 'video' && (
+                            <span className='text-xs text-text3'>
+                              {Math.round(lesson.videoDuration / 60)} mins
+                            </span>
+                          )}
+                        </List.Item>
+                      )}
+                      locale={{emptyText: 'No lessons inside this module yet.'}}
+                    />
+                  )}
+                </Panel>
+              ))}
+            </Collapse>
+          )}
+        </Card>
+      ),
+    },
+    {
+      key: 'students',
+      label: (
+        <span>
+          <SolutionOutlined /> Enrolments
+        </span>
+      ),
+      children: (
+        <Card className='border-border bg-surface shadow-sm'>
+          <Table
+            columns={studentColumns}
+            dataSource={students}
+            loading={studentsLoading}
+            rowKey='_id'
+            pagination={{pageSize: 10}}
+          />
+        </Card>
+      ),
+    },
+    {
+      key: 'quizzes',
+      label: (
+        <span>
+          <QuestionCircleOutlined /> Quizzes
+        </span>
+      ),
+      children: (
+        <Card className='border-border bg-surface shadow-sm'>
+          <Table
+            columns={quizColumns}
+            dataSource={quizzes}
+            loading={quizzesLoading}
+            rowKey='_id'
+            pagination={{pageSize: 10}}
+          />
+        </Card>
+      ),
+    },
+    {
+      key: 'announcements',
+      label: (
+        <span>
+          <BulbOutlined /> Announcements
+        </span>
+      ),
+      children: (
+        <Card className='border-border bg-surface shadow-sm' loading={announcementsLoading}>
+          <List
+            dataSource={announcements}
+            renderItem={(a) => (
+              <List.Item className='flex flex-col items-start gap-1 py-4 border-b last:border-0 border-border'>
+                <div className='flex justify-between items-center w-full'>
+                  <span className='font-semibold text-text1'>{a.title}</span>
+                  <span className='text-xs text-text3'>{new Date(a.createdAt).toLocaleDateString()}</span>
+                </div>
+                <Typography.Text className='text-text2 mt-1'>{a.body}</Typography.Text>
+                <Typography.Text className='text-xs text-text3 mt-1'>
+                  Posted by: <span className='font-medium'>{a.authorId?.name}</span> ({a.authorId?.role})
+                </Typography.Text>
+              </List.Item>
+            )}
+            locale={{emptyText: 'No announcements posted for this course.'}}
+          />
+        </Card>
+      ),
+    },
+  ];
+
+  return (
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title={course?.title ?? 'Course Detail'}
+        subtitle='Comprehensive administrator audit view of course files, students, and activities.'
+        action={
+          <Button
+            icon={<ArrowLeftOutlined />}
+            onClick={() => navigate(SUPERADMIN_ROUTES.COURSES)}
+          >
+            Back to Courses
+          </Button>
+        }
+      />
+
+      <Tabs
+        defaultActiveKey='general'
+        items={tabItems}
+        onChange={handleTabChange}
+        className='font-medium'
+      />
+    </div>
+  );
+}
+
+export default CourseDetailPage;

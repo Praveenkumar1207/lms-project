@@ -16,7 +16,6 @@ import {
 } from './routes/appRoutes';
 import ProtectedRoute from './routes/protectedRoutes';
 import AuthLayout from './layouts/AuthLayout/AuthLayout';
-import AdminLayout from './layouts/AdminLayout/AdminLayout';
 import DashboardLayout from './layouts/DashboardLayout/DashboardLayout';
 import {
   HomeRedirect,
@@ -73,31 +72,36 @@ function App() {
 
       <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
 
+      {/* ── Super Admin — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(superadminRoutes)}
         </Route>
       </Route>
 
+      {/* ── Tenant Admin — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.TENANTADMIN]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(tenantAdminRoutes)}
         </Route>
       </Route>
 
+      {/* ── Teacher — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.TEACHER]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(teacherRoutes)}
         </Route>
       </Route>
 
+      {/* ── Student — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.STUDENT]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(studentRoutes)}
         </Route>
       </Route>
 
-      <Route element={<ProtectedRoute />}>
+      {/* ── Shared Routes for All Authenticated Users ── */}
+      <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN, ROLES.TENANTADMIN, ROLES.TEACHER, ROLES.STUDENT]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(sharedRoutes)}
         </Route>

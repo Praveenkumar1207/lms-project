@@ -10,6 +10,7 @@ import {
   TrophyOutlined,
   LineChartOutlined,
   BankOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
 import {ROLES} from '../constants/roles';
 import {
@@ -37,6 +38,16 @@ export const getNavItems = (role) => {
           label: 'Users',
           path: SUPERADMIN_ROUTES.USERS,
           icon: <TeamOutlined />,
+        },
+        {
+          label: 'Courses',
+          path: SUPERADMIN_ROUTES.COURSES,
+          icon: <BookOutlined />,
+        },
+        {
+          label: 'Audit Logs',
+          path: SUPERADMIN_ROUTES.AUDIT_LOGS,
+          icon: <AuditOutlined />,
         },
       ];
     case ROLES.TEACHER:
@@ -112,6 +123,11 @@ export const getNavItems = (role) => {
           label: 'Settings',
           path: TENANT_ADMIN_ROUTES.SETTINGS,
           icon: <SettingOutlined />,
+        },
+        {
+          label: 'Audit Logs',
+          path: TENANT_ADMIN_ROUTES.AUDIT_LOGS,
+          icon: <AuditOutlined />,
         },
       ];
     default:

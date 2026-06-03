@@ -1,12 +1,22 @@
 import React from 'react';
+import {Navigate} from 'react-router-dom';
 import {
   PUBLIC_ROUTES,
   SHARED_ROUTES,
 } from '../constants/routes';
+
+// ── Auth ──
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
+
+// ── Route utilities ──
 import {PlaceholderPage} from './routePlaceholders';
 
+// ── Shared ──
+import ProfilePage from '../features/shared/ProfilePage';
+import ChangePasswordPage from '../features/shared/ChangePasswordPage';
+
+// ── Role Specific Routes from modular files ──
 import {superadminRoutes, tenantAdminRoutes} from './adminRoutes';
 import {teacherRoutes, studentRoutes} from './userRoutes';
 
@@ -41,10 +51,10 @@ export const authRoutes = [
 export const sharedRoutes = [
   {
     path: SHARED_ROUTES.PROFILE,
-    element: page('Profile', 'Profile', 'Shared profile page.'),
+    element: <ProfilePage />,
   },
   {
     path: SHARED_ROUTES.CHANGE_PASSWORD,
-    element: page('Profile', 'Change Password', 'Shared password change page.'),
+    element: <ChangePasswordPage />,
   },
 ];

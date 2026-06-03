@@ -14,7 +14,10 @@ export const SUPERADMIN_ROUTES = {
   TENANT_NEW: '/superadmin/tenants/new',
   TENANT_DETAIL: '/superadmin/tenants/:tenantId',
   USERS: '/superadmin/users',
+  COURSES: '/superadmin/courses',
+  COURSE_DETAIL: '/superadmin/courses/:courseId',
   PROFILE: '/superadmin/profile',
+  AUDIT_LOGS: '/superadmin/audit-logs',
 };
 
 export const TENANT_ADMIN_ROUTES = {
@@ -29,6 +32,7 @@ export const TENANT_ADMIN_ROUTES = {
   ANNOUNCEMENTS: '/admin/announcements',
   SETTINGS: '/admin/settings',
   PROFILE: '/admin/profile',
+  AUDIT_LOGS: '/admin/audit-logs',
 };
 
 export const TEACHER_ROUTES = {

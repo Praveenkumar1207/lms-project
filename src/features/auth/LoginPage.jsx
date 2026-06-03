@@ -10,6 +10,8 @@ import * as authService from '../../services/authService';
 const getPayload = (responseData) => responseData?.data ?? responseData;
 
 const getErrorMessage = (error) => {
+  console.log(error);
+
   if (error.response?.data?.message) {
     return error.response.data.message;
   }

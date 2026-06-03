@@ -19,11 +19,13 @@ export const API_PATHS = {
     TENANT_USERS: '/admin/tenants/:tenantId/users',
     STATS: '/admin/stats',
     STATS_ACTIVITY: '/admin/stats/activity',
+    HEALTH: '/admin/health',
     CREATE_TENANT_ADMIN: '/admin/users/tenant-admin',
     USERS: '/admin/users',
     USER_DETAIL: '/admin/users/:userId',
     USER_STATUS: '/admin/users/:userId/status',
     USER_RESET_PASSWORD: '/admin/users/:userId/reset-password',
+    AUDIT_LOGS: '/admin/audit-logs',
   },
 
   TENANT: {
@@ -41,6 +43,7 @@ export const API_PATHS = {
     ENROLMENTS: '/tenant/enrolments',
     BULK_ENROLMENTS: '/tenant/enrolments/bulk',
     ENROLMENT_DETAIL: '/tenant/enrolments/:enrolmentId',
+    AUDIT_LOGS: '/tenant/audit-logs',
   },
 
   CATEGORIES: {

@@ -1,7 +1,7 @@
 import {Form, Input, Modal, Select, message} from 'antd';
 import {useEffect, useState} from 'react';
 
-import {updateTenant} from '../../../services/superAdminService';
+import {updateTenant} from '../../../../services/superAdminService';
 
 function EditTenantModal({isOpen, onClose, onSuccess, initialData}) {
   const [form] = Form.useForm();
