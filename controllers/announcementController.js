@@ -19,7 +19,11 @@ const createAnnouncement = asyncHandler(async (req, res) => {
  */
 const listAnnouncements = asyncHandler(async (req, res) => {
   const {scope, courseId} = req.query;
-  const list = await announcementService.listAnnouncements(req.user.tenantId, {scope, courseId});
+  const list = await announcementService.listAnnouncements(
+    req.user.tenantId,
+    {scope, courseId},
+    req.user.role,
+  );
   return ApiResponse.success(res, list, 'Announcements notices list retrieved.');
 });
 

@@ -28,10 +28,13 @@ const createAnnouncement = async (tenantId, authorId, data) => {
   return announcement;
 };
 
-const listAnnouncements = async (tenantId, queryParams) => {
+const listAnnouncements = async (tenantId, queryParams, userRole) => {
   const {scope, courseId} = queryParams;
 
-  const query = {tenantId, isDeleted: false};
+  const query = {isDeleted: false};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
   if (scope) query.scope = scope;
   if (courseId) query.courseId = courseId;
 

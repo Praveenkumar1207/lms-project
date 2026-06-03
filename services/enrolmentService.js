@@ -84,10 +84,13 @@ const listStudentEnrolments = async (tenantId, studentId) => {
     .sort({enrolledAt: -1});
 };
 
-const listCourseStudents = async (tenantId, courseId, page = 1, limit = 20) => {
+const listCourseStudents = async (tenantId, courseId, page = 1, limit = 20, userRole) => {
   const skip = (page - 1) * limit;
 
-  const query = {tenantId, courseId, status: {$ne: 'dropped'}};
+  const query = {courseId, status: {$ne: 'dropped'}};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
 
   const total = await Enrolment.countDocuments(query);
   const enrolments = await Enrolment.find(query)

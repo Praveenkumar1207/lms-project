@@ -18,7 +18,8 @@ const createQuiz = asyncHandler(async (req, res) => {
  * List all quizzes inside a course
  */
 const listQuizzes = asyncHandler(async (req, res) => {
-  const quizzes = await quizService.listQuizzes(req.user.tenantId, req.params.courseId);
+  const quizzes = await quizService.listQuizzes(req.user.tenantId,
+    req.params.courseId, req.user.role);
   return ApiResponse.success(res, quizzes, 'Course quizzes list retrieved.');
 });
 
@@ -27,7 +28,8 @@ const listQuizzes = asyncHandler(async (req, res) => {
  */
 const getQuiz = asyncHandler(async (req, res) => {
   const isStudent = req.user.role === 'student';
-  const result = await quizService.getQuiz(req.user.tenantId, req.params.quizId, isStudent);
+  const result = await quizService.getQuiz(req.user.tenantId,
+    req.params.quizId, isStudent, req.user.role);
   return ApiResponse.success(res, result, 'Quiz details retrieved successfully.');
 });
 

@@ -31,12 +31,20 @@ const createQuiz = async (tenantId, courseId, data) => {
   return quiz;
 };
 
-const listQuizzes = async (tenantId, courseId) => {
-  return Quiz.find({courseId, tenantId}).sort({createdAt: -1});
+const listQuizzes = async (tenantId, courseId, userRole) => {
+  const query = {courseId};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
+  return Quiz.find(query).sort({createdAt: -1});
 };
 
-const getQuiz = async (tenantId, quizId, isStudent = false) => {
-  const quiz = await Quiz.findOne({_id: quizId, tenantId});
+const getQuiz = async (tenantId, quizId, isStudent = false, userRole) => {
+  const query = {_id: quizId};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
+  const quiz = await Quiz.findOne(query);
   if (!quiz) {
     throw new ApiError(404, 'Quiz not found.');
   }

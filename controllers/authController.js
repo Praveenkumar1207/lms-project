@@ -1,4 +1,5 @@
 const authService = require('../services/authService');
+const auditService = require('../services/auditService');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -21,6 +22,21 @@ const register = asyncHandler(async (req, res) => {
 const login = asyncHandler(async (req, res) => {
   const {email, password} = req.body;
   const result = await authService.login(email, password);
+
+  // Log successful login
+  const user = result.user;
+  await auditService.logAction({
+    tenantId: user.tenantId,
+    userId: user.id,
+    userName: user.name,
+    userRole: user.role,
+    action: 'USER_LOGIN',
+    targetType: 'User',
+    targetId: user.id,
+    description: `User ${user.name} (${user.email}) successfully logged in.`,
+    req,
+  });
+
   return ApiResponse.success(
     res,
     result,
@@ -34,6 +50,22 @@ const login = asyncHandler(async (req, res) => {
 const logout = asyncHandler(async (req, res) => {
   const {refreshToken} = req.body;
   await authService.logout(refreshToken);
+
+  if (req.user) {
+    const userProfile = await authService.getMe(req.user.id);
+    await auditService.logAction({
+      tenantId: userProfile.tenantId,
+      userId: userProfile._id,
+      userName: userProfile.name,
+      userRole: userProfile.role,
+      action: 'USER_LOGOUT',
+      targetType: 'User',
+      targetId: userProfile._id,
+      description: `User ${userProfile.name} successfully logged out.`,
+      req,
+    });
+  }
+
   return ApiResponse.success(
     res,
     null,
@@ -95,12 +127,23 @@ const updateMe = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Change current authenticated user's password
- */
 const changePassword = asyncHandler(async (req, res) => {
   const {oldPassword, newPassword} = req.body;
   await authService.changePassword(req.user.id, oldPassword, newPassword);
+
+  const userProfile = await authService.getMe(req.user.id);
+  await auditService.logAction({
+    tenantId: userProfile.tenantId,
+    userId: userProfile._id,
+    userName: userProfile.name,
+    userRole: userProfile.role,
+    action: 'PASSWORD_CHANGE',
+    targetType: 'User',
+    targetId: userProfile._id,
+    description: `User ${userProfile.name} changed their account password.`,
+    req,
+  });
+
   return ApiResponse.success(
     res,
     null,

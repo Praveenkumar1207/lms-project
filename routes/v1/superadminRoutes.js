@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const tenantController = require('../../controllers/superadmin/tenantController');
 const userController = require('../../controllers/superadmin/userController');
+const statsController = require('../../controllers/statsController');
 const authenticate = require('../../middleware/authenticateMiddleware');
 const authorize = require('../../middleware/authorizeMiddleware');
 
@@ -26,8 +27,14 @@ router.delete('/tenants/:tenantId', tenantController.deleteTenant);
 router.post('/users/tenant-admin', userController.createTenantAdmin);
 router.get('/users', userController.listPlatformUsers);
 router.get('/users/:userId', userController.getUser);
+router.patch('/users/:userId', userController.updateUser);
 router.get('/users/:userId/status', userController.getUserStatus);
 router.patch('/users/:userId/status', userController.toggleUserStatus);
 router.post('/users/:userId/reset-password', userController.resetPassword);
+
+// ==========================================
+// SYSTEM MONITORING & HEALTH
+// ==========================================
+router.get('/health', statsController.getSystemHealth);
 
 module.exports = router;

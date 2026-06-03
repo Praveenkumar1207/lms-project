@@ -9,9 +9,31 @@ const mongoose = require('mongoose');
 
 const getSuperAdminStats = async () => {
   const totalTenants = await Tenant.countDocuments();
+  const activeTenants = await Tenant.countDocuments({status: 'active'});
+  const suspendedTenants = await Tenant.countDocuments({status: 'suspended'});
   const totalUsers = await User.countDocuments();
   const totalEnrolments = await Enrolment.countDocuments();
   const totalCourses = await Course.countDocuments({isDeleted: false});
+
+  // Calculate total revenue from course enrollments
+  const revenueAggregation = await Enrolment.aggregate([
+    {
+      $lookup: {
+        from: 'courses',
+        localField: 'courseId',
+        foreignField: '_id',
+        as: 'course',
+      },
+    },
+    {$unwind: '$course'},
+    {
+      $group: {
+        _id: null,
+        totalRevenue: {$sum: '$course.price'},
+      },
+    },
+  ]);
+  const totalRevenue = revenueAggregation.length > 0 ? revenueAggregation[0].totalRevenue : 0;
 
   // Enrolment trend: last 30 days
   const thirtyDaysAgo = new Date();
@@ -30,9 +52,12 @@ const getSuperAdminStats = async () => {
 
   return {
     totalTenants,
+    activeTenants,
+    suspendedTenants,
     totalUsers,
     totalEnrolments,
     totalCourses,
+    totalRevenue,
     enrolmentTrend,
   };
 };

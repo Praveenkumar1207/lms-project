@@ -27,6 +27,33 @@ const getStats = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, statsData, 'Dashboard statistics metrics retrieved successfully.');
 });
 
+const getSystemHealth = asyncHandler(async (req, res) => {
+  const mongoose = require('mongoose');
+  const {User} = require('../models');
+
+  const dbStatus = mongoose.connection.readyState === 1 ? 'healthy' : 'unhealthy';
+  const userCount = await User.countDocuments();
+
+  const seconds = process.uptime();
+  const days = Math.floor(seconds / (3600*24));
+  const hours = Math.floor((seconds % (3600*24)) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const uptime = `${days}d ${hours}h ${minutes}m`;
+
+  const health = {
+    database: {
+      status: dbStatus,
+      users: userCount,
+    },
+    server: {
+      uptime,
+    },
+  };
+
+  return ApiResponse.success(res, health, 'System health retrieved successfully.');
+});
+
 module.exports = {
   getStats,
+  getSystemHealth,
 };

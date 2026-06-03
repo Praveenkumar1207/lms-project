@@ -1,5 +1,4 @@
-const {Course} = require('../models');
-const {Category} = require('../models');
+const {Course, Category, Tenant, User} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -102,10 +101,21 @@ const createCourse = async (tenantId, teacherId, data) => {
     finalSlug = `${slug}-${count}`;
   }
 
+  // Fetch names to store as snapshot fields
+  const tenant = await Tenant.findById(tenantId);
+  const tenantName = tenant ? tenant.name : '';
+
+  const teacher = await User.findById(teacherId);
+  const teacherName = teacher ? teacher.name : '';
+
+  const targetEducators = educators && educators.length ? educators : [teacherId];
+  const educatorUsers = await User.find({_id: {$in: targetEducators}});
+  const educatorNames = educatorUsers.map((u) => u.name);
+
   const course = await Course.create({
     tenantId,
     teacherId,
-    educators: educators && educators.length ? educators : [teacherId],
+    educators: targetEducators,
     categoryId: categoryId || null,
     title,
     slug: finalSlug,
@@ -114,6 +124,9 @@ const createCourse = async (tenantId, teacherId, data) => {
     tags: tags || [],
     difficulty: difficulty || 'beginner',
     isSequential: isSequential || false,
+    tenantName,
+    teacherName,
+    educatorNames,
   });
 
   // Set optional pricing and sale scope if provided
@@ -128,7 +141,10 @@ const createCourse = async (tenantId, teacherId, data) => {
 };
 
 const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, userId) => {
-  const query = {tenantId, isDeleted: false};
+  const query = {isDeleted: false};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
 
   // Role scoping logic
   if (userRole === 'student') {
@@ -189,6 +205,7 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
   const skip = (page - 1) * limit;
   const total = await Course.countDocuments(query);
   const courses = await Course.find(query)
+    .populate('tenantId', 'name logoUrl slug')
     .populate('teacherId', 'name avatarUrl')
     .populate('educators', 'name avatarUrl')
     .populate('categoryId', 'name slug')
@@ -205,8 +222,13 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
   };
 };
 
-const getCourse = async (tenantId, courseId) => {
-  const course = await Course.findOne({_id: courseId, tenantId, isDeleted: false})
+const getCourse = async (tenantId, courseId, userRole) => {
+  const query = {_id: courseId, isDeleted: false};
+  if (userRole !== 'superadmin') {
+    query.tenantId = tenantId;
+  }
+  const course = await Course.findOne(query)
+    .populate('tenantId', 'name logoUrl slug')
     .populate('teacherId', 'name avatarUrl email')
     .populate('educators', 'name avatarUrl email')
     .populate('categoryId', 'name slug');
@@ -242,6 +264,24 @@ const updateCourse = async (tenantId, courseId, data) => {
   if (difficulty !== undefined) updates.difficulty = difficulty;
   if (isSequential !== undefined) updates.isSequential = isSequential;
 
+  if (data.teacherId !== undefined) {
+    updates.teacherId = data.teacherId;
+    const teacher = await User.findById(data.teacherId);
+    updates.teacherName = teacher ? teacher.name : '';
+  }
+
+  if (data.educators !== undefined) {
+    updates.educators = data.educators;
+    const educatorUsers = await User.find({_id: {$in: data.educators}});
+    updates.educatorNames = educatorUsers.map((u) => u.name);
+  }
+
+  // Ensure tenantName snapshot is populated
+  const tenant = await Tenant.findById(tenantId);
+  if (tenant) {
+    updates.tenantName = tenant.name;
+  }
+
   if (categoryId !== undefined) {
     if (categoryId) {
       const category = await Category.findOne({_id: categoryId, tenantId});
@@ -258,7 +298,10 @@ const updateCourse = async (tenantId, courseId, data) => {
     {_id: courseId, tenantId, isDeleted: false},
     updates,
     {new: true, runValidators: true},
-  ).populate('teacherId', 'name avatarUrl').populate('categoryId', 'name slug');
+  )
+    .populate('tenantId', 'name logoUrl slug')
+    .populate('teacherId', 'name avatarUrl')
+    .populate('categoryId', 'name slug');
 
   if (!course) {
     throw new ApiError(404, 'Course not found.');
