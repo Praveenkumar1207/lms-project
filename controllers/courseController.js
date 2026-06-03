@@ -1,4 +1,5 @@
 const courseService = require('../services/courseService');
+const userService = require('../services/userService');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -72,6 +73,14 @@ const deleteCourse = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, null, 'Course soft-deleted successfully.');
 });
 
+/**
+ * List all educators in the same tenant
+ */
+const getEducators = asyncHandler(async (req, res) => {
+  const educators = await userService.listTenantEducators(req.user.tenantId);
+  return ApiResponse.success(res, educators, 'Educators list retrieved successfully.');
+});
+
 module.exports = {
   createCourse,
   listCourses,
@@ -80,4 +89,5 @@ module.exports = {
   publishCourse,
   archiveCourse,
   deleteCourse,
+  getEducators,
 };

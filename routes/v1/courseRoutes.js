@@ -25,6 +25,7 @@ const loadCourse = async (req, res, next) => {
 
 // Open list and retrieval endpoints (scoped based on user role inside service)
 router.get('/', courseController.listCourses);
+router.get('/educators', authorize('teacher', 'tenantadmin'), courseController.getEducators);
 router.get('/:courseId', loadCourse, courseController.getCourse);
 
 // Teacher-scoped authoring triggers
