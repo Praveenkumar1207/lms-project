@@ -1,58 +1,24 @@
-import {Avatar, Button, Dropdown, Layout, Tag, Typography} from 'antd';
+import React from 'react';
+import {useSelector, useDispatch} from 'react-redux';
+import {useLocation, useNavigate} from 'react-router-dom';
+import {Button, Dropdown, Tag} from 'antd';
 import {
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
   LogoutOutlined,
   UserOutlined,
   LockOutlined,
 } from '@ant-design/icons';
-import {useDispatch, useSelector} from 'react-redux';
-import {useNavigate} from 'react-router-dom';
-
 import {clearCredentials} from '../../features/auth/authSlice';
 import {logout as logoutApi} from '../../services/authService';
 import {ROLE_LABELS} from '../../constants/roles';
 import {PUBLIC_ROUTES, SHARED_ROUTES} from '../../constants/routes';
 
-const {Header} = Layout;
-
-/**
- * Generates initials from a full name.
- * @param {string} name
- * @returns {string}
- */
-const getInitials = (name = '') =>
-  name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0].toUpperCase())
-      .join('') || 'U';
-
-/** Role → Ant Design Tag color */
-const ROLE_COLORS = {
-  superadmin: 'gold',
-  tenantadmin: 'blue',
-  teacher: 'cyan',
-  student: 'purple',
-};
-
-/**
- * DashboardNavbar
- *
- * Top navigation bar rendered inside DashboardLayout.
- * Displays:
- *  - Page title (tenant name or LMS platform)
- *  - Role badge
- *  - User avatar + dropdown (Profile / Logout)
- */
-function DashboardNavbar() {
+function Navbar({collapsed, toggleCollapse}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const {user} = useSelector((state) => state.auth);
-
-  const displayName = user?.name ?? 'User';
-  const role = user?.role ?? 'unknown';
-  const roleLabel = ROLE_LABELS[role] ?? role;
-  const tenantName = user?.tenantName ?? 'LMS Platform';
 
   const handleLogout = async () => {
     try {
@@ -68,17 +34,52 @@ function DashboardNavbar() {
     }
   };
 
-  const dropdownItems = [
+  // Derive dynamic page title from pathname
+  const getPageTitle = (path) => {
+    if (path.includes('/dashboard')) return 'Dashboard';
+    if (path.endsWith('/courses')) return 'My Courses';
+    if (path.endsWith('/courses/new')) return 'Create New Course';
+    if (path.includes('/build')) return 'Course Builder';
+    if (path.includes('/edit')) return 'Edit Course Details';
+    if (path.includes('/lessons')) return 'Lesson Editor';
+    if (path.includes('/students')) return 'Student Progress';
+    if (path.includes('/profile/change-password')) return 'Change Password';
+    if (path.includes('/profile')) return 'User Profile';
+    if (path.includes('/settings')) return 'Settings';
+    if (path.includes('/categories')) return 'Categories';
+    if (path.includes('/enrolments')) return 'Enrolment Management';
+    if (path.includes('/tenants')) return 'Organisations';
+    if (path.includes('/users')) return 'Users';
+    if (path.includes('/audit-logs')) return 'Audit Logs';
+    return 'LMS Workspace';
+  };
+
+  const getRoleColor = (role) => {
+    switch (role) {
+      case 'superadmin':
+        return 'red';
+      case 'tenantadmin':
+        return 'purple';
+      case 'teacher':
+        return 'blue';
+      case 'student':
+        return 'green';
+      default:
+        return 'default';
+    }
+  };
+
+  const menuItems = [
     {
       key: 'profile',
-      icon: <UserOutlined />,
       label: 'My Profile',
+      icon: <UserOutlined />,
       onClick: () => navigate(SHARED_ROUTES.PROFILE),
     },
     {
       key: 'change-password',
-      icon: <LockOutlined />,
       label: 'Change Password',
+      icon: <LockOutlined />,
       onClick: () => navigate(SHARED_ROUTES.CHANGE_PASSWORD),
     },
     {
@@ -86,64 +87,67 @@ function DashboardNavbar() {
     },
     {
       key: 'logout',
+      label: 'Sign out',
       icon: <LogoutOutlined />,
-      label: 'Logout',
       danger: true,
       onClick: handleLogout,
     },
   ];
 
+  const getInitials = (name = '') => {
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('') || 'U';
+  };
+
+  const tagClass = 'hidden sm:inline-flex font-mono text-xs uppercase m-0 ' +
+    'border-cyan-800/30 bg-cyan-950/20 text-cyan-400';
+
+  const avatarClass = 'w-8 h-8 rounded-full bg-accent-light text-primary ' +
+    'flex items-center justify-center text-xs font-bold border ' +
+    'border-accent/20 select-none group-hover:border-accent/40 transition-colors';
+
   return (
-    <Header
-      className={[
-        'flex items-center justify-between border-b border-border',
-        '!bg-surface px-6 !h-14',
-      ].join(' ')}
-    >
-      {/* ── Left: Page context ── */}
-      <div className='flex flex-col'>
-        <Typography.Text className='text-sm font-semibold text-text1'>
-          {tenantName}
-        </Typography.Text>
-        <Typography.Text className='text-xs text-text3'>
-          Learning operations workspace
-        </Typography.Text>
+    <header className="h-14 bg-surface border-b border-border flex items-center justify-between px-4 w-full">
+      {/* Left side: Toggle button + title */}
+      <div className="flex items-center gap-3">
+        <Button
+          type="text"
+          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          onClick={toggleCollapse}
+          className="text-text2 hover:text-primary rounded-sm h-9 w-9 flex items-center justify-center"
+        />
+        <h2 className="text-[15px] font-semibold text-text1 m-0">
+          {getPageTitle(location.pathname)}
+        </h2>
       </div>
 
-      {/* ── Right: Role + User ── */}
-      <div className='flex items-center gap-3'>
-        <Tag
-          color={ROLE_COLORS[role] ?? 'default'}
-          className='m-0 font-mono uppercase'
-        >
-          {roleLabel}
+      {/* Right side: Tenant badge + user info */}
+      <div className="flex items-center gap-3">
+        {user?.tenantName && (
+          <Tag color="cyan" className={tagClass}>
+            {user.tenantName}
+          </Tag>
+        )}
+        <Tag color={getRoleColor(user?.role)} className="font-mono text-xs uppercase m-0">
+          {ROLE_LABELS[user?.role] || user?.role}
         </Tag>
-
-        <Dropdown
-          menu={{items: dropdownItems}}
-          placement='bottomRight'
-          trigger={['click']}
-        >
-          <Button
-            type='text'
-            className='flex h-auto items-center gap-2 p-1'
-            aria-label='User menu'
-          >
-            <Avatar
-              size='small'
-              icon={<UserOutlined />}
-              className='bg-primary/20 font-semibold text-primary'
-            >
-              {getInitials(displayName)}
-            </Avatar>
-            <Typography.Text className='hidden text-sm text-text2 sm:block'>
-              {displayName}
-            </Typography.Text>
-          </Button>
+        <Dropdown menu={{items: menuItems}} trigger={['click']} placement="bottomRight">
+          <div className="flex items-center gap-2 cursor-pointer group">
+            <div className={avatarClass}>
+              {getInitials(user?.name)}
+            </div>
+            <span className="hidden md:inline text-xs font-medium text-text2 group-hover:text-text1 transition-colors">
+              {user?.name}
+            </span>
+          </div>
         </Dropdown>
       </div>
-    </Header>
+    </header>
   );
 }
 
-export default DashboardNavbar;
+export default Navbar;

@@ -46,38 +46,26 @@ export const deleteOrgAnnouncement = async (announcementId) => {
   return response.data;
 };
 
-// ── Course-level announcements (Teacher) — Chandu uses these ──
+// ── Course-level announcements (Teacher) ──
 
-/**
- * List announcements for a specific course.
- * @param {string} courseId
- */
-export const listCourseAnnouncements = async (courseId) => {
-  const url = API_PATHS.ANNOUNCEMENTS.COURSE_LIST.replace(':courseId', courseId);
-  const response = await api.get(url);
-  return response.data;
-};
+export const getCourseAnnouncements = (courseId) =>
+  api.get(API_PATHS.ANNOUNCEMENTS.COURSE_LIST.replace(':courseId', courseId));
 
-/**
- * Create a course-level announcement.
- * @param {string} courseId
- * @param {Object} data - { title, body }
- */
-export const createCourseAnnouncement = async (courseId, data) => {
-  const url = API_PATHS.ANNOUNCEMENTS.COURSE_LIST.replace(':courseId', courseId);
-  const response = await api.post(url, data);
-  return response.data;
-};
+export const createCourseAnnouncement = (courseId, data) =>
+  api.post(API_PATHS.ANNOUNCEMENTS.COURSE_LIST.replace(':courseId', courseId), data);
 
-/**
- * Delete a course announcement.
- * @param {string} courseId
- * @param {string} announcementId
- */
-export const deleteCourseAnnouncement = async (courseId, announcementId) => {
-  const url = API_PATHS.ANNOUNCEMENTS.COURSE_DETAIL
-      .replace(':courseId', courseId)
-      .replace(':announcementId', announcementId);
-  const response = await api.delete(url);
-  return response.data;
-};
+export const updateAnnouncement = (courseId, announcementId, data) =>
+  api.patch(
+      API_PATHS.ANNOUNCEMENTS.COURSE_DETAIL
+          .replace(':courseId', courseId)
+          .replace(':announcementId', announcementId),
+      data,
+  );
+
+export const deleteAnnouncement = (courseId, announcementId) =>
+  api.delete(
+      API_PATHS.ANNOUNCEMENTS.COURSE_DETAIL
+          .replace(':courseId', courseId)
+          .replace(':announcementId', announcementId),
+  );
+

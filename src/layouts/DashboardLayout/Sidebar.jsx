@@ -1,232 +1,88 @@
-import {useState} from 'react';
-import {Link, useLocation} from 'react-router-dom';
-import {Layout, Menu, Typography} from 'antd';
-import {
-  AppstoreOutlined,
-  AuditOutlined,
-  BankOutlined,
-  BookOutlined,
-  BulbOutlined,
-  CrownOutlined,
-  FileProtectOutlined,
-  FundOutlined,
-  LeftOutlined,
-  RightOutlined,
-  SafetyCertificateOutlined,
-  SettingOutlined,
-  SolutionOutlined,
-  TeamOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import React from 'react';
 import {useSelector} from 'react-redux';
+import {NavLink, useLocation} from 'react-router-dom';
+import {getNavItems} from '../../config/navigation';
 
-import {ROLES} from '../../constants/roles';
-import {
-  STUDENT_ROUTES,
-  SUPERADMIN_ROUTES,
-  TEACHER_ROUTES,
-  TENANT_ADMIN_ROUTES,
-} from '../../constants/routes';
-
-const {Sider} = Layout;
-
-/** Menu items keyed by role */
-const MENU_ITEMS = {
-  [ROLES.SUPERADMIN]: [
-    {
-      key: SUPERADMIN_ROUTES.DASHBOARD,
-      icon: <FundOutlined />,
-      label: 'Dashboard',
-    },
-    {
-      key: SUPERADMIN_ROUTES.TENANTS,
-      icon: <BankOutlined />,
-      label: 'Organisations',
-    },
-    {
-      key: SUPERADMIN_ROUTES.USERS,
-      icon: <TeamOutlined />,
-      label: 'Users',
-    },
-    {
-      key: SUPERADMIN_ROUTES.COURSES,
-      icon: <BookOutlined />,
-      label: 'Courses',
-    },
-    {
-      key: SUPERADMIN_ROUTES.AUDIT_LOGS,
-      icon: <AuditOutlined />,
-      label: 'Audit Logs',
-    },
-  ],
-  [ROLES.TENANTADMIN]: [
-    {
-      key: TENANT_ADMIN_ROUTES.DASHBOARD,
-      icon: <FundOutlined />,
-      label: 'Dashboard',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.USERS,
-      icon: <TeamOutlined />,
-      label: 'Users',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.COURSES,
-      icon: <BookOutlined />,
-      label: 'Courses',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.ENROLMENTS,
-      icon: <SolutionOutlined />,
-      label: 'Enrolments',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.CATEGORIES,
-      icon: <AppstoreOutlined />,
-      label: 'Categories',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.ANNOUNCEMENTS,
-      icon: <BulbOutlined />,
-      label: 'Announcements',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.SETTINGS,
-      icon: <SettingOutlined />,
-      label: 'Settings',
-    },
-    {
-      key: TENANT_ADMIN_ROUTES.AUDIT_LOGS,
-      icon: <AuditOutlined />,
-      label: 'Audit Logs',
-    },
-  ],
-  [ROLES.TEACHER]: [
-    {
-      key: TEACHER_ROUTES.DASHBOARD,
-      icon: <FundOutlined />,
-      label: 'Dashboard',
-    },
-    {
-      key: TEACHER_ROUTES.COURSES,
-      icon: <BookOutlined />,
-      label: 'My Courses',
-    },
-    {
-      key: TEACHER_ROUTES.PROFILE,
-      icon: <UserOutlined />,
-      label: 'Profile',
-    },
-  ],
-  [ROLES.STUDENT]: [
-    {
-      key: STUDENT_ROUTES.DASHBOARD,
-      icon: <FundOutlined />,
-      label: 'Dashboard',
-    },
-    {
-      key: STUDENT_ROUTES.COURSES,
-      icon: <BookOutlined />,
-      label: 'Courses',
-    },
-    {
-      key: STUDENT_ROUTES.PROGRESS,
-      icon: <AuditOutlined />,
-      label: 'My Progress',
-    },
-    {
-      key: STUDENT_ROUTES.CERTIFICATES,
-      icon: <SafetyCertificateOutlined />,
-      label: 'Certificates',
-    },
-    {
-      key: STUDENT_ROUTES.PROFILE,
-      icon: <UserOutlined />,
-      label: 'Profile',
-    },
-  ],
-};
-
-/** Icon shown at the top of the sidebar per role */
-const ROLE_ICONS = {
-  [ROLES.SUPERADMIN]: <CrownOutlined className='text-2xl text-primary' />,
-  [ROLES.TENANTADMIN]: <SettingOutlined className='text-2xl text-primary' />,
-  [ROLES.TEACHER]: <FileProtectOutlined className='text-2xl text-primary' />,
-  [ROLES.STUDENT]: <BookOutlined className='text-2xl text-primary' />,
-};
-
-/** Human-readable title shown in the sidebar logo area */
-const ROLE_TITLES = {
-  [ROLES.SUPERADMIN]: 'Super Admin',
-  [ROLES.TENANTADMIN]: 'Tenant Admin',
-  [ROLES.TEACHER]: 'Educator',
-  [ROLES.STUDENT]: 'Student',
-};
-
-function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+function Sidebar({collapsed}) {
+  const {user} = useSelector((state) => state.auth);
   const location = useLocation();
-  const user = useSelector((state) => state.auth.user);
-  const role = user?.role ?? ROLES.STUDENT;
 
-  const menuItems = (MENU_ITEMS[role] ?? []).map((item) => ({
-    ...item,
-    label: <Link to={item.key}>{item.label}</Link>,
-  }));
+  const navItems = getNavItems(user?.role);
 
-  // Highlight the active menu item by matching the current path prefix
-  const selectedKey = (MENU_ITEMS[role] ?? [])
-      .map((item) => item.key)
-      .find((key) => location.pathname.startsWith(key)) ?? '';
+  // Styling helpers
+  const sidebarWidth = collapsed ? 'w-16' : 'w-[220px]';
 
   return (
-    <Sider
-      collapsible
-      collapsed={collapsed}
-      trigger={null}
-      width={220}
-      collapsedWidth={64}
-      className='!bg-surface border-r border-border'
-    >
-      {/* ── Logo / Brand ── */}
+    <aside className={`sidebar-container transition-all duration-300 ${sidebarWidth}`}>
+      {/* Sidebar Header/Logo */}
       <div
-        className={[
-          'flex items-center border-b border-border p-4',
-          collapsed ? 'justify-center' : 'gap-3',
-        ].join(' ')}
+        className={
+          'h-14 border-b border-white/5 flex items-center gap-2.5 px-4 ' +
+          `overflow-hidden ${collapsed ? 'justify-center' : ''}`
+        }
       >
-        <span className='shrink-0'>{ROLE_ICONS[role]}</span>
+        <div
+          className={
+            'sidebar-logo-icon h-7 w-7 rounded-md flex items-center ' +
+            'justify-center font-extrabold flex-shrink-0'
+          }
+        >
+          L
+        </div>
         {!collapsed && (
-          <Typography.Text className='truncate font-bold text-text1'>
-            {ROLE_TITLES[role]}
-          </Typography.Text>
+          <span className="sidebar-logo-text text-[15px] font-extrabold uppercase tracking-wider whitespace-nowrap">
+            LMS Portal
+          </span>
         )}
       </div>
 
-      {/* ── Navigation Menu ── */}
-      <Menu
-        mode='inline'
-        selectedKeys={[selectedKey]}
-        items={menuItems}
-        className='!border-none !bg-surface'
-      />
+      {/* Nav Menu */}
+      <nav className="flex-1 py-4 space-y-1 overflow-y-auto">
+        {navItems.map((item) => {
+          // Check active state — highlight parent nav item for nested course subroutes
+          const isActive = location.pathname === item.path ||
+            (item.matchPrefix ?
+              location.pathname.startsWith(item.matchPrefix) :
+              item.path !== '/teacher/dashboard' &&
+                item.path !== '/learn/dashboard' &&
+                location.pathname.startsWith(item.path));
 
-      {/* ── Collapse Toggle ── */}
-      <div
-        role='button'
-        tabIndex={0}
-        onClick={() => setCollapsed((c) => !c)}
-        onKeyDown={(e) => e.key === 'Enter' && setCollapsed((c) => !c)}
-        className={[
-          'absolute bottom-0 left-0 flex h-12 w-full cursor-pointer',
-          'items-center justify-center border-t border-border',
-          '!bg-surface text-text3 transition-colors hover:text-primary',
-        ].join(' ')}
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        {collapsed ? <RightOutlined /> : <LeftOutlined />}
-      </div>
-    </Sider>
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={
+                `sidebar-nav-link ${isActive ? 'sidebar-nav-link-active' : ''} ` +
+                `${collapsed ? 'px-0 justify-center mx-2' : ''}`
+              }
+              title={collapsed ? item.label : undefined}
+            >
+              <span className={`text-base flex-shrink-0 ${isActive ? 'text-primary' : 'text-text3'}`}>
+                {item.icon}
+              </span>
+              {!collapsed && (
+                <span className="whitespace-nowrap transition-opacity duration-200">
+                  {item.label}
+                </span>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      {/* Footer / Context Info */}
+      {!collapsed && (
+        <div className="sidebar-footer-card">
+          <div className="text-[10px] uppercase tracking-widest text-text3 flex items-center gap-1.5 select-none">
+            <span className="workspace-dot"></span>
+            Workspace
+          </div>
+          <div className="text-xs font-mono text-text2 truncate mt-1">
+            {user?.tenantName || user?.tenantId || 'Default Organization'}
+          </div>
+        </div>
+      )}
+    </aside>
   );
 }
 
