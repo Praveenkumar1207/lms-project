@@ -50,3 +50,11 @@ export const updateCourse = (courseId, data) => {
 export const getCategories = () => {
   return api.get(API_PATHS.CATEGORIES.LIST);
 };
+
+/**
+ * Retrieve list of educators in the same organization
+ * @returns {Promise<Array>} list of educators
+ */
+export const getEducators = () => {
+  return api.get(API_PATHS.COURSES.EDUCATORS);
+};

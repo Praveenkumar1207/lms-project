@@ -57,6 +57,7 @@ export const API_PATHS = {
     STUDENT_PROGRESS: '/courses/:courseId/students/:studentId/progress',
     ANALYTICS: '/courses/:courseId/analytics',
     ENROL: '/courses/:courseId/enrol',
+    EDUCATORS: '/courses/educators',
   },
 
   MODULES: {
