@@ -101,9 +101,13 @@ const getTeacherStats = async (teacherId, tenantId) => {
   // eslint-disable-next-line
   const teacherObjectId = new mongoose.Types.ObjectId(teacherId);
 
-  // Retrieve courses owned by this teacher
-  // eslint-disable-next-line
-  const courses = await Course.find({teacherId, tenantId, isDeleted: false}).select('_id title status');
+  // Retrieve courses owned or co-educated by this teacher
+
+  const courses = await Course.find({
+    tenantId,
+    isDeleted: false,
+    $or: [{teacherId}, {educators: teacherId}],
+  }).select('_id title status');
 
   const courseIds = courses.map((c) => c._id);
 

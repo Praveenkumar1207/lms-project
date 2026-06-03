@@ -247,6 +247,20 @@ const getTenantUser = async (tenantId, userId) => {
   return user;
 };
 
+/**
+ * List all users capable of being educators (teachers and tenantadmins) in a tenant
+ * @param {string} tenantId
+ * @returns {Promise<Array>} List of user documents
+ */
+const listTenantEducators = async (tenantId) => {
+  return User.find({
+    tenantId,
+    role: {$in: ['teacher', 'tenantadmin']},
+    isDeleted: false,
+    isActive: true,
+  }).select('name email role avatarUrl');
+};
+
 module.exports = {
   createTenantAdmin,
   listPlatformUsers,
@@ -257,4 +271,5 @@ module.exports = {
   listTenantUsers,
   getTenantUser,
   getUserStatus,
+  listTenantEducators,
 };
