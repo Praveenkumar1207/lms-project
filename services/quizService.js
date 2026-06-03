@@ -32,7 +32,17 @@ const createQuiz = async (tenantId, courseId, data) => {
 };
 
 const listQuizzes = async (tenantId, courseId) => {
-  return Quiz.find({courseId, tenantId}).sort({createdAt: -1});
+  const quizzes = await Quiz.find({courseId, tenantId}).sort({createdAt: -1}).lean();
+  const quizIds = quizzes.map((q) => q._id);
+  const counts = await Question.aggregate([
+    {$match: {quizId: {$in: quizIds}}},
+    {$group: {_id: '$quizId', count: {$sum: 1}}},
+  ]);
+  const countMap = {};
+  counts.forEach((c) => {
+    countMap[c._id.toString()] = c.count;
+  });
+  return quizzes.map((q) => ({...q, totalQuestions: countMap[q._id.toString()] || 0}));
 };
 
 const getQuiz = async (tenantId, quizId, isStudent = false) => {
