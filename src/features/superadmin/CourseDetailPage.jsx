@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
-import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, message} from 'antd';
+import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, Modal, Space, message} from 'antd';
 import {
   ArrowLeftOutlined,
   BookOutlined,
@@ -15,8 +15,6 @@ import {API_PATHS} from '../../constants/api';
 import PageHeader from '../shared/components/PageHeader';
 import StatusBadge from '../shared/components/StatusBadge';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
-
-const {Panel} = Collapse;
 
 function CourseDetailPage() {
   const {courseId} = useParams();
@@ -38,6 +36,14 @@ function CourseDetailPage() {
 
   const [announcements, setAnnouncements] = useState([]);
   const [announcementsLoading, setAnnouncementsLoading] = useState(false);
+
+  // Lesson preview state
+  const [previewLesson, setPreviewLesson] = useState(null);
+
+  // Quiz questions preview state
+  const [selectedQuiz, setSelectedQuiz] = useState(null);
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [quizQuestionsLoading, setQuizQuestionsLoading] = useState(false);
 
   // Fetch course general details
   useEffect(() => {
@@ -101,7 +107,7 @@ function CourseDetailPage() {
   const fetchStudents = async () => {
     setStudentsLoading(true);
     try {
-      const url = `${API_PATHS.COURSES.LIST}/${courseId}/students`;
+      const url = API_PATHS.COURSES.STUDENTS.replace(':courseId', courseId);
       const res = await api.get(url);
       const data = res.data ?? res;
       setStudents(data?.data?.enrolments ?? data?.enrolments ?? []);
@@ -124,6 +130,21 @@ function CourseDetailPage() {
       message.error('Failed to load quizzes.');
     } finally {
       setQuizzesLoading(false);
+    }
+  };
+
+  const fetchQuizQuestions = async(quiz) => {
+    setSelectedQuiz(quiz);
+    setQuizQuestionsLoading(true);
+    try {
+      const url = API_PATHS.QUIZZES.DETAIL.replace(':quizId', quiz._id);
+      const res = await api.get(url);
+      const data = res.data ?? res;
+      setQuizQuestions(data?.data?.questions ?? data?.questions ?? []);
+    } catch {
+      message.error('Failed to load quiz questions.');
+    } finally {
+      setQuizQuestionsLoading(false);
     }
   };
 
@@ -204,6 +225,19 @@ function CourseDetailPage() {
       key: 'status',
       render: (pub) => <StatusBadge status={pub ? 'published' : 'draft'} />,
     },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, record) => (
+        <Button
+          type='link'
+          size='small'
+          onClick={() => fetchQuizQuestions(record)}
+        >
+          View Questions
+        </Button>
+      ),
+    },
   ];
 
   const tabItems = [
@@ -269,41 +303,52 @@ function CourseDetailPage() {
               No modules defined for this course.
             </Typography.Text>
           ) : (
-            <Collapse accordion onChange={(activeKeys) => {
-              if (activeKeys.length > 0) {
-                // Collapse can output a string or array depending on mode. We handle both.
-                const activeKey = Array.isArray(activeKeys) ? activeKeys[0] : activeKeys;
-                if (activeKey) fetchLessons(activeKey);
-              }
-            }}>
-              {modules.map((m) => (
-                <Panel header={<span className='font-semibold text-text1'>{m.title}</span>} key={m._id}>
-                  {lessonsLoading[m._id] ? (
-                    <div className='flex justify-center py-4'><Spin size='small' /></div>
-                  ) : (
-                    <List
-                      dataSource={lessonsData[m._id] ?? []}
-                      renderItem={(lesson) => (
-                        <List.Item
-                          className='border-b last:border-0 py-2 border-border flex justify-between items-center'
-                        >
-                          <div>
-                            <span className='font-medium text-text2'>{lesson.title}</span>
-                            <Tag className='ml-2 font-mono uppercase text-xs'>{lesson.type}</Tag>
-                          </div>
-                          {lesson.type === 'video' && (
-                            <span className='text-xs text-text3'>
-                              {Math.round(lesson.videoDuration / 60)} mins
-                            </span>
-                          )}
-                        </List.Item>
-                      )}
-                      locale={{emptyText: 'No lessons inside this module yet.'}}
-                    />
-                  )}
-                </Panel>
-              ))}
-            </Collapse>
+            <Collapse
+              accordion
+              onChange={(activeKeys) => {
+                if (activeKeys.length > 0) {
+                  const activeKey = Array.isArray(activeKeys) ? activeKeys[0] : activeKeys;
+                  if (activeKey) fetchLessons(activeKey);
+                }
+              }}
+              items={modules.map((m) => ({
+                key: m._id,
+                label: <span className='font-semibold text-text1'>{m.title}</span>,
+                children: lessonsLoading[m._id] ? (
+                  <div className='flex justify-center py-4'><Spin size='small' /></div>
+                ) : (
+                  <List
+                    dataSource={lessonsData[m._id] ?? []}
+                    renderItem={(lesson) => (
+                      <List.Item
+                        className='border-b last:border-0 py-2 border-border flex justify-between items-center'
+                        actions={[
+                          <Button
+                            key='preview'
+                            type='link'
+                            size='small'
+                            onClick={() => setPreviewLesson(lesson)}
+                          >
+                            Preview
+                          </Button>,
+                        ]}
+                      >
+                        <div>
+                          <span className='font-medium text-text2'>{lesson.title}</span>
+                          <Tag className='ml-2 font-mono uppercase text-xs'>{lesson.type}</Tag>
+                        </div>
+                        {lesson.type === 'video' && lesson.videoDuration && (
+                          <span className='text-xs text-text3 mr-2'>
+                            {Math.round(lesson.videoDuration / 60)} mins
+                          </span>
+                        )}
+                      </List.Item>
+                    )}
+                    locale={{emptyText: 'No lessons inside this module yet.'}}
+                  />
+                ),
+              }))}
+            />
           )}
         </Card>
       ),
@@ -397,6 +442,140 @@ function CourseDetailPage() {
         onChange={handleTabChange}
         className='font-medium'
       />
+
+      <Modal
+        title={previewLesson?.title ?? 'Lesson Preview'}
+        open={!!previewLesson}
+        onCancel={() => setPreviewLesson(null)}
+        footer={null}
+        width={720}
+        destroyOnClose
+      >
+        <div className='flex flex-col gap-4 mt-4'>
+          {/* Video Player */}
+          {(previewLesson?.type === 'video' || previewLesson?.type === 'mixed') && previewLesson?.videoUrl && (
+            <div className='w-full bg-black rounded-md overflow-hidden aspect-video shadow-md'>
+              <video
+                src={previewLesson.videoUrl}
+                controls
+                controlsList='nodownload'
+                className='w-full h-full object-contain'
+              />
+            </div>
+          )}
+
+          {/* Text Content */}
+          {(previewLesson?.type === 'text' || previewLesson?.type === 'mixed') && previewLesson?.textContent && (
+            <Card className='border-border bg-surface shadow-sm'>
+              <div
+                className='text-text2 overflow-auto max-h-[300px]'
+                style={{whiteSpace: 'pre-wrap'}}
+                dangerouslySetInnerHTML={{__html: previewLesson.textContent}}
+              />
+            </Card>
+          )}
+
+          {/* Resources */}
+          {previewLesson?.resources && previewLesson.resources.length > 0 && (
+            <div className='mt-2'>
+              <span className='font-semibold text-text1 block mb-2'>Lesson Resources:</span>
+              <List
+                size='small'
+                bordered
+                dataSource={previewLesson.resources}
+                renderItem={(item) => (
+                  <List.Item>
+                    <Typography.Link href={item.url} target='_blank' rel='noopener noreferrer'>
+                      {item.label || 'Resource Attachment'}
+                    </Typography.Link>
+                  </List.Item>
+                )}
+              />
+            </div>
+          )}
+        </div>
+      </Modal>
+
+      <Modal
+        title={selectedQuiz ? `Questions: ${selectedQuiz.title}` : 'Quiz Questions'}
+        open={!!selectedQuiz}
+        onCancel={() => {
+          setSelectedQuiz(null);
+          setQuizQuestions([]);
+        }}
+        footer={null}
+        width={720}
+        destroyOnClose
+      >
+        <div className='flex flex-col gap-4 mt-4 max-h-[60vh] overflow-y-auto pr-2'>
+          {quizQuestionsLoading ? (
+            <div className='flex justify-center py-8'><Spin size='large' /></div>
+          ) : quizQuestions.length === 0 ? (
+            <Typography.Text className='text-text3 text-center py-4 block'>
+              No questions added to this quiz yet.
+            </Typography.Text>
+          ) : (
+            <List
+              dataSource={quizQuestions}
+              renderItem={(q, index) => (
+                <Card key={q._id} className='border-border bg-surface shadow-sm mb-3' size='small'>
+                  <div className='flex justify-between items-start mb-2'>
+                    <span className='font-semibold text-text1'>
+                      Q{index + 1}. {q.text}
+                    </span>
+                    <Space>
+                      <Tag color='blue' className='m-0 uppercase font-mono text-xs'>{q.type}</Tag>
+                      <Tag color='gold' className='m-0 text-xs'>{q.marks} {q.marks === 1 ? 'Mark' : 'Marks'}</Tag>
+                    </Space>
+                  </div>
+
+                  {/* MCQ options */}
+                  {q.type === 'mcq' && q.options && (
+                    <div className='flex flex-col gap-2 pl-4 mb-2'>
+                      {q.options.map((opt) => {
+                        const isCorrect = opt.label === q.correctOption;
+                        return (
+                          <div
+                            key={opt._id}
+                            className={`p-2 rounded border text-sm ${
+                              isCorrect
+                                ? 'bg-green-500/10 border-green-500/30 text-green-600 font-medium'
+                                : 'border-border text-text2'
+                            }`}
+                          >
+                            <span className='font-bold mr-2'>{opt.label}.</span>
+                            {opt.text}
+                            {isCorrect && <span className='ml-2 text-xs text-green-500'>(Correct Answer)</span>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* True / False answer */}
+                  {q.type === 'true_false' && (
+                    <div className='pl-4 mb-2'>
+                      <span className='text-text2 text-sm'>
+                        Correct Answer:{' '}
+                        <Tag color={q.correctBool ? 'green' : 'red'}>
+                          {q.correctBool ? 'True' : 'False'}
+                        </Tag>
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Explanation */}
+                  {q.explanation && (
+                    <div className='mt-2 p-2 bg-text3/5 rounded text-xs text-text3 border-l-2 border-primary'>
+                      <strong>Explanation:</strong> {q.explanation}
+                    </div>
+                  )}
+                </Card>
+              )}
+            />
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }
