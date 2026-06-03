@@ -133,13 +133,14 @@ function CourseDetailPage() {
     }
   };
 
-  const fetchQuizQuestions = async (quizId) => {
+  const fetchQuizQuestions = async(quiz) => {
+    setSelectedQuiz(quiz);
     setQuizQuestionsLoading(true);
     try {
-      const url = API_PATHS.QUIZZES.QUESTIONS.replace(':quizId', quizId);
+      const url = API_PATHS.QUIZZES.DETAIL.replace(':quizId', quiz._id);
       const res = await api.get(url);
       const data = res.data ?? res;
-      setQuizQuestions(data?.data ?? data ?? []);
+      setQuizQuestions(data?.data?.questions ?? data?.questions ?? []);
     } catch {
       message.error('Failed to load quiz questions.');
     } finally {
@@ -231,10 +232,7 @@ function CourseDetailPage() {
         <Button
           type='link'
           size='small'
-          onClick={() => {
-            setSelectedQuiz(record);
-            fetchQuizQuestions(record._id);
-          }}
+          onClick={() => fetchQuizQuestions(record)}
         >
           View Questions
         </Button>
