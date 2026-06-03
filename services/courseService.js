@@ -1,5 +1,4 @@
-const {Course} = require('../models');
-const {Category} = require('../models');
+const {Course, Category, User} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -102,10 +101,31 @@ const createCourse = async (tenantId, teacherId, data) => {
     finalSlug = `${slug}-${count}`;
   }
 
+  let educatorsList = [teacherId];
+  if (educators && educators.length) {
+    const uniqueEducators = [...new Set(educators)];
+    const validUsersCount = await User.countDocuments({
+      _id: {$in: uniqueEducators},
+      tenantId,
+      role: {$in: ['teacher', 'tenantadmin']},
+      isDeleted: false,
+    });
+    if (validUsersCount !== uniqueEducators.length) {
+      throw new ApiError(
+        400,
+        'All co-educators must be active teachers or admins in your organization.',
+      );
+    }
+    if (!uniqueEducators.some((id) => id.toString() === teacherId.toString())) {
+      uniqueEducators.push(teacherId);
+    }
+    educatorsList = uniqueEducators;
+  }
+
   const course = await Course.create({
     tenantId,
     teacherId,
-    educators: educators && educators.length ? educators : [teacherId],
+    educators: educatorsList,
     categoryId: categoryId || null,
     title,
     slug: finalSlug,
@@ -134,10 +154,11 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
   if (userRole === 'student') {
     query.status = 'published';
   } else if (userRole === 'teacher') {
-    // Teachers see published courses or their own courses
+    // Teachers see published courses, courses they own, or courses where they are co-educators
     query.$or = [
       {status: 'published'},
       {teacherId: userId},
+      {educators: userId},
     ];
   }
 
@@ -151,10 +172,14 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
   if (filters.teacherId) {
     // Override teacherId filter for teachers to avoid leaking drafts
     if (userRole === 'teacher' && filters.teacherId !== userId.toString()) {
+      delete query.$or;
       query.teacherId = filters.teacherId;
       query.status = 'published'; // Can only see other teachers' published courses
     } else {
-      query.teacherId = filters.teacherId;
+      query.$or = [
+        {teacherId: userId},
+        {educators: userId},
+      ];
     }
   }
   if (filters.status && userRole !== 'student') {
@@ -219,7 +244,19 @@ const getCourse = async (tenantId, courseId) => {
 };
 
 const updateCourse = async (tenantId, courseId, data) => {
-  const {title, description, categoryId, thumbnailUrl, tags, difficulty, isSequential} = data;
+  const {
+    title,
+    description,
+    categoryId,
+    thumbnailUrl,
+    tags,
+    difficulty,
+    isSequential,
+    educators,
+    price,
+    currency,
+    saleScope,
+  } = data;
   const updates = {};
 
   if (title !== undefined) {
@@ -254,11 +291,49 @@ const updateCourse = async (tenantId, courseId, data) => {
     }
   }
 
+  if (educators !== undefined) {
+    if (Array.isArray(educators)) {
+      const uniqueEducators = [...new Set(educators)];
+      const validUsersCount = await User.countDocuments({
+        _id: {$in: uniqueEducators},
+        tenantId,
+        role: {$in: ['teacher', 'tenantadmin']},
+        isDeleted: false,
+      });
+      if (validUsersCount !== uniqueEducators.length) {
+        throw new ApiError(
+          400,
+          'All co-educators must be active teachers or admins in your organization.',
+        );
+      }
+
+      // Keep the main course teacher/creator in the list
+      const existingCourse = await Course.findOne({_id: courseId, tenantId, isDeleted: false});
+      if (existingCourse) {
+        const creatorId = existingCourse.teacherId.toString();
+        if (!uniqueEducators.some((id) => id.toString() === creatorId)) {
+          uniqueEducators.push(creatorId);
+        }
+      }
+
+      updates.educators = uniqueEducators;
+    } else {
+      throw new ApiError(400, 'educators must be an array of user IDs.');
+    }
+  }
+
+  if (price !== undefined) updates.price = price;
+  if (currency !== undefined) updates.currency = currency;
+  if (saleScope !== undefined) updates.saleScope = saleScope;
+
   const course = await Course.findOneAndUpdate(
     {_id: courseId, tenantId, isDeleted: false},
     updates,
     {new: true, runValidators: true},
-  ).populate('teacherId', 'name avatarUrl').populate('categoryId', 'name slug');
+  )
+    .populate('teacherId', 'name avatarUrl')
+    .populate('educators', 'name avatarUrl email role')
+    .populate('categoryId', 'name slug');
 
   if (!course) {
     throw new ApiError(404, 'Course not found.');
