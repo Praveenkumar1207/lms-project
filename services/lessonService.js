@@ -3,20 +3,11 @@ const {Module} = require('../models');
 const {Course} = require('../models');
 const ApiError = require('../utils/apiError');
 
-const validateVideoLesson = (type, videoUrl, videoDuration, textContent, resources) => {
-  if (type === 'video' && videoUrl) {
-    if (videoDuration === undefined || videoDuration === null) {
-      throw new ApiError(400, 'videoDuration (in seconds) is required for video lessons.');
-    }
+const validateVideoLesson = (type, videoUrl, videoDuration) => {
+  if (type === 'video' && videoUrl && videoDuration !== undefined && videoDuration !== null) {
     const maxSeconds = 3600;
     if (Number(videoDuration) > maxSeconds) {
       throw new ApiError(400, `videoDuration exceeds maximum of ${maxSeconds} seconds (1 hour).`);
-    }
-    const hasNotes = textContent && String(textContent).trim().length > 0;
-    const hasResources = Array.isArray(resources) && resources.length > 0;
-    if (!hasNotes && !hasResources) {
-      // eslint-disable-next-line
-      throw new ApiError(400, 'Please provide lesson notes (`textContent`) or at least one resource when uploading a video.');
     }
   }
 };
@@ -52,7 +43,7 @@ const createLesson = async (tenantId, courseId, moduleId, data) => {
     finalOrder = lastLesson ? lastLesson.order + 1 : 1;
   }
 
-  validateVideoLesson(type, videoUrl, videoDuration, textContent, resources);
+  validateVideoLesson(type, videoUrl, videoDuration);
 
   const lesson = await Lesson.create({
     tenantId,
@@ -118,18 +109,8 @@ const updateLesson = async (tenantId, courseId, moduleId, lessonId, data) => {
   const resultingVideoUrl = updates.videoUrl !== undefined ? updates.videoUrl : existing.videoUrl;
   // eslint-disable-next-line
   const resultingVideoDuration = updates.videoDuration !== undefined ? updates.videoDuration : existing.videoDuration;
-  // eslint-disable-next-line
-  const resultingText = updates.textContent !== undefined ? updates.textContent : existing.textContent;
-  // eslint-disable-next-line
-  const resultingResources = updates.resources !== undefined ? updates.resources : existing.resources;
 
-  validateVideoLesson(
-    resultingType,
-    resultingVideoUrl,
-    resultingVideoDuration,
-    resultingText,
-    resultingResources,
-  );
+  validateVideoLesson(resultingType, resultingVideoUrl, resultingVideoDuration);
 
   const lesson = await Lesson.findOneAndUpdate(
     {_id: lessonId, moduleId, courseId, tenantId, isDeleted: false},

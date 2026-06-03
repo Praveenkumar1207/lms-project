@@ -90,6 +90,28 @@ const getLesson = asyncHandler(async (req, res) => {
  * Update an existing lesson
  */
 const updateLesson = asyncHandler(async (req, res) => {
+  normalizeMultipartLessonBody(req.body);
+
+  if (req.file) {
+    try {
+      const {mediaAsset} = await mediaService.uploadAndSaveVideo(
+        req.user.tenantId,
+        req.user.id,
+        req.file,
+        'lms/videos',
+      );
+
+      req.body.videoUrl = mediaAsset.url;
+      req.body.mediaAssetId = mediaAsset._id;
+      req.body.videoDuration = mediaAsset.duration;
+      req.body.type = req.body.type || 'video';
+    } catch (error) {
+      throw new ApiError(500, `Video upload failed: ${error.message}`);
+    } finally {
+      await cleanupUploadedFile(req.file.path);
+    }
+  }
+
   const lesson = await lessonService.updateLesson(
     req.user.tenantId,
     req.params.courseId,
