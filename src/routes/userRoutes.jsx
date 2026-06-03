@@ -8,7 +8,12 @@ import {PlaceholderPage} from './routePlaceholders';
 import EducatorPage from '../features/teacher/DashboardPage';
 import CoursesPage from '../features/teacher/CoursesPage';
 import CourseNewPage from '../features/teacher/CourseNewPage';
+import CourseEditPage from '../features/teacher/CourseEditPage';
 import CourseBuilderPage from '../features/teacher/CourseBuilderPage';
+import LessonEditorPage from '../features/teacher/LessonEditorPage';
+import QuizBuilderPage from '../features/teacher/QuizBuilderPage';
+import CourseStudentsPage from '../features/teacher/CourseStudentsPage';
+import CourseAnnouncementsPage from '../features/teacher/CourseAnnouncementsPage';
 import UserPage from '../features/student/DashboardPage';
 
 const page = (eyebrow, title, description) => (
@@ -34,7 +39,7 @@ export const teacherRoutes = [
   },
   {
     path: TEACHER_ROUTES.COURSE_EDIT,
-    element: page('Teacher', 'Edit Course', 'Update course metadata.'),
+    element: <CourseEditPage />,
   },
   {
     path: TEACHER_ROUTES.COURSE_BUILD,
@@ -42,19 +47,19 @@ export const teacherRoutes = [
   },
   {
     path: TEACHER_ROUTES.LESSON_EDIT,
-    element: page('Teacher', 'Lesson Editor', 'Edit lesson content.'),
+    element: <LessonEditorPage />,
   },
   {
     path: TEACHER_ROUTES.COURSE_QUIZZES,
-    element: page('Teacher', 'Quiz Builder', 'Create and update quizzes.'),
+    element: <QuizBuilderPage />,
   },
   {
     path: TEACHER_ROUTES.COURSE_STUDENTS,
-    element: page('Teacher', 'Student Progress', 'Review learner progress.'),
+    element: <CourseStudentsPage />,
   },
   {
     path: TEACHER_ROUTES.COURSE_ANNOUNCEMENTS,
-    element: page('Teacher', 'Announcements', 'Post course updates.'),
+    element: <CourseAnnouncementsPage />,
   },
   {
     path: TEACHER_ROUTES.QUIZ_ATTEMPTS,
@@ -65,6 +70,7 @@ export const teacherRoutes = [
     element: page('Teacher', 'Profile', 'Update your teacher profile.'),
   },
 ];
+
 
 export const studentRoutes = [
   {

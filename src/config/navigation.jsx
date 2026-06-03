@@ -49,6 +49,7 @@ export const getNavItems = (role) => {
         {
           label: 'My Courses',
           path: TEACHER_ROUTES.COURSES,
+          matchPrefix: '/teacher/courses',
           icon: <BookOutlined />,
         },
       ];

@@ -385,3 +385,147 @@ select {
     box-shadow: 0 0 0 0 rgba(12, 222, 237, 0);
   }
 }
+
+/* =========================================
+   Select height fix (match Ant Design large input height)
+   ========================================= */
+.select-category-height .ant-select-selector {
+  height: 40px !important;
+  align-items: center !important;
+}
+
+/* =========================================
+   Ant Design Card dark-mode overrides
+   ========================================= */
+.ant-card {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text2) !important;
+}
+
+.ant-card-head {
+  background-color: var(--surface) !important;
+  border-bottom-color: var(--border) !important;
+  color: var(--text1) !important;
+}
+
+.ant-card-body {
+  background-color: var(--surface) !important;
+}
+
+/* =========================================
+   Ant Design Drawer dark-mode overrides
+   ========================================= */
+.ant-drawer-content,
+.ant-drawer-header {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+.ant-drawer-title {
+  color: var(--text1) !important;
+}
+
+.ant-drawer-close {
+  color: var(--text3) !important;
+}
+
+/* =========================================
+   Switch overrides
+   ========================================= */
+.ant-switch {
+  background-color: var(--surface3) !important;
+}
+
+.ant-switch-checked {
+  background-color: var(--primary) !important;
+}
+
+/* =========================================
+   Textarea overrides
+   ========================================= */
+.ant-input-textarea textarea {
+  background-color: var(--surface2) !important;
+  border-color: var(--border) !important;
+  color: var(--text1) !important;
+  font-family: var(--font);
+}
+
+.ant-input-textarea textarea::placeholder {
+  color: var(--text3) !important;
+}
+
+.ant-input-textarea textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-light) !important;
+}
+
+/* =========================================
+   Tag / Badge overrides
+   ========================================= */
+.ant-tag {
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* =========================================
+   Popover overrides
+   ========================================= */
+.ant-popover-inner {
+  background-color: var(--surface3) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.ant-popover-message-title,
+.ant-popover-inner-content {
+  color: var(--text2) !important;
+}
+
+/* =========================================
+   Video preview panel
+   ========================================= */
+.lesson-video-preview {
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+}
+
+.lesson-video-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* =========================================
+   Quiz question card styles
+   ========================================= */
+.quiz-question-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  transition: border-color 0.2s ease;
+}
+
+.quiz-question-card:hover {
+  border-color: var(--border2);
+}
+
+/* =========================================
+   Progress bar override
+   ========================================= */
+.ant-progress-text {
+  color: var(--text2) !important;
+}
+
+.ant-progress-inner {
+  background-color: var(--surface3) !important;
+}
+

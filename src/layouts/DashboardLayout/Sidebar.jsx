@@ -39,9 +39,13 @@ function Sidebar({collapsed}) {
       {/* Nav Menu */}
       <nav className="flex-1 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
-          // Check active state
+          // Check active state — highlight parent nav item for nested course subroutes
           const isActive = location.pathname === item.path ||
-            (item.path !== '/teacher/dashboard' && location.pathname.startsWith(item.path));
+            (item.matchPrefix ?
+              location.pathname.startsWith(item.matchPrefix) :
+              item.path !== '/teacher/dashboard' &&
+                item.path !== '/learn/dashboard' &&
+                location.pathname.startsWith(item.path));
 
           return (
             <NavLink
