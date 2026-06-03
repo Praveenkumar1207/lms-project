@@ -36,7 +36,17 @@ const listQuizzes = async (tenantId, courseId, userRole) => {
   if (userRole !== 'superadmin') {
     query.tenantId = tenantId;
   }
-  return Quiz.find(query).sort({createdAt: -1});
+  const quizzes = await Quiz.find(query).sort({createdAt: -1}).lean();
+  const quizIds = quizzes.map((q) => q._id);
+  const counts = await Question.aggregate([
+    {$match: {quizId: {$in: quizIds}}},
+    {$group: {_id: '$quizId', count: {$sum: 1}}},
+  ]);
+  const countMap = {};
+  counts.forEach((c) => {
+    countMap[c._id.toString()] = c.count;
+  });
+  return quizzes.map((q) => ({...q, totalQuestions: countMap[q._id.toString()] || 0}));
 };
 
 const getQuiz = async (tenantId, quizId, isStudent = false, userRole) => {

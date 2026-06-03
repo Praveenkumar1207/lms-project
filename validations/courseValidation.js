@@ -33,25 +33,33 @@ const validateCourse = [
     .withMessage('Course description is required')
     .trim(),
   body('difficulty')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isIn(['beginner', 'intermediate', 'advanced'])
     .withMessage('Difficulty must be one of: beginner, intermediate, advanced'),
   body('categoryId')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isMongoId()
     .withMessage('Invalid Category ID format'),
   body('thumbnailUrl')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isURL()
     .withMessage('Thumbnail URL must be a valid URL'),
   body('tags')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isArray()
     .withMessage('Tags must be an array of strings'),
   body('isSequential')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isBoolean()
     .withMessage('isSequential must be a boolean'),
+  body('educators')
+    .optional({nullable: true, checkFalsy: true})
+    .isArray()
+    .withMessage('Educators must be an array'),
+  body('educators.*')
+    .optional()
+    .isMongoId()
+    .withMessage('Each educator ID must be a valid Mongo ID'),
   validate,
 ];
 
