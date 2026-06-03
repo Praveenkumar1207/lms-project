@@ -6,7 +6,7 @@ import {
   BookOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
-import {createCourse, getCategories} from '../../services/courseService';
+import {createCourse, getCategories, getEducators} from '../../services/courseService';
 import {TEACHER_ROUTES} from '../../constants/routes';
 import {fieldRules} from './components/courses/CourseFormRules';
 
@@ -14,23 +14,45 @@ function CourseNewPage() {
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const [categories, setCategories] = useState([]);
+  const [educators, setEducators] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingEducators, setLoadingEducators] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
     const loadCategories = async () => {
       try {
         const response = await getCategories();
-        setCategories(response?.data ?? response ?? []);
+        if (active) {
+          setCategories(response?.data ?? response ?? []);
+        }
       } catch (err) {
         console.error('Failed to load categories', err);
         message.error('Failed to load categories list.');
       } finally {
-        setLoadingCategories(false);
+        if (active) setLoadingCategories(false);
+      }
+    };
+    const loadEducators = async () => {
+      try {
+        const response = await getEducators();
+        if (active) {
+          setEducators(response?.data ?? response ?? []);
+        }
+      } catch (err) {
+        console.error('Failed to load educators', err);
+        message.error('Failed to load educators list.');
+      } finally {
+        if (active) setLoadingEducators(false);
       }
     };
     loadCategories();
+    loadEducators();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (values) => {
@@ -40,6 +62,7 @@ function CourseNewPage() {
       ...values,
       tags: values.tags || [],
       isSequential: !!values.isSequential,
+      educators: values.educators || [],
       price: 0,
     };
     try {
@@ -153,6 +176,20 @@ function CourseNewPage() {
               placeholder="e.g. Javascript, Frontend, Web Dev"
               className="rounded-md"
               tokenSeparators={[',']}
+            />
+          </Form.Item>
+
+          <Form.Item label="Co-Educators (from your organization)" name="educators">
+            <Select
+              mode="multiple"
+              placeholder="Select co-educators to collaborate on this course"
+              className="rounded-md select-category-height"
+              loading={loadingEducators}
+              options={educators.map((edu) => ({
+                value: edu._id,
+                label: `${edu.name} (${edu.role === 'tenantadmin' ? 'Admin' : 'Teacher'}) - ${edu.email}`,
+              }))}
+              allowClear
             />
           </Form.Item>
 

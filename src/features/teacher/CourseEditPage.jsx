@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Form, Input, Select, Switch, Button, Card, Alert, message, Spin} from 'antd';
 import {useNavigate, useParams} from 'react-router-dom';
 import {ArrowLeftOutlined, BookOutlined, SaveOutlined} from '@ant-design/icons';
-import {getCourse, updateCourse, getCategories} from '../../services/courseService';
+import {getCourse, updateCourse, getCategories, getEducators} from '../../services/courseService';
 import {TEACHER_ROUTES} from '../../constants/routes';
 import {fieldRules} from './components/courses/CourseFormRules';
 
@@ -11,7 +11,9 @@ function CourseEditPage() {
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const [categories, setCategories] = useState([]);
+  const [educators, setEducators] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingEducators, setLoadingEducators] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,19 +22,29 @@ function CourseEditPage() {
     const loadData = async () => {
       await Promise.resolve();
       try {
-        const [courseRes, catsRes] = await Promise.all([getCourse(courseId), getCategories()]);
+        const [courseRes, catsRes, edusRes] = await Promise.all([
+          getCourse(courseId),
+          getCategories(),
+          getEducators(),
+        ]);
         if (active) {
           const courseData = courseRes?.data ?? courseRes;
           setCategories(catsRes?.data ?? catsRes ?? []);
+          setEducators(edusRes?.data ?? edusRes ?? []);
+          setLoadingEducators(false);
+
+          const coEducatorIds = (courseData.educators || []).map((edu) => edu._id || edu);
+
           form.setFieldsValue({
             title: courseData.title,
             description: courseData.description,
-            categoryId: courseData.categoryId,
+            categoryId: courseData.categoryId?._id || courseData.categoryId || null,
             difficulty: courseData.difficulty,
             thumbnailUrl: courseData.thumbnailUrl,
             tags: courseData.tags || [],
             isSequential: !!courseData.isSequential,
             status: courseData.status,
+            educators: coEducatorIds,
           });
           setLoading(false);
         }
@@ -53,7 +65,12 @@ function CourseEditPage() {
   const handleSubmit = async (values) => {
     setSubmitting(true);
     setError('');
-    const formattedValues = {...values, tags: values.tags || [], isSequential: !!values.isSequential};
+    const formattedValues = {
+      ...values,
+      tags: values.tags || [],
+      isSequential: !!values.isSequential,
+      educators: values.educators || [],
+    };
     try {
       await updateCourse(courseId, formattedValues);
       message.success('Course updated successfully.');
@@ -160,6 +177,20 @@ function CourseEditPage() {
               placeholder="e.g. Javascript, Frontend, Web Dev"
               className="rounded-md"
               tokenSeparators={[',']}
+            />
+          </Form.Item>
+
+          <Form.Item label="Co-Educators (from your organization)" name="educators">
+            <Select
+              mode="multiple"
+              placeholder="Select co-educators to collaborate on this course"
+              className="rounded-md select-category-height"
+              loading={loadingEducators}
+              options={educators.map((edu) => ({
+                value: edu._id,
+                label: `${edu.name} (${edu.role === 'tenantadmin' ? 'Admin' : 'Teacher'}) - ${edu.email}`,
+              }))}
+              allowClear
             />
           </Form.Item>
 
