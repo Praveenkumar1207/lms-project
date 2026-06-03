@@ -7,7 +7,7 @@ function AuthLayout() {
         'flex min-h-screen items-center justify-center bg-surface2 p-4'
       }
     >
-      <div className="w-full max-w-md">
+      <div className='w-full max-w-md'>
         <Outlet />
       </div>
     </div>

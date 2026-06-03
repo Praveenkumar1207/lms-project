@@ -1,179 +1,205 @@
+import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
-import {Avatar, Card, Descriptions, Tag} from 'antd';
+import {Col, Row, Card, Descriptions, Spin, message} from 'antd';
 import {
   BankOutlined,
-  CrownOutlined,
-  MailOutlined,
-  SafetyOutlined,
-  UserOutlined,
+  CheckCircleOutlined,
+  StopOutlined,
+  TeamOutlined,
+  DollarOutlined,
+  BookOutlined,
+  DatabaseOutlined,
+  ClockCircleOutlined,
 } from '@ant-design/icons';
 
-import {ROLE_LABELS} from '../../constants/roles';
-
-/**
- * Generates initials from a full name string.
- * Example: "Praveen Kumar" → "PK"
- * @param {string} name - The full name
- * @returns {string} One or two character initials
- */
-const getInitials = (name = '') => {
-  return name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0].toUpperCase())
-      .join('') || 'SA';
-};
+import {getSuperAdminStats, getSystemHealth} from '../../services/statsService';
+import {listTenants} from '../../services/superAdminService';
+import StatCard from '../shared/components/StatCard';
+import PageHeader from '../shared/components/PageHeader';
+import TenantList from './components/TenantsPage/TenantList';
 
 /**
  * SuperAdminDashboardPage
  *
- * Renders the Super Admin dashboard after a successful login.
- * Reads user data and tokens from the Redux auth slice — this is the
- * same object that was dispatched by `setCredentials()` in LoginPage.
- *
- * Data available in Redux state.auth:
- *   - user: { id, name, email, role, avatarUrl }
- *   - accessToken: string (JWT)
- *   - status: 'idle' | 'loading' | 'succeeded' | 'failed'
- *   - error: string | null
+ * Real dashboard with live stat cards, system health monitors, and tenant listing.
  */
 function SuperAdminDashboardPage() {
-  // ── Pull complete auth data from Redux store ──
-  const {user, accessToken, status} = useSelector((state) => state.auth);
+  const {user} = useSelector((state) => state.auth);
+
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [health, setHealth] = useState(null);
+  const [healthLoading, setHealthLoading] = useState(true);
+  const [tenants, setTenants] = useState([]);
+  const [tenantsLoading, setTenantsLoading] = useState(true);
+  const [tenantsTotal, setTenantsTotal] = useState(0);
+  const [page, setPage] = useState(1);
+
+  // ── Fetch platform stats ──
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await getSuperAdminStats();
+        setStats(res.data ?? res);
+      } catch {
+        message.error('Failed to load platform statistics.');
+      } finally {
+        setStatsLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  // ── Fetch system health ──
+  useEffect(() => {
+    const fetchHealth = async () => {
+      try {
+        const res = await getSystemHealth();
+        setHealth(res.data ?? res);
+      } catch {
+        // Fail silently
+      } finally {
+        setHealthLoading(false);
+      }
+    };
+    fetchHealth();
+  }, []);
+
+  // ── Fetch tenants list ──
+  useEffect(() => {
+    const fetchTenants = async () => {
+      setTenantsLoading(true);
+      try {
+        const res = await listTenants(page, 10);
+        const data = res.data ?? res;
+        setTenants(data.tenants ?? data ?? []);
+        setTenantsTotal(data.total ?? 0);
+      } catch {
+        message.error('Failed to load organisations.');
+      } finally {
+        setTenantsLoading(false);
+      }
+    };
+    fetchTenants();
+  }, [page]);
+
+  // Callback to refresh tenants after create/update/delete
+  const refreshTenants = () => setPage((p) => (p === 1 ? 0.1 : 1));
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* ── Page Header ── */}
-      <div className="mb-2">
-        <h1 className="text-2xl font-bold text-text1">
-          Super Admin Dashboard
-        </h1>
-        <p className="text-sm text-text3">
-          Platform-wide administration and oversight.
-        </p>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title='Super Admin Dashboard'
+        subtitle={`Welcome back, ${user?.name ?? 'Admin'}. Platform-wide overview.`}
+      />
 
-      {/* ── User Profile Card ── */}
-      <Card
-        className="border-border bg-surface"
-        title={
-          <span className="flex items-center gap-2 text-text1">
-            <CrownOutlined className="text-primary" />
-            Logged-In User Details
-          </span>
-        }
-      >
-        <div className="flex items-start gap-6">
-          {/* Avatar */}
-          <Avatar
-            size={72}
-            className="bg-primary/20 text-xl font-bold text-primary"
+      {/* ── Primary Stat Cards ── */}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<BankOutlined />}
+            label='Total Organisations'
+            value={stats?.totalTenants ?? '—'}
+            loading={statsLoading}
+            color='text-primary'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<TeamOutlined />}
+            label='Total Users'
+            value={stats?.totalUsers ?? '—'}
+            loading={statsLoading}
+            color='text-blue-400'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<BookOutlined />}
+            label='Total Courses'
+            value={stats?.totalCourses ?? '—'}
+            loading={statsLoading}
+            color='text-purple-500'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<DollarOutlined />}
+            label='Total Revenue'
+            value={stats?.totalRevenue !== undefined ? `₹${stats.totalRevenue}` : '—'}
+            loading={statsLoading}
+            color='text-green-500'
+          />
+        </Col>
+      </Row>
+
+      {/* ── System Status & Organisation Health ── */}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={16}>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} sm={12}>
+              <StatCard
+                icon={<CheckCircleOutlined />}
+                label='Active Organisations'
+                value={stats?.activeTenants ?? '—'}
+                loading={statsLoading}
+                color='text-green-500'
+              />
+            </Col>
+            <Col xs={24} sm={12}>
+              <StatCard
+                icon={<StopOutlined />}
+                label='Suspended Organisations'
+                value={stats?.suspendedTenants ?? '—'}
+                loading={statsLoading}
+                color='text-red-400'
+              />
+            </Col>
+          </Row>
+        </Col>
+
+        <Col xs={24} lg={8}>
+          <Card
+            title={
+              <span className='font-semibold text-text1'>
+                <DatabaseOutlined className='mr-2' /> System Health
+              </span>
+            }
+            className='border-border bg-surface shadow-sm h-full'
           >
-            {getInitials(user?.name)}
-          </Avatar>
+            {healthLoading ? (
+              <div className='flex justify-center py-4'><Spin size='small' /></div>
+            ) : (
+              <Descriptions column={1} size='small' colon={false}>
+                <Descriptions.Item label='Database Status'>
+                  <span className={`font-semibold capitalize
+                    ${health?.database?.status === 'healthy' ? 'text-green-500' : 'text-red-500'}`}>
+                    {health?.database?.status ?? 'Unknown'}
+                  </span>
+                </Descriptions.Item>
+                <Descriptions.Item label='Server Uptime'>
+                  <span className='font-medium text-text2 flex items-center gap-1.5'>
+                    <ClockCircleOutlined /> {health?.server?.uptime ?? '—'}
+                  </span>
+                </Descriptions.Item>
+                <Descriptions.Item label='Total Database Users'>
+                  <span className='font-medium text-text2'>{health?.database?.users ?? '—'}</span>
+                </Descriptions.Item>
+              </Descriptions>
+            )}
+          </Card>
+        </Col>
+      </Row>
 
-          {/* User metadata passed from login response */}
-          <Descriptions
-            column={{xs: 1, sm: 2, lg: 3}}
-            size="small"
-            colon={false}
-          >
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <UserOutlined /> Name
-                </span>
-              }
-            >
-              <span className="font-medium text-text1">
-                {user?.name ?? '—'}
-              </span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <MailOutlined /> Email
-                </span>
-              }
-            >
-              <span className="text-text2">{user?.email ?? '—'}</span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <SafetyOutlined /> Role
-                </span>
-              }
-            >
-              <Tag color="gold" className="m-0 font-mono uppercase">
-                {ROLE_LABELS[user?.role] ?? user?.role ?? '—'}
-              </Tag>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <BankOutlined /> Tenant
-                </span>
-              }
-            >
-              <span className="text-text2">
-                {user?.tenantId ?? 'Platform-wide (no tenant)'}
-              </span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <SafetyOutlined /> Auth Status
-                </span>
-              }
-            >
-              <Tag
-                color={status === 'succeeded' ? 'green' : 'default'}
-                className="m-0"
-              >
-                {status}
-              </Tag>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <SafetyOutlined /> Token
-                </span>
-              }
-            >
-              <span className="font-mono text-xs text-text3">
-                {accessToken ?
-                  `${accessToken.substring(0, 20)}...` :
-                  'No token'}
-              </span>
-            </Descriptions.Item>
-          </Descriptions>
-        </div>
-      </Card>
-
-      {/* ── Quick Info Card ── */}
-      <Card className="border-border bg-surface">
-        <p className="m-0 text-sm text-text3">
-          You are logged in as <strong className="text-text1">
-            {user?.name}
-          </strong> with the role{' '}
-          <Tag color="gold" className="m-0 font-mono">
-            {user?.role}
-          </Tag>.
-          This page was rendered because your role is{' '}
-          <code className="text-primary">superadmin</code>.
-          The complete user object, access token, and auth status are available
-          globally via the Redux <code className="text-primary">
-            state.auth
-          </code> slice.
-        </p>
-      </Card>
+      {/* ── Tenant List ── */}
+      <TenantList
+        tenants={tenants}
+        loading={tenantsLoading}
+        total={tenantsTotal}
+        page={page}
+        onPageChange={setPage}
+        onRefresh={refreshTenants}
+      />
     </div>
   );
 }

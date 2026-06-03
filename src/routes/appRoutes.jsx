@@ -8,13 +8,44 @@ import {
   TEACHER_ROUTES,
   TENANT_ADMIN_ROUTES,
 } from '../constants/routes';
+
+// ── Auth ──
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
+
+// ── Route utilities ──
 import {PlaceholderPage} from './routePlaceholders';
-import TenantDashboardPage from '../features/tenantAdmin/DashboardPage';
+
+// ── SuperAdmin ──
 import SuperAdminDashboardPage from '../features/superadmin/SuperAdminDashboardPage';
+import SuperAdminUsersPage from '../features/superadmin/UsersPage';
+import UserDetailPage from '../features/superadmin/UserDetailPage';
+import TenantsPage from '../features/superadmin/TenantsPage';
+import TenantDetailPage from '../features/superadmin/TenantDetailPage';
+import SuperAdminCoursesPage from '../features/superadmin/CoursesPage';
+import SuperAdminCourseDetailPage from '../features/superadmin/CourseDetailPage';
+
+// ── TenantAdmin ──
+import TenantAdminDashboardPage from '../features/tenantAdmin/DashboardPage';
+import TenantAdminUsersPage from '../features/tenantAdmin/UsersPage';
+import TenantAdminCoursesPage from '../features/tenantAdmin/CoursesPage';
+import TenantAdminCourseDetailPage from '../features/tenantAdmin/CourseDetailPage';
+import EnrolmentsPage from '../features/tenantAdmin/EnrolmentsPage';
+import CategoriesPage from '../features/tenantAdmin/CategoriesPage';
+import AnnouncementsPage from '../features/tenantAdmin/AnnouncementsPage';
+import SettingsPage from '../features/tenantAdmin/SettingsPage';
+
+// ── Teacher ──
 import EducatorPage from '../features/educator/EducatorPage';
+
+// ── Student ──
 import UserPage from '../features/user/UserPage';
+
+// ── Shared ──
+import ProfilePage from '../features/shared/ProfilePage';
+import ChangePasswordPage from '../features/shared/ChangePasswordPage';
+import AuditLogsPage from '../features/shared/AuditLogsPage';
+
 const page = (eyebrow, title, description) => (
   <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
 );
@@ -52,7 +83,7 @@ export const superadminRoutes = [
   },
   {
     path: SUPERADMIN_ROUTES.TENANTS,
-    element: page('Super Admin', 'Tenants', 'Manage tenant organisations.'),
+    element: <TenantsPage />,
   },
   {
     path: SUPERADMIN_ROUTES.TENANT_NEW,
@@ -60,15 +91,31 @@ export const superadminRoutes = [
   },
   {
     path: SUPERADMIN_ROUTES.TENANT_DETAIL,
-    element: page('Super Admin', 'Tenant Detail', 'Review tenant activity.'),
+    element: <TenantDetailPage />,
   },
   {
     path: SUPERADMIN_ROUTES.USERS,
-    element: page('Super Admin', 'Users', 'Manage platform user accounts.'),
+    element: <SuperAdminUsersPage />,
+  },
+  {
+    path: '/superadmin/users/:userId',
+    element: <UserDetailPage />,
+  },
+  {
+    path: SUPERADMIN_ROUTES.COURSES,
+    element: <SuperAdminCoursesPage />,
+  },
+  {
+    path: SUPERADMIN_ROUTES.COURSE_DETAIL,
+    element: <SuperAdminCourseDetailPage />,
   },
   {
     path: SUPERADMIN_ROUTES.PROFILE,
     element: page('Super Admin', 'Profile', 'Update administrator profile.'),
+  },
+  {
+    path: SUPERADMIN_ROUTES.AUDIT_LOGS,
+    element: <AuditLogsPage />,
   },
 ];
 
@@ -79,11 +126,11 @@ export const tenantAdminRoutes = [
   },
   {
     path: TENANT_ADMIN_ROUTES.DASHBOARD,
-    element: <TenantDashboardPage />,
+    element: <TenantAdminDashboardPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.USERS,
-    element: page('Tenant Admin', 'Users', 'Manage teachers and students.'),
+    element: <TenantAdminUsersPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.USER_NEW,
@@ -91,31 +138,35 @@ export const tenantAdminRoutes = [
   },
   {
     path: TENANT_ADMIN_ROUTES.COURSES,
-    element: page('Tenant Admin', 'Courses', 'Review tenant courses.'),
+    element: <TenantAdminCoursesPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.COURSE_DETAIL,
-    element: page('Tenant Admin', 'Course Detail', 'Read-only course view.'),
+    element: <TenantAdminCourseDetailPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.ENROLMENTS,
-    element: page('Tenant Admin', 'Enrolments', 'Manage enrolments.'),
+    element: <EnrolmentsPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.CATEGORIES,
-    element: page('Tenant Admin', 'Categories', 'Manage course categories.'),
+    element: <CategoriesPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.ANNOUNCEMENTS,
-    element: page('Tenant Admin', 'Announcements', 'Post tenant updates.'),
+    element: <AnnouncementsPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.SETTINGS,
-    element: page('Tenant Admin', 'Settings', 'Configure organisation.'),
+    element: <SettingsPage />,
   },
   {
     path: TENANT_ADMIN_ROUTES.PROFILE,
     element: page('Tenant Admin', 'Profile', 'Update your profile.'),
+  },
+  {
+    path: TENANT_ADMIN_ROUTES.AUDIT_LOGS,
+    element: <AuditLogsPage />,
   },
 ];
 
@@ -220,10 +271,10 @@ export const studentRoutes = [
 export const sharedRoutes = [
   {
     path: SHARED_ROUTES.PROFILE,
-    element: page('Profile', 'Profile', 'Shared profile page.'),
+    element: <ProfilePage />,
   },
   {
     path: SHARED_ROUTES.CHANGE_PASSWORD,
-    element: page('Profile', 'Change Password', 'Shared password change page.'),
+    element: <ChangePasswordPage />,
   },
 ];

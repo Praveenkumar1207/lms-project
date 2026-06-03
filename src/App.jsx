@@ -16,7 +16,7 @@ import {
 } from './routes/appRoutes';
 import ProtectedRoute from './routes/protectedRoutes';
 import AuthLayout from './layouts/AuthLayout/AuthLayout';
-import AdminLayout from './layouts/AdminLayout/AdminLayout';
+import DashboardLayout from './layouts/DashboardLayout/DashboardLayout';
 import {
   HomeRedirect,
   NotFoundPage,
@@ -72,25 +72,40 @@ function App() {
 
       <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
 
+      {/* ── Super Admin — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN]} />}>
-        <Route element={<AdminLayout />}>
+        <Route element={<DashboardLayout />}>
           {renderRoutes(superadminRoutes)}
         </Route>
       </Route>
 
+      {/* ── Tenant Admin — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.TENANTADMIN]} />}>
-        {renderRoutes(tenantAdminRoutes)}
+        <Route element={<DashboardLayout />}>
+          {renderRoutes(tenantAdminRoutes)}
+        </Route>
       </Route>
 
+      {/* ── Teacher — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.TEACHER]} />}>
-        {renderRoutes(teacherRoutes)}
+        <Route element={<DashboardLayout />}>
+          {renderRoutes(teacherRoutes)}
+        </Route>
       </Route>
 
+      {/* ── Student — uses DashboardLayout ── */}
       <Route element={<ProtectedRoute roles={[ROLES.STUDENT]} />}>
-        {renderRoutes(studentRoutes)}
+        <Route element={<DashboardLayout />}>
+          {renderRoutes(studentRoutes)}
+        </Route>
       </Route>
 
-      <Route element={<ProtectedRoute />}>{renderRoutes(sharedRoutes)}</Route>
+      {/* ── Shared Routes for All Authenticated Users ── */}
+      <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN, ROLES.TENANTADMIN, ROLES.TEACHER, ROLES.STUDENT]} />}>
+        <Route element={<DashboardLayout />}>
+          {renderRoutes(sharedRoutes)}
+        </Route>
+      </Route>
 
       <Route path={PUBLIC_ROUTES.UNAUTHORIZED} element={<UnauthorizedPage />} />
       <Route path={PUBLIC_ROUTES.NOT_FOUND} element={<NotFoundPage />} />

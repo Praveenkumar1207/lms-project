@@ -1,168 +1,109 @@
+import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
-import {Avatar, Card, Descriptions, Tag} from 'antd';
+import {Col, Row, message} from 'antd';
 import {
-  BankOutlined,
-  MailOutlined,
-  SafetyOutlined,
-  SettingOutlined,
+  BookOutlined,
+  CheckCircleOutlined,
+  SolutionOutlined,
+  TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 
-import {ROLE_LABELS} from '../../constants/roles';
-
-/**
- * Generates initials from a full name string.
- * @param {string} name - The full name
- * @returns {string} One or two character initials
- */
-const getInitials = (name = '') => {
-  return name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0].toUpperCase())
-      .join('') || 'TA';
-};
+import {getTenantStats} from '../../services/statsService';
+import StatCard from '../shared/components/StatCard';
+import PageHeader from '../shared/components/PageHeader';
 
 /**
  * TenantAdminDashboardPage
  *
- * Renders the Tenant Admin dashboard after a successful login.
- * Reads user data and tokens from the Redux auth slice.
- *
- * This role is scoped to a single tenant — the user's `tenantId`
- * determines which organisation's data they can access.
+ * Real dashboard with live stat cards fetched from /api/v1/tenant/stats.
  */
 function TenantAdminDashboardPage() {
-  const {user, accessToken, status} = useSelector((state) => state.auth);
+  const {user} = useSelector((state) => state.auth);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await getTenantStats();
+        setStats(res.data ?? res);
+      } catch {
+        message.error('Failed to load dashboard statistics.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* ── Page Header ── */}
-      <div className="mb-2">
-        <h1 className="text-2xl font-bold text-text1">
-          Tenant Admin Dashboard
-        </h1>
-        <p className="text-sm text-text3">
-          Manage your organisation's users, courses, and enrolments.
-        </p>
-      </div>
+    <div className='flex flex-col gap-6'>
+      <PageHeader
+        title='Tenant Admin Dashboard'
+        subtitle={`Welcome back, ${user?.name ?? 'Admin'}. Manage your organisation's learning operations.`}
+      />
 
-      {/* ── User Profile Card ── */}
-      <Card
-        className="border-border bg-surface"
-        title={
-          <span className="flex items-center gap-2 text-text1">
-            <SettingOutlined className="text-primary" />
-            Logged-In User Details
-          </span>
-        }
-      >
-        <div className="flex items-start gap-6">
-          <Avatar
-            size={72}
-            className="bg-primary/20 text-xl font-bold text-primary"
-          >
-            {getInitials(user?.name)}
-          </Avatar>
-
-          <Descriptions
-            column={{xs: 1, sm: 2, lg: 3}}
-            size="small"
-            colon={false}
-          >
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <UserOutlined /> Name
-                </span>
-              }
-            >
-              <span className="font-medium text-text1">
-                {user?.name ?? '—'}
-              </span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <MailOutlined /> Email
-                </span>
-              }
-            >
-              <span className="text-text2">{user?.email ?? '—'}</span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <SafetyOutlined /> Role
-                </span>
-              }
-            >
-              <Tag color="blue" className="m-0 font-mono uppercase">
-                {ROLE_LABELS[user?.role] ?? user?.role ?? '—'}
-              </Tag>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <BankOutlined /> Tenant ID
-                </span>
-              }
-            >
-              <span className="font-mono text-xs text-text2">
-                {user?.tenantId ?? '—'}
-              </span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <SafetyOutlined /> Auth Status
-                </span>
-              }
-            >
-              <Tag
-                color={status === 'succeeded' ? 'green' : 'default'}
-                className="m-0"
-              >
-                {status}
-              </Tag>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className="flex items-center gap-1 text-text3">
-                  <SafetyOutlined /> Token
-                </span>
-              }
-            >
-              <span className="font-mono text-xs text-text3">
-                {accessToken ?
-                  `${accessToken.substring(0, 20)}...` :
-                  'No token'}
-              </span>
-            </Descriptions.Item>
-          </Descriptions>
-        </div>
-      </Card>
-
-      {/* ── Quick Info ── */}
-      <Card className="border-border bg-surface">
-        <p className="m-0 text-sm text-text3">
-          You are logged in as <strong className="text-text1">
-            {user?.name}
-          </strong> with the role{' '}
-          <Tag color="blue" className="m-0 font-mono">
-            {user?.role}
-          </Tag>.
-          Your tenant scope is{' '}
-          <code className="text-primary">{user?.tenantId ?? 'unknown'}</code>.
-          All API requests from this session will be scoped to this tenant.
-        </p>
-      </Card>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} xl={8}>
+          <StatCard
+            icon={<TeamOutlined />}
+            label='Total Users'
+            value={stats?.totalUsers ?? '—'}
+            loading={loading}
+            color='text-primary'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={8}>
+          <StatCard
+            icon={<UserOutlined />}
+            label='Teachers'
+            value={stats?.totalTeachers ?? '—'}
+            loading={loading}
+            color='text-cyan-400'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={8}>
+          <StatCard
+            icon={<BookOutlined />}
+            label='Students'
+            value={stats?.totalStudents ?? '—'}
+            loading={loading}
+            color='text-purple-400'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={8}>
+          <StatCard
+            icon={<BookOutlined />}
+            label='Published Courses'
+            value={stats?.publishedCourses ?? stats?.totalCourses ?? '—'}
+            loading={loading}
+            color='text-blue-400'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={8}>
+          <StatCard
+            icon={<SolutionOutlined />}
+            label='Active Enrolments'
+            value={stats?.activeEnrolments ?? stats?.totalEnrolments ?? '—'}
+            loading={loading}
+            color='text-orange-400'
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={8}>
+          <StatCard
+            icon={<CheckCircleOutlined />}
+            label='Completion Rate'
+            value={
+              stats?.completionRate !== undefined ?
+                `${stats.completionRate}%` :
+                '—'
+            }
+            loading={loading}
+            color='text-green-500'
+          />
+        </Col>
+      </Row>
     </div>
   );
 }
