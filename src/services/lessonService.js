@@ -16,6 +16,18 @@ export const getLessons = (courseId, moduleId) => {
 };
 
 /**
+ * Retrieve a single lesson by ID
+ */
+export const getLesson = (courseId, moduleId, lessonId) => {
+  return api.get(
+      API_PATHS.LESSONS.DETAIL
+          .replace(':courseId', courseId)
+          .replace(':moduleId', moduleId)
+          .replace(':lessonId', lessonId),
+  );
+};
+
+/**
  * Create a new lesson inside a module
  * @param {string} courseId - Course ID
  * @param {string} moduleId - Module ID
