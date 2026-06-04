@@ -112,6 +112,7 @@ const getTenantAdminStats = async (tenantId) => {
   ]);
 
   return {
+    totalUsers: totalTeachers + totalStudents,
     totalTeachers,
     totalStudents,
     totalCourses,

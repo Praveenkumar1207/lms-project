@@ -7,6 +7,7 @@ const requireOwnership = require('../../middleware/requireOwnershipMiddleware');
 const upload = require('../../middleware/uploadMiddleware');
 const {validateLesson, validateReorder} = require('../../validations/courseValidation');
 const courseService = require('../../services/courseService');
+const logger = require('../../utils/logger');
 
 // All lesson routes require active session
 router.use(authenticate);
@@ -16,7 +17,7 @@ const loadCourse = async (req, res, next) => {
   try {
     const {courseId} = req.params;
     if (courseId) {
-      req.resource = await courseService.getCourse(req.user.tenantId, courseId);
+      req.resource = await courseService.getCourse(req.user.tenantId, courseId, req.user.role);
     }
     next();
   } catch (error) {
@@ -30,6 +31,7 @@ const parseMultipartLesson = (req, res, next) => {
       req.body.resources = JSON.parse(req.body.resources);
     } catch {
       // Let validation handle it
+      logger.error('Error parsing resources', err);
     }
   }
   if (req.body.isFreePreview !== undefined) {

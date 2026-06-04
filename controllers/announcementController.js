@@ -18,7 +18,8 @@ const createAnnouncement = asyncHandler(async (req, res) => {
  * List announcements (org-level or course-level based on filters)
  */
 const listAnnouncements = asyncHandler(async (req, res) => {
-  const {scope, courseId} = req.query;
+  const {scope} = req.query;
+  const courseId = req.query.courseId || req.params.courseId;
   const list = await announcementService.listAnnouncements(
     req.user.tenantId,
     {scope, courseId},
