@@ -5,6 +5,7 @@ const {Course} = require('../models');
 const {Certificate} = require('../models');
 const {LessonProgress} = require('../models');
 const {QuizAttempt} = require('../models');
+const {Quiz} = require('../models');
 const mongoose = require('mongoose');
 
 const getSuperAdminStats = async () => {
@@ -128,7 +129,6 @@ const getTeacherStats = async (teacherId, tenantId) => {
   const teacherObjectId = new mongoose.Types.ObjectId(teacherId);
 
   // Retrieve courses owned or co-educated by this teacher
-
   const courses = await Course.find({
     tenantId,
     isDeleted: false,
@@ -138,8 +138,9 @@ const getTeacherStats = async (teacherId, tenantId) => {
   const courseIds = courses.map((c) => c._id);
 
   // Roster metric averages per course using aggregate
+  // Remove tenantId matching because student enrolments store the student's tenant ID
   const statsPerCourse = await Enrolment.aggregate([
-    {$match: {courseId: {$in: courseIds}, tenantId: new mongoose.Types.ObjectId(tenantId)}},
+    {$match: {courseId: {$in: courseIds}}},
     {
       $group: {
         _id: '$courseId',
@@ -153,15 +154,40 @@ const getTeacherStats = async (teacherId, tenantId) => {
   ]);
 
   // Quiz averages
-  const quizAverages = await QuizAttempt.aggregate([
-    {$match: {courseId: {$in: courseIds}, tenantId: new mongoose.Types.ObjectId(tenantId)}},
-    {
-      $group: {
-        _id: '$courseId',
-        avgQuizScore: {$avg: '$scorePercent'},
-      },
-    },
-  ]);
+  // Fetch quizzes of these courses first
+  const quizzes = await Quiz.find({
+    courseId: {$in: courseIds},
+  }).select('_id courseId');
+
+  const quizToCourseMap = {};
+  const quizIds = quizzes.map((q) => {
+    quizToCourseMap[q._id.toString()] = q.courseId.toString();
+    return q._id;
+  });
+
+  // Query attempts for these quizzes (scoped to teacher's tenant for security)
+  const attempts = await QuizAttempt.find({
+    quizId: {$in: quizIds},
+    tenantId: new mongoose.Types.ObjectId(tenantId),
+  }).select('quizId scorePercent');
+
+  const quizScoresPerCourse = {};
+  attempts.forEach((att) => {
+    const cid = quizToCourseMap[att.quizId.toString()];
+    if (cid) {
+      if (!quizScoresPerCourse[cid]) {
+        quizScoresPerCourse[cid] = [];
+      }
+      quizScoresPerCourse[cid].push(att.scorePercent);
+    }
+  });
+
+  const quizAveragesMap = {};
+  Object.keys(quizScoresPerCourse).forEach((cid) => {
+    const scores = quizScoresPerCourse[cid];
+    const sum = scores.reduce((a, b) => a + b, 0);
+    quizAveragesMap[cid] = sum / scores.length;
+  });
 
   // Combine results
   const courseStats = courses.map((c) => {
@@ -170,9 +196,7 @@ const getTeacherStats = async (teacherId, tenantId) => {
       completedCount: 0,
       avgProgress: 0,
     };
-    const quizStat = quizAverages.find((q) => q._id.toString() === c._id.toString()) || {
-      avgQuizScore: 0,
-    };
+    const avgQuizScore = quizAveragesMap[c._id.toString()] || 0;
 
     return {
       courseId: c._id,
@@ -181,7 +205,7 @@ const getTeacherStats = async (teacherId, tenantId) => {
       enrolledCount: stat.enrolledCount,
       completedCount: stat.completedCount,
       avgProgress: Math.round(stat.avgProgress || 0),
-      avgQuizScore: Math.round(quizStat.avgQuizScore || 0),
+      avgQuizScore: Math.round(avgQuizScore),
     };
   });
 

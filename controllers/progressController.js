@@ -1,6 +1,5 @@
 const progressService = require('../services/progressService');
-const {LessonProgress} = require('../models');
-const {Enrolment} = require('../models');
+const {LessonProgress, Enrolment, Module, Lesson} = require('../models');
 const ApiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -75,11 +74,22 @@ const getOwnCourseProgress = asyncHandler(async (req, res) => {
  */
 const getStudentCourseProgress = asyncHandler(async (req, res) => {
   const {courseId, studentId} = req.params;
+  const {Course} = require('../models');
 
+  // Verify course belongs to this tenant/teacher (except superadmin)
+  const courseQuery = {_id: courseId, isDeleted: false};
+  if (req.user.role !== 'superadmin') {
+    courseQuery.tenantId = req.user.tenantId;
+  }
+  const course = await Course.findOne(courseQuery);
+  if (!course) {
+    throw new ApiError(404, 'Course not found or access denied.');
+  }
+
+  // Cross-tenant: student enrolment stores the student's tenantId, not the course tenantId.
   const enrolment = await Enrolment.findOne({
     studentId,
     courseId,
-    tenantId: req.user.tenantId,
   });
 
   if (!enrolment) {
@@ -91,9 +101,45 @@ const getStudentCourseProgress = asyncHandler(async (req, res) => {
     studentId,
   });
 
+  // Fetch modules and lessons of the course to construct breakdown tree
+  const modulesList = await Module.find({courseId}).sort({order: 1});
+  const lessonsList = await Lesson.find({
+    courseId,
+    isDeleted: false,
+  }).sort({order: 1});
+
+  const lessonsMap = {};
+  lessonsList.forEach((l) => {
+    const mid = l.moduleId.toString();
+    if (!lessonsMap[mid]) {
+      lessonsMap[mid] = [];
+    }
+    lessonsMap[mid].push({
+      lessonId: l._id,
+      lessonTitle: l.title,
+    });
+  });
+
+  const modulesData = modulesList.map((m) => ({
+    moduleId: m._id,
+    moduleTitle: m.title,
+    lessons: lessonsMap[m._id.toString()] || [],
+  }));
+
+  const completedLessons = lessonsProgress
+    .filter((lp) => lp.isCompleted)
+    .map((lp) => lp.lessonId);
+
   return ApiResponse.success(
     res,
-    {enrolment, lessonsProgress},
+    {
+      enrolment,
+      lessonsProgress,
+      completionPercentage: enrolment.progressPercent || 0,
+      completedLessons,
+      completedAt: enrolment.completedAt,
+      modules: modulesData,
+    },
     'Learner course progress details retrieved.',
   );
 });

@@ -1,4 +1,4 @@
-const {Course, Category, Tenant, User, Lesson} = require('../models');
+const {Course, Category, Tenant, User, Lesson, Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -249,10 +249,21 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
     countMap[lc._id.toString()] = lc.count;
   });
 
+  // Compute accurate enrolment counts for the returned courses (cross-tenant)
+  const enrolCounts = await Enrolment.aggregate([
+    {$match: {courseId: {$in: courseIds}, status: {$ne: 'dropped'}}},
+    {$group: {_id: '$courseId', count: {$sum: 1}}},
+  ]);
+  const enrolMap = {};
+  enrolCounts.forEach((ec) => {
+    enrolMap[ec._id.toString()] = ec.count;
+  });
+
   // Merge real counts back onto course objects (toObject to allow modification)
   const enrichedCourses = courses.map((c) => {
     const courseObj = c.toObject();
     courseObj.totalLessons = countMap[c._id.toString()] ?? 0;
+    courseObj.enrolledCount = enrolMap[c._id.toString()] ?? 0;
     return courseObj;
   });
 
@@ -293,7 +304,15 @@ const getCourse = async (tenantId, courseId, userRole) => {
     course.totalLessons = realLessonCount;
   }
 
-  return course;
+  const enrolledCount = await Enrolment.countDocuments({
+    courseId: course._id,
+    status: {$ne: 'dropped'},
+  });
+
+  const courseObj = course.toObject();
+  courseObj.enrolledCount = enrolledCount;
+
+  return courseObj;
 };
 
 const updateCourse = async (tenantId, courseId, data) => {

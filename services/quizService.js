@@ -34,7 +34,13 @@ const createQuiz = async (tenantId, courseId, data) => {
 const listQuizzes = async (tenantId, courseId, userRole) => {
   const query = {courseId};
   if (userRole !== 'superadmin') {
-    if (userRole !== 'student') {
+    if (userRole === 'student') {
+      // Students: only show published quizzes for this course.
+      // Do NOT filter by tenantId because the student may be from a different tenant
+      // than the course owner (cross-tenant / platform-scoped enrollments).
+      query.isPublished = true;
+    } else {
+      // Teachers and admins: scope to their own tenant for security
       query.tenantId = tenantId;
     }
   }
