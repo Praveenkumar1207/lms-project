@@ -104,6 +104,7 @@ export const API_PATHS = {
 
   CERTIFICATES: {
     LIST: '/certificates',
+    DETAIL: '/certificates/:certificateId',
     DOWNLOAD: '/certificates/:certificateId/download',
     VERIFY: '/verify/:verificationCode',
   },
