@@ -75,7 +75,9 @@ const getLesson = async (tenantId, courseId, moduleId, lessonId, userRole) => {
     isDeleted: false,
   };
   if (userRole !== 'superadmin') {
-    query.tenantId = tenantId;
+    if (userRole !== 'student') {
+      query.tenantId = tenantId;
+    }
   }
   const lesson = await Lesson.findOne(query);
 
@@ -166,7 +168,9 @@ const reorderLessons = async (tenantId, courseId, moduleId, orderedLessonIds) =>
 const listLessons = async (tenantId, courseId, moduleId, userRole) => {
   const moduleQuery = {_id: moduleId, courseId, isDeleted: false};
   if (userRole !== 'superadmin') {
-    moduleQuery.tenantId = tenantId;
+    if (userRole !== 'student') {
+      moduleQuery.tenantId = tenantId;
+    }
   }
   const moduleObj = await Module.findOne(moduleQuery);
   if (!moduleObj) {
@@ -175,7 +179,9 @@ const listLessons = async (tenantId, courseId, moduleId, userRole) => {
 
   const lessonQuery = {moduleId, courseId, isDeleted: false};
   if (userRole !== 'superadmin') {
-    lessonQuery.tenantId = tenantId;
+    if (userRole !== 'student') {
+      lessonQuery.tenantId = tenantId;
+    }
   }
   return Lesson.find(lessonQuery).sort({order: 1});
 };

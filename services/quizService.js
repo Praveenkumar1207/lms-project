@@ -34,7 +34,9 @@ const createQuiz = async (tenantId, courseId, data) => {
 const listQuizzes = async (tenantId, courseId, userRole) => {
   const query = {courseId};
   if (userRole !== 'superadmin') {
-    query.tenantId = tenantId;
+    if (userRole !== 'student') {
+      query.tenantId = tenantId;
+    }
   }
   const quizzes = await Quiz.find(query).sort({createdAt: -1}).lean();
   const quizIds = quizzes.map((q) => q._id);
@@ -52,7 +54,9 @@ const listQuizzes = async (tenantId, courseId, userRole) => {
 const getQuiz = async (tenantId, quizId, isStudent = false, userRole) => {
   const query = {_id: quizId};
   if (userRole !== 'superadmin') {
-    query.tenantId = tenantId;
+    if (userRole !== 'student') {
+      query.tenantId = tenantId;
+    }
   }
   const quiz = await Quiz.findOne(query);
   if (!quiz) {

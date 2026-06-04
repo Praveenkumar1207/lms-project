@@ -162,7 +162,7 @@ const createCourse = async (tenantId, teacherId, data) => {
 
 const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, userId) => {
   const query = {isDeleted: false};
-  if (userRole !== 'superadmin') {
+  if (userRole !== 'superadmin' && userRole !== 'student') {
     query.tenantId = tenantId;
   }
 
@@ -249,7 +249,7 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
 
 const getCourse = async (tenantId, courseId, userRole) => {
   const query = {_id: courseId, isDeleted: false};
-  if (userRole !== 'superadmin') {
+  if (userRole !== 'superadmin' && userRole !== 'student') {
     query.tenantId = tenantId;
   }
   const course = await Course.findOne(query)

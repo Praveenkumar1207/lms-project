@@ -33,7 +33,10 @@ const listModules = async (tenantId, courseId, userRole) => {
   // Ensure course exists
   const courseQuery = {_id: courseId, isDeleted: false};
   if (userRole !== 'superadmin') {
-    courseQuery.tenantId = tenantId;
+    courseQuery.$or = [
+      {tenantId},
+      {saleScope: 'platform'},
+    ];
   }
   const course = await Course.findOne(courseQuery);
   if (!course) {
@@ -42,7 +45,9 @@ const listModules = async (tenantId, courseId, userRole) => {
 
   const moduleQuery = {courseId, isDeleted: false};
   if (userRole !== 'superadmin') {
-    moduleQuery.tenantId = tenantId;
+    if (userRole !== 'student') {
+      moduleQuery.tenantId = tenantId;
+    }
   }
   return Module.find(moduleQuery).sort({order: 1});
 };

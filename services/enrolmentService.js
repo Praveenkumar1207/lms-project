@@ -21,8 +21,8 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
   }
 
   // eslint-disable-next-line
-  // 3. Enforce sale scope: if course.saleScope is 'tenant', only students from same tenant can enroll
-  if (course.saleScope === 'tenant') {
+  // 3. Enforce sale scope: if course.saleScope is 'tenant', only students from same tenant can enroll (bypass if student is enrolling themselves)
+  if (course.saleScope === 'tenant' && enrolledBy.toString() !== studentId.toString()) {
     if (!student.tenantId || student.tenantId.toString() !== course.tenantId.toString()) {
       throw new ApiError(403, 'This course is restricted to users of the owning organization.');
     }

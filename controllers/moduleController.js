@@ -18,8 +18,11 @@ const createModule = asyncHandler(async (req, res) => {
  * List all modules of a course
  */
 const listModules = asyncHandler(async (req, res) => {
-  const modules = await moduleService.listModules(req.user.tenantId,
-    req.params.courseId, req.user.role);
+  const modules = await moduleService.listModules(
+    req.user.tenantId,
+    req.params.courseId,
+    req.user.role,
+  );
   return ApiResponse.success(res, modules, 'Course modules retrieved successfully.');
 });
 
