@@ -18,7 +18,6 @@ import ProtectedRoute from './routes/protectedRoutes';
 import AuthLayout from './layouts/AuthLayout/AuthLayout';
 import DashboardLayout from './layouts/DashboardLayout/DashboardLayout';
 import {
-  HomeRedirect,
   NotFoundPage,
   UnauthorizedPage,
 } from './routes/routePlaceholders';
@@ -66,8 +65,6 @@ function App() {
 
   return (
     <Routes>
-      <Route path={PUBLIC_ROUTES.HOME} element={<HomeRedirect />} />
-
       {renderRoutes(publicRoutes)}
 
       <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
