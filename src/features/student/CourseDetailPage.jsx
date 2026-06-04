@@ -14,7 +14,7 @@ import {
 import {getCourse} from '../../services/courseService';
 import {getModules} from '../../services/moduleService';
 import {getLessons} from '../../services/lessonService';
-import {getQuizzes} from '../../services/quizService';
+import {getQuizzes, getOwnQuizAttempt} from '../../services/quizService';
 import {getMyEnrolments, enrolInCourse, dropSelf} from '../../services/enrolmentService';
 
 import PageHeader from '../shared/components/PageHeader';
@@ -53,10 +53,33 @@ function CourseDetailPage() {
           getMyEnrolments(),
         ]);
 
+        const quizzesList = quizRes.data ?? quizRes ?? [];
+        const enrolmentsList = enrolRes.data ?? enrolRes ?? [];
+        const enrolled = enrolmentsList.some(
+            (e) => e.courseId?._id === courseId && e.status !== 'dropped',
+        );
+
+        let quizzesWithAttempts = quizzesList;
+        if (enrolled && quizzesList.length > 0) {
+          quizzesWithAttempts = await Promise.all(
+              quizzesList.map(async (quiz) => {
+                try {
+                  const attemptRes = await getOwnQuizAttempt(quiz._id);
+                  const attempt = attemptRes?.data ?? attemptRes;
+                  return {...quiz, attempt};
+                } catch {
+                  return {...quiz, attempt: null};
+                }
+              }),
+          );
+        } else {
+          quizzesWithAttempts = quizzesList.map((quiz) => ({...quiz, attempt: null}));
+        }
+
         setCourse(courseRes.data ?? courseRes);
         setModules(modRes.data ?? modRes ?? []);
-        setQuizzes(quizRes.data ?? quizRes ?? []);
-        setEnrolments(enrolRes.data ?? enrolRes ?? []);
+        setQuizzes(quizzesWithAttempts);
+        setEnrolments(enrolmentsList);
       } catch {
         message.error('Failed to load course details.');
         navigate('/learn/courses');
@@ -230,7 +253,12 @@ function CourseDetailPage() {
             ) : (
               <div className="flex flex-col gap-3">
                 {quizzes.map((quiz) => {
-                  const qCount = quiz.questionsCount ?? quiz.questions?.length ?? 0;
+                  const qCount = quiz.totalQuestions ?? quiz.questionsCount ?? quiz.questions?.length ?? 0;
+                  const attempt = quiz.attempt;
+                  const isGrading = attempt?.status === 'grading' || attempt?.status === 'submitted';
+                  const attemptTagColor = isGrading ? 'processing' : attempt?.isPassed ? 'success' : 'error';
+                  const attemptTagLabel = isGrading ? 'Pending' : attempt?.isPassed ? 'Passed' : 'Failed';
+
                   return (
                     <div
                       key={quiz._id}
@@ -239,20 +267,43 @@ function CourseDetailPage() {
                       <div className="flex items-center gap-3">
                         <FolderOpenOutlined className="text-purple-400 text-lg" />
                         <div>
-                          <span className="text-sm font-semibold text-text1 block">{quiz.title}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold text-text1 block">{quiz.title}</span>
+                            {attempt && (
+                              <Tag color={attemptTagColor} className="m-0 text-[10px] font-mono uppercase">
+                                {attemptTagLabel}
+                              </Tag>
+                            )}
+                          </div>
                           <span className="text-xs text-text3 block mt-0.5">
                             Passing score: {quiz.passMark}% · Questions: {qCount}
                           </span>
                         </div>
                       </div>
                       {isEnrolled && (
-                        <Button
-                          type="default"
-                          size="small"
-                          onClick={() => navigate(`/learn/courses/${courseId}/quiz/${quiz._id}`)}
-                        >
-                          Attempt
-                        </Button>
+                        attempt ? (
+                          <Button
+                            type="default"
+                            size="small"
+                            onClick={() =>
+                              navigate(`/learn/courses/${courseId}/quiz/${quiz._id}/result`)
+                            }
+                            className={
+                              'bg-emerald-600/10 text-emerald-400 ' +
+                              'border-emerald-500/30 hover:bg-emerald-600/20'
+                            }
+                          >
+                            Review
+                          </Button>
+                        ) : (
+                          <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => navigate(`/learn/courses/${courseId}/quiz/${quiz._id}`)}
+                          >
+                            Attempt
+                          </Button>
+                        )
                       )}
                     </div>
                   );
@@ -362,8 +413,19 @@ function CourseDetailPage() {
               {isEnrolled && currentEnrolment && (
                 <div className="border-t border-border/50 pt-3 flex flex-col gap-1">
                   <span className="text-xs text-text3 uppercase font-mono tracking-wider">Enrolment Status</span>
-                  <div className="flex items-center gap-1.5 text-green-500 font-semibold text-sm mt-0.5">
-                    <CheckCircleOutlined /> Active Enrolment
+                  <div className={
+                    'flex items-center gap-1.5 font-semibold text-sm mt-0.5 ' +
+                    (currentEnrolment.status === 'completed' ? 'text-success' : 'text-primary')
+                  }>
+                    {currentEnrolment.status === 'completed' ? (
+                      <>
+                        <CheckCircleOutlined className="text-success" /> Completed
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircleOutlined /> Active Enrolment
+                      </>
+                    )}
                   </div>
                   <span className="text-xs text-text3 mt-0.5">
                     Progress: {Math.round(currentEnrolment.progressPercent ?? 0)}%
@@ -382,7 +444,9 @@ function CourseDetailPage() {
                       // eslint-disable-next-line max-len
                       className="w-full flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 border-none font-semibold text-sm"
                     >
-                      Resume Learning
+                      {currentEnrolment.status === 'completed' ?
+                        'Review Course' :
+                        'Resume Learning'}
                     </Button>
                     <Button
                       type="text"

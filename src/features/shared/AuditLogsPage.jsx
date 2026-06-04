@@ -275,15 +275,19 @@ function AuditLogsPage() {
                 <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                   <div>
                     <span className='text-xs font-semibold text-red-500 block mb-1'>Before</span>
-                    <pre className='text-xs font-mono
-                    bg-surface2 p-3 rounded-lg border border-border overflow-x-auto max-h-60'>
+                    <pre className={
+                      'text-xs font-mono bg-surface2 p-3 rounded-lg ' +
+                      'border border-border overflow-x-auto max-h-60'
+                    }>
                       {JSON.stringify(selectedLog.changes.before, null, 2) || 'null'}
                     </pre>
                   </div>
                   <div>
                     <span className='text-xs font-semibold text-green-500 block mb-1'>After</span>
-                    <pre className='text-xs font-mono
-                    bg-surface2 p-3 rounded-lg border border-border overflow-x-auto max-h-60'>
+                    <pre className={
+                      'text-xs font-mono bg-surface2 p-3 rounded-lg ' +
+                      'border border-border overflow-x-auto max-h-60'
+                    }>
                       {JSON.stringify(selectedLog.changes.after, null, 2) || 'null'}
                     </pre>
                   </div>

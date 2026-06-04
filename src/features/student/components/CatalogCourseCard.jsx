@@ -10,11 +10,16 @@ const DIFFICULTY_COLORS = {
   advanced: 'volcano',
 };
 
-function CatalogCourseCard({course, isEnrolled, onEnrolSuccess}) {
+function CatalogCourseCard({course, enrolment, onEnrolSuccess}) {
   const navigate = useNavigate();
   const [enrolling, setEnrolling] = useState(false);
   const teacher = course?.teacherId ?? {};
   const category = course?.categoryId ?? {};
+
+  const isEnrolled = !!enrolment;
+  const isCompleted = isEnrolled && (
+    Math.round(enrolment.progressPercent ?? 0) >= 100 || enrolment.status === 'completed'
+  );
 
   const handleEnrol = async (e) => {
     e.stopPropagation();
@@ -47,7 +52,6 @@ function CatalogCourseCard({course, isEnrolled, onEnrolSuccess}) {
         },
       }}
       cover={
-
         <div className="h-44 overflow-hidden relative bg-surface2 flex items-center justify-center">
           {course.thumbnailUrl ? (
             <img
@@ -57,6 +61,14 @@ function CatalogCourseCard({course, isEnrolled, onEnrolSuccess}) {
             />
           ) : (
             <BookOutlined className="text-5xl text-text3/30" />
+          )}
+          {isCompleted && (
+            <Tag
+              color="green"
+              className="absolute top-3 left-3 m-0 uppercase font-semibold text-xs shadow-md animate-pulse"
+            >
+              Completed
+            </Tag>
           )}
           <Tag
             color={DIFFICULTY_COLORS[course.difficulty] ?? 'default'}
@@ -112,9 +124,9 @@ function CatalogCourseCard({course, isEnrolled, onEnrolSuccess}) {
                 navigate(`/learn/courses/${course._id}/learn`);
               }}
               // eslint-disable-next-line max-len
-              className="w-full flex items-center justify-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 border-none text-xs"
+              className="w-full flex items-center justify-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 border-none text-xs font-semibold"
             >
-              Resume Learning
+              {isCompleted ? 'Review Course' : 'Resume Learning'}
             </Button>
           ) : (
             <>

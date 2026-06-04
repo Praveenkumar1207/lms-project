@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
-import {Button, Card, Descriptions, Tabs,
-  Table, Collapse, List, Tag, Typography, Spin, Modal, Space, message} from 'antd';
+import {
+  Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, Modal, Space, message,
+} from 'antd';
 import {
   ArrowLeftOutlined,
   BookOutlined,

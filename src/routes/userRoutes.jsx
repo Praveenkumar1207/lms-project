@@ -14,10 +14,15 @@ import LessonEditorPage from '../features/teacher/LessonEditorPage';
 import QuizBuilderPage from '../features/teacher/QuizBuilderPage';
 import CourseStudentsPage from '../features/teacher/CourseStudentsPage';
 import CourseAnnouncementsPage from '../features/teacher/CourseAnnouncementsPage';
+import QuizAttemptsPage from '../features/teacher/QuizAttemptsPage';
 import UserPage from '../features/student/DashboardPage';
 import StudentCoursesPage from '../features/student/CoursesPage';
 import CourseDetailPage from '../features/student/CourseDetailPage';
 import ProgressPage from '../features/student/ProgressPage';
+import LearnPage from '../features/student/LearnPage';
+import QuizAttemptPage from '../features/student/QuizAttemptPage';
+import QuizResultPage from '../features/student/QuizResultPage';
+import CertificatesPage from '../features/student/CertificatesPage';
 
 const page = (eyebrow, title, description) => (
   <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
@@ -66,7 +71,7 @@ export const teacherRoutes = [
   },
   {
     path: TEACHER_ROUTES.QUIZ_ATTEMPTS,
-    element: page('Teacher', 'Quiz Attempts', 'Review quiz submissions.'),
+    element: <QuizAttemptsPage />,
   },
   {
     path: TEACHER_ROUTES.PROFILE,
@@ -94,19 +99,19 @@ export const studentRoutes = [
   },
   {
     path: STUDENT_ROUTES.COURSE_LEARN,
-    element: page('Student', 'Learn', 'Lesson viewer and progress tools.'),
+    element: <LearnPage />,
   },
   {
     path: STUDENT_ROUTES.LESSON_LEARN,
-    element: page('Student', 'Lesson', 'Continue a specific lesson.'),
+    element: <LearnPage />,
   },
   {
     path: STUDENT_ROUTES.QUIZ_ATTEMPT,
-    element: page('Student', 'Quiz Attempt', 'Take an assigned quiz.'),
+    element: <QuizAttemptPage />,
   },
   {
     path: STUDENT_ROUTES.QUIZ_RESULT,
-    element: page('Student', 'Quiz Result', 'Review submitted results.'),
+    element: <QuizResultPage />,
   },
   {
     path: STUDENT_ROUTES.PROGRESS,
@@ -114,7 +119,7 @@ export const studentRoutes = [
   },
   {
     path: STUDENT_ROUTES.CERTIFICATES,
-    element: page('Student', 'Certificates', 'View earned certificates.'),
+    element: <CertificatesPage />,
   },
   {
     path: STUDENT_ROUTES.PROFILE,

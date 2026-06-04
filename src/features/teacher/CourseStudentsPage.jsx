@@ -58,14 +58,18 @@ function CourseStudentsPage() {
     },
     {
       title: 'Status',
-      dataIndex: 'completedAt',
       key: 'status',
       width: 120,
-      render: (completedAt) => (
-        <Tag color={completedAt ? 'success' : 'processing'}>
-          {completedAt ? 'Completed' : 'In Progress'}
-        </Tag>
-      ),
+      render: (_, row) => {
+        const isFinished = row.completedAt ||
+          Math.round(row.completionPercentage || 0) >= 100 ||
+          row.status === 'completed';
+        return (
+          <Tag color={isFinished ? 'success' : 'processing'}>
+            {isFinished ? 'Completed' : 'In Progress'}
+          </Tag>
+        );
+      },
     },
     {
       title: '',
