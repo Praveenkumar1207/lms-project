@@ -1,0 +1,137 @@
+import React, {useState} from 'react';
+import {Card, Button, Tag, Typography, message} from 'antd';
+import {BookOutlined, UserOutlined, PlusCircleOutlined, RightCircleOutlined} from '@ant-design/icons';
+import {useNavigate} from 'react-router-dom';
+import {enrolInCourse} from '../../../services/enrolmentService';
+
+const DIFFICULTY_COLORS = {
+  beginner: 'green',
+  intermediate: 'blue',
+  advanced: 'volcano',
+};
+
+function CatalogCourseCard({course, isEnrolled, onEnrolSuccess}) {
+  const navigate = useNavigate();
+  const [enrolling, setEnrolling] = useState(false);
+  const teacher = course?.teacherId ?? {};
+  const category = course?.categoryId ?? {};
+
+  const handleEnrol = async (e) => {
+    e.stopPropagation();
+    setEnrolling(true);
+    try {
+      await enrolInCourse(course._id);
+      message.success(`Successfully enrolled in ${course.title}!`);
+      if (onEnrolSuccess) onEnrolSuccess();
+    } catch (err) {
+      message.error(err.response?.data?.message ?? 'Failed to enrol in course.');
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  const handleCardClick = () => {
+    navigate(`/learn/courses/${course._id}`);
+  };
+
+  return (
+    <Card
+      hoverable
+      onClick={handleCardClick}
+      className="border-border bg-surface shadow-sm overflow-hidden flex flex-col h-full"
+      cover={
+        <div className="h-44 overflow-hidden relative bg-surface2 flex items-center justify-center">
+          {course.thumbnailUrl ? (
+            <img
+              alt={course.title}
+              src={course.thumbnailUrl}
+              className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+          ) : (
+            <BookOutlined className="text-5xl text-text3/30" />
+          )}
+          <Tag
+            color={DIFFICULTY_COLORS[course.difficulty] ?? 'default'}
+            className="absolute top-3 right-3 m-0 uppercase font-mono text-xs"
+          >
+            {course.difficulty ?? 'unknown'}
+          </Tag>
+        </div>
+      }
+    >
+      <div className="flex flex-col flex-1 gap-3">
+        <div>
+          <div className="flex justify-between items-start gap-2 mb-1">
+            {category.name && (
+              <span className="text-[10px] uppercase font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                {category.name}
+              </span>
+            )}
+            <span className="text-xs text-text3 font-mono font-medium">
+              {course.totalLessons ?? 0} Lessons
+            </span>
+          </div>
+          <Typography.Title level={5} className="!text-text1 !mb-1 line-clamp-2">
+            {course.title ?? 'Untitled Course'}
+          </Typography.Title>
+          <div className="flex flex-col gap-1 mt-1.5 text-xs text-text3">
+            <div className="flex items-center gap-1.5">
+              <UserOutlined />
+              <span>{teacher.name ?? 'Unknown Educator'}</span>
+            </div>
+            {(course.tenantName || course.tenantId?.name) && (
+              <div className="text-[11px] font-medium flex items-center gap-1">
+                <span>Org:</span>
+                <span className="text-text2">
+                  {course.tenantName || course.tenantId?.name}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <p className="text-xs text-text3 line-clamp-2 m-0 mt-1">
+          {course.description ?? 'No description provided.'}
+        </p>
+
+        <div className="mt-auto pt-2 flex gap-2">
+          {isEnrolled ? (
+            <Button
+              type="primary"
+              icon={<RightCircleOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/learn/courses/${course._id}/learn`);
+              }}
+              // eslint-disable-next-line max-len
+              className="w-full flex items-center justify-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 border-none text-xs"
+            >
+              Resume Learning
+            </Button>
+          ) : (
+            <>
+              <Button
+                type="default"
+                onClick={handleCardClick}
+                className="flex-1 text-xs"
+              >
+                Details
+              </Button>
+              <Button
+                type="primary"
+                icon={<PlusCircleOutlined />}
+                loading={enrolling}
+                onClick={handleEnrol}
+                className="flex-1 text-xs flex items-center justify-center gap-1"
+              >
+                Enrol
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+export default CatalogCourseCard;

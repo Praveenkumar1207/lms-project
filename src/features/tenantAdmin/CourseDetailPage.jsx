@@ -1,6 +1,9 @@
 import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
-import {Button, Card, Descriptions, Tabs, Table, Collapse, List, Tag, Typography, Spin, Modal, Space, message} from 'antd';
+import {
+  Button, Card, Descriptions, Tabs, Table, Collapse, List,
+  Tag, Typography, Spin, Modal, Space, message,
+} from 'antd';
 import {
   ArrowLeftOutlined,
   BookOutlined,
@@ -534,9 +537,9 @@ function CourseDetailPage() {
                           <div
                             key={opt._id}
                             className={`p-2 rounded border text-sm ${
-                              isCorrect
-                                ? 'bg-green-500/10 border-green-500/30 text-green-600 font-medium'
-                                : 'border-border text-text2'
+                              isCorrect ?
+                                'bg-green-500/10 border-green-500/30 text-green-600 font-medium' :
+                                'border-border text-text2'
                             }`}
                           >
                             <span className='font-bold mr-2'>{opt.label}.</span>
