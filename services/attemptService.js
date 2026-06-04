@@ -13,13 +13,15 @@ const submitAttempt = async (tenantId, studentId, quizId, enrolmentId, studentAn
   }
 
   // 2. Verify quiz exists and is published
-  const quiz = await Quiz.findOne({_id: quizId, tenantId, isPublished: true});
-  if (!quiz) {
+  const quiz = await Quiz.findOne({_id: quizId, isPublished: true});
+  if (!quiz || quiz.courseId.toString() !== enrolment.courseId.toString()) {
     throw new ApiError(404, 'Quiz not found or is not published.');
   }
 
   // 3. Check for existing attempts
-  const existingAttempt = await QuizAttempt.findOne({quizId, studentId, enrolmentId, tenantId});
+  const existingAttempt = await QuizAttempt.findOne({
+    quizId, studentId, enrolmentId, tenantId: quiz.tenantId,
+  });
   if (existingAttempt) {
     if (!quiz.allowRetake) {
       throw new ApiError(422, 'Retakes are not allowed for this quiz.');
@@ -77,7 +79,7 @@ const submitAttempt = async (tenantId, studentId, quizId, enrolmentId, studentAn
   const isPassed = !requiresManualGrading ? scorePercent >= quiz.passMark : false;
 
   const attempt = await QuizAttempt.create({
-    tenantId,
+    tenantId: quiz.tenantId,
     quizId,
     studentId,
     enrolmentId,
@@ -161,7 +163,7 @@ const gradeShortAnswer = async (tenantId, teacherId, attemptId, questionId, mark
     if (enrolment) {
       const progressService = require('./progressService'); // lazy import
       // eslint-disable-next-line
-      await progressService.recalculateCourseProgress(tenantId, attempt.studentId, enrolment.courseId);
+      await progressService.recalculateCourseProgress(enrolment.tenantId, attempt.studentId, enrolment.courseId);
     }
   }
 
@@ -176,7 +178,7 @@ const getAttemptsByQuiz = async (tenantId, quizId) => {
 
 const getOwnQuizAttempt = async (tenantId, studentId, quizId) => {
   // eslint-disable-next-line
-  const attempt = await QuizAttempt.findOne({quizId, studentId, tenantId}).populate('quizId', 'title passMark allowRetake');
+  const attempt = await QuizAttempt.findOne({quizId, studentId}).populate('quizId', 'title passMark allowRetake');
   if (!attempt) {
     throw new ApiError(404, 'No quiz attempt found.');
   }

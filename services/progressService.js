@@ -77,8 +77,18 @@ const recalculateCourseProgress = async (tenantId, studentId, courseId) => {
     throw new ApiError(404, 'Course not found.');
   }
 
-  // Get total lesson count
-  const totalLessons = course.totalLessons || 0;
+  // Get total lesson count directly from DB to avoid counter drift
+  const totalLessons = await Lesson.countDocuments({
+    courseId,
+    isDeleted: false,
+  });
+
+  // Sync Course totalLessons if drifted
+  if (totalLessons !== course.totalLessons) {
+    await Course.updateOne({_id: course._id}, {totalLessons});
+    course.totalLessons = totalLessons;
+  }
+
   if (totalLessons === 0) {
     enrolment.progressPercent = 100;
     enrolment.completedLessons = 0;
@@ -117,14 +127,14 @@ const checkCourseCompletion = async (tenantId, studentId, courseId, enrolment) =
     return false;
   }
 
-  // Find all published quizzes for the course
-  const publishedQuizzes = await Quiz.find({courseId, tenantId, isPublished: true});
+  // Find all published quizzes for the course (no tenantId constraint as
+  // courses/quizzes can be cross-tenant)
+  const publishedQuizzes = await Quiz.find({courseId, isPublished: true});
   if (publishedQuizzes.length > 0) {
     // Check if the student has passed attempts for all published quizzes
+    // (no courseId or tenantId is required as quizId + studentId uniquely specifies the attempt)
     const passedAttemptsCount = await QuizAttempt.countDocuments({
       studentId,
-      courseId,
-      tenantId,
       isPassed: true,
       quizId: {$in: publishedQuizzes.map((q) => q._id)},
     });

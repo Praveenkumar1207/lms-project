@@ -37,5 +37,9 @@ router.delete('/announcements/:announcementId', authenticate, authorize('tenanta
 router.get('/courses/:courseId/announcements', authenticate, announcementController.listAnnouncements);
 // eslint-disable-next-line
 router.post('/courses/:courseId/announcements', authenticate, authorize('teacher', 'tenantadmin'), loadCourse, requireOwnership, announcementController.createAnnouncement);
+// eslint-disable-next-line
+router.patch('/courses/:courseId/announcements/:announcementId', authenticate, authorize('teacher', 'tenantadmin'), announcementController.updateAnnouncement);
+// eslint-disable-next-line
+router.delete('/courses/:courseId/announcements/:announcementId', authenticate, authorize('teacher', 'tenantadmin'), announcementController.deleteAnnouncement);
 
 module.exports = router;

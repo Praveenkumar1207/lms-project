@@ -1,4 +1,4 @@
-const {Course, Category, Tenant, User} = require('../models');
+const {Course, Category, Tenant, User, Lesson, Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -238,8 +238,37 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
     .skip(skip)
     .limit(limit);
 
+  // Compute accurate lesson counts for the returned courses in one batch query
+  const courseIds = courses.map((c) => c._id);
+  const lessonCounts = await Lesson.aggregate([
+    {$match: {courseId: {$in: courseIds}, isDeleted: false}},
+    {$group: {_id: '$courseId', count: {$sum: 1}}},
+  ]);
+  const countMap = {};
+  lessonCounts.forEach((lc) => {
+    countMap[lc._id.toString()] = lc.count;
+  });
+
+  // Compute accurate enrolment counts for the returned courses (cross-tenant)
+  const enrolCounts = await Enrolment.aggregate([
+    {$match: {courseId: {$in: courseIds}, status: {$ne: 'dropped'}}},
+    {$group: {_id: '$courseId', count: {$sum: 1}}},
+  ]);
+  const enrolMap = {};
+  enrolCounts.forEach((ec) => {
+    enrolMap[ec._id.toString()] = ec.count;
+  });
+
+  // Merge real counts back onto course objects (toObject to allow modification)
+  const enrichedCourses = courses.map((c) => {
+    const courseObj = c.toObject();
+    courseObj.totalLessons = countMap[c._id.toString()] ?? 0;
+    courseObj.enrolledCount = enrolMap[c._id.toString()] ?? 0;
+    return courseObj;
+  });
+
   return {
-    courses,
+    courses: enrichedCourses,
     page,
     limit,
     total,
@@ -262,7 +291,28 @@ const getCourse = async (tenantId, courseId, userRole) => {
     throw new ApiError(404, 'Course not found.');
   }
 
-  return course;
+  // Compute accurate lesson count directly from Lesson collection
+  // (the totalLessons counter on Course can drift if lessons are hard-deleted or bulk-imported)
+  const realLessonCount = await Lesson.countDocuments({
+    courseId: course._id,
+    isDeleted: false,
+  });
+
+  // Sync the counter if drifted
+  if (realLessonCount !== course.totalLessons) {
+    await Course.updateOne({_id: course._id}, {totalLessons: realLessonCount});
+    course.totalLessons = realLessonCount;
+  }
+
+  const enrolledCount = await Enrolment.countDocuments({
+    courseId: course._id,
+    status: {$ne: 'dropped'},
+  });
+
+  const courseObj = course.toObject();
+  courseObj.enrolledCount = enrolledCount;
+
+  return courseObj;
 };
 
 const updateCourse = async (tenantId, courseId, data) => {

@@ -28,8 +28,15 @@ const listQuizzes = asyncHandler(async (req, res) => {
  */
 const getQuiz = asyncHandler(async (req, res) => {
   const isStudent = req.user.role === 'student';
-  const result = await quizService.getQuiz(req.user.tenantId,
-    req.params.quizId, isStudent, req.user.role);
+  const isReview = req.query.review === 'true';
+  const result = await quizService.getQuiz(
+    req.user.tenantId,
+    req.params.quizId,
+    isStudent,
+    req.user.role,
+    req.user.id,
+    isReview,
+  );
   return ApiResponse.success(res, result, 'Quiz details retrieved successfully.');
 });
 

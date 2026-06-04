@@ -75,11 +75,11 @@ const listStudentEnrolments = async (tenantId, studentId) => {
   return Enrolment.find({tenantId, studentId, status: {$ne: 'dropped'}})
     .populate({
       path: 'courseId',
-      select: 'title description thumbnailUrl difficulty totalLessons',
-      populate: {
-        path: 'teacherId',
-        select: 'name avatarUrl',
-      },
+      select: 'title description thumbnailUrl difficulty totalLessons tenantName educatorNames',
+      populate: [
+        {path: 'teacherId', select: 'name avatarUrl'},
+        {path: 'tenantId', select: 'name'},
+      ],
     })
     .sort({enrolledAt: -1});
 };
@@ -87,10 +87,11 @@ const listStudentEnrolments = async (tenantId, studentId) => {
 const listCourseStudents = async (tenantId, courseId, page = 1, limit = 20, userRole) => {
   const skip = (page - 1) * limit;
 
+  // IMPORTANT: Enrolments store the student's OWN tenantId, not the course's tenantId.
+  // For cross-tenant / platform-scoped courses, the student's tenant ≠ the teacher's tenant.
+  // We scope only by courseId (the course itself is validated by route middleware).
+  // Superadmin sees all; teacher/admin queries are implicitly scoped via course ownership check.
   const query = {courseId, status: {$ne: 'dropped'}};
-  if (userRole !== 'superadmin') {
-    query.tenantId = tenantId;
-  }
 
   const total = await Enrolment.countDocuments(query);
   const enrolments = await Enrolment.find(query)
