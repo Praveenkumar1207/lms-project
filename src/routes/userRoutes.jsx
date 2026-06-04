@@ -22,6 +22,7 @@ import ProgressPage from '../features/student/ProgressPage';
 import LearnPage from '../features/student/LearnPage';
 import QuizAttemptPage from '../features/student/QuizAttemptPage';
 import QuizResultPage from '../features/student/QuizResultPage';
+import CertificatesPage from '../features/student/CertificatesPage';
 
 const page = (eyebrow, title, description) => (
   <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
@@ -118,7 +119,7 @@ export const studentRoutes = [
   },
   {
     path: STUDENT_ROUTES.CERTIFICATES,
-    element: page('Student', 'Certificates', 'View earned certificates.'),
+    element: <CertificatesPage />,
   },
   {
     path: STUDENT_ROUTES.PROFILE,

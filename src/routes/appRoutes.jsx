@@ -1,5 +1,4 @@
 import React from 'react';
-import {Navigate} from 'react-router-dom';
 import {
   PUBLIC_ROUTES,
   SHARED_ROUTES,
@@ -9,12 +8,10 @@ import {
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
 
-// ── Route utilities ──
-import {PlaceholderPage} from './routePlaceholders';
-
 // ── Shared ──
 import ProfilePage from '../features/shared/ProfilePage';
 import ChangePasswordPage from '../features/shared/ChangePasswordPage';
+import VerifyCertificatePage from '../features/shared/VerifyCertificatePage';
 
 // ── Role Specific Routes from modular files ──
 import {superadminRoutes, tenantAdminRoutes} from './adminRoutes';
@@ -22,18 +19,10 @@ import {teacherRoutes, studentRoutes} from './userRoutes';
 
 export {superadminRoutes, tenantAdminRoutes, teacherRoutes, studentRoutes};
 
-const page = (eyebrow, title, description) => (
-  <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
-);
-
 export const publicRoutes = [
   {
     path: PUBLIC_ROUTES.VERIFY_CERT,
-    element: page(
-        'Public',
-        'Certificate verification',
-        'Public certificate verification page for issued course certificates.',
-    ),
+    element: <VerifyCertificatePage />,
   },
 ];
 
