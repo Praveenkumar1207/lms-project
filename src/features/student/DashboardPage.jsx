@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Col, Row, Card, Spin, Empty, Button, Progress, message} from 'antd';
+import {Col, Row, Card, Spin, Empty, Button, Progress, Tag, message} from 'antd';
 import {
   BookOutlined,
   TrophyOutlined,
@@ -70,8 +70,9 @@ function StudentDashboardPage() {
     fetchAnnouncements();
   }, []);
 
-  // Determine the most active / latest in-progress course to display in "Continue Learning"
-  const activeEnrolments = enrolments.filter((e) => e.status === 'active');
+  const activeEnrolments = enrolments.filter(
+      (e) => e.status === 'active' && Math.round(e.progressPercent || 0) < 100,
+  );
   const continueEnrolment = activeEnrolments.length > 0 ? activeEnrolments[0] : null;
 
   // Helper for item colors in the course list
@@ -110,7 +111,9 @@ function StudentDashboardPage() {
 
   // Prepend certificate ready announcements dynamically if user has completed courses
   const finalAnnouncements = [...announcements];
-  const completedEnrolments = enrolments.filter((e) => e.status === 'completed' || e.progressPercent >= 100);
+  const completedEnrolments = enrolments.filter(
+      (e) => e.status === 'completed' || Math.round(e.progressPercent || 0) >= 100,
+  );
   completedEnrolments.forEach((e) => {
     finalAnnouncements.unshift({
       _id: `cert-${e._id}`,
@@ -153,8 +156,12 @@ function StudentDashboardPage() {
                   {continueEnrolment.courseId?.title}
                 </h2>
                 <span className="text-xs text-text3 mt-1.5 block">
-                  Lesson {continueEnrolment.completedLessons + 1} of{' '}
-                  {continueEnrolment.courseId?.totalLessons || 1} · Ongoing Study
+                  {continueEnrolment.courseId?.totalLessons > 0 ? (
+                    `Lesson ${continueEnrolment.completedLessons + 1} ` +
+                    `of ${continueEnrolment.courseId?.totalLessons} · Ongoing Study`
+                  ) : (
+                    'No lessons yet · Ongoing Study'
+                  )}
                 </span>
               </div>
               <Button
@@ -254,6 +261,7 @@ function StudentDashboardPage() {
                 {enrolments.map((enrolment) => {
                   const percent = Math.round(enrolment.progressPercent || 0);
                   const color = getCourseColor(percent);
+                  const isCompleted = percent >= 100 || enrolment.status === 'completed';
                   return (
                     <div
                       key={enrolment._id}
@@ -264,6 +272,14 @@ function StudentDashboardPage() {
                         <span className="text-sm font-semibold text-text1 truncate">
                           {enrolment.courseId?.title || 'Untitled Course'}
                         </span>
+                        {isCompleted && (
+                          <Tag
+                            color="green"
+                            className="m-0 text-[9px] uppercase font-mono py-0 px-1 font-semibold leading-normal"
+                          >
+                            Completed
+                          </Tag>
+                        )}
                       </div>
                       <div className="flex items-center gap-3 w-32 md:w-48 flex-shrink-0">
                         <Progress

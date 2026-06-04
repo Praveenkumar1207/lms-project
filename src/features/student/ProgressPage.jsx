@@ -72,7 +72,7 @@ function ProgressPage() {
     fetchAnnouncements();
   }, []);
 
-  const activeEnrolments = enrolments.filter((e) => e.status === 'active');
+  const activeEnrolments = enrolments.filter((e) => e.status !== 'dropped');
 
   return (
     <div className="flex flex-col gap-6">
@@ -122,12 +122,12 @@ function ProgressPage() {
       </Row>
 
       <Row gutter={[16, 16]}>
-        {/* ── In Progress Courses ── */}
+        {/* ── Course Progress ── */}
         <Col xs={24} lg={16}>
           <Card
             title={
               <span className="font-semibold text-text1">
-                <BookOutlined className="mr-2" /> Ongoing Learning
+                <BookOutlined className="mr-2" /> Course Progress
               </span>
             }
             className="border-border bg-surface shadow-sm min-h-[400px]"
@@ -139,7 +139,7 @@ function ProgressPage() {
             ) : activeEnrolments.length === 0 ? (
               <div className="flex items-center justify-center h-64">
                 <Empty
-                  description="You are not enrolled in any active courses."
+                  description="You are not enrolled in any courses."
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
                 />
               </div>
