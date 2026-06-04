@@ -7,6 +7,7 @@ import {
 // ── Auth ──
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
+import LandingPage from '../features/auth/LandingPage';
 
 // ── Shared ──
 import ProfilePage from '../features/shared/ProfilePage';
@@ -20,6 +21,10 @@ import {teacherRoutes, studentRoutes} from './userRoutes';
 export {superadminRoutes, tenantAdminRoutes, teacherRoutes, studentRoutes};
 
 export const publicRoutes = [
+  {
+    path: PUBLIC_ROUTES.HOME,
+    element: <LandingPage />,
+  },
   {
     path: PUBLIC_ROUTES.VERIFY_CERT,
     element: <VerifyCertificatePage />,
