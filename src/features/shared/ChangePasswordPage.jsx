@@ -17,7 +17,7 @@ function ChangePasswordPage() {
     setLoading(true);
     try {
       await changePassword({
-        currentPassword: values.currentPassword,
+        oldPassword: values.currentPassword,
         newPassword: values.newPassword,
       });
       message.success('Password changed successfully. Please log in again with your new password.');

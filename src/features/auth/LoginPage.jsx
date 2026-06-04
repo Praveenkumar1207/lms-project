@@ -10,29 +10,12 @@ import * as authService from '../../services/authService';
 const getPayload = (responseData) => responseData?.data ?? responseData;
 
 const getErrorMessage = (error) => {
-  console.log(error);
-
-  if (error.response?.data?.message) {
-    return error.response.data.message;
+  // Interceptor rejects with the parsed response body { success, message, errors }
+  // or the raw error object if no response exists.
+  if (error?.message) {
+    return error.message;
   }
-
-  switch (error.response?.status) {
-    case 400:
-      return 'Invalid request. Please check your inputs.';
-    case 401:
-      return 'Invalid email or password.';
-    case 403:
-      return 'You do not have permission to access this resource.';
-    case 404:
-      return 'Account not found or service unavailable.';
-    case 500:
-    case 502:
-    case 503:
-    case 504:
-      return 'Server error. Please try again later.';
-    default:
-      return 'Unable to log in. Please check your connection and try again.';
-  }
+  return 'Unable to log in. Please check your connection and try again.';
 };
 const fieldRules = {
   email: [
@@ -79,7 +62,7 @@ function LoginPage() {
       {error && (
         <Alert
           type="error"
-          title={error}
+          message={error}
           showIcon
           className="mb-5 rounded-md border"
         />

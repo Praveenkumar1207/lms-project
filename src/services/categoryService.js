@@ -9,18 +9,16 @@ import {API_PATHS} from '../constants/api';
 /**
  * List all categories (tenant-scoped on backend).
  */
-export const listCategories = async () => {
-  const response = await api.get(API_PATHS.CATEGORIES.LIST);
-  return response.data;
+export const listCategories = () => {
+  return api.get(API_PATHS.CATEGORIES.LIST);
 };
 
 /**
  * Create a new category.
  * @param {Object} data - { name, description }
  */
-export const createCategory = async (data) => {
-  const response = await api.post(API_PATHS.CATEGORIES.LIST, data);
-  return response.data;
+export const createCategory = (data) => {
+  return api.post(API_PATHS.CATEGORIES.LIST, data);
 };
 
 /**
@@ -28,18 +26,16 @@ export const createCategory = async (data) => {
  * @param {string} categoryId
  * @param {Object} data
  */
-export const updateCategory = async (categoryId, data) => {
+export const updateCategory = (categoryId, data) => {
   const url = API_PATHS.CATEGORIES.DETAIL.replace(':categoryId', categoryId);
-  const response = await api.patch(url, data);
-  return response.data;
+  return api.patch(url, data);
 };
 
 /**
  * Delete a category.
  * @param {string} categoryId
  */
-export const deleteCategory = async (categoryId) => {
+export const deleteCategory = (categoryId) => {
   const url = API_PATHS.CATEGORIES.DETAIL.replace(':categoryId', categoryId);
-  const response = await api.delete(url);
-  return response.data;
+  return api.delete(url);
 };

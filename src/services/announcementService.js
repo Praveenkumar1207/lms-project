@@ -11,18 +11,16 @@ import {API_PATHS} from '../constants/api';
 /**
  * List all org-level announcements.
  */
-export const listOrgAnnouncements = async () => {
-  const response = await api.get(API_PATHS.ANNOUNCEMENTS.ORG_LIST);
-  return response.data;
+export const listOrgAnnouncements = () => {
+  return api.get(API_PATHS.ANNOUNCEMENTS.ORG_LIST);
 };
 
 /**
  * Create an org-level announcement.
  * @param {Object} data - { title, body }
  */
-export const createOrgAnnouncement = async (data) => {
-  const response = await api.post(API_PATHS.ANNOUNCEMENTS.ORG_LIST, data);
-  return response.data;
+export const createOrgAnnouncement = (data) => {
+  return api.post(API_PATHS.ANNOUNCEMENTS.ORG_LIST, data);
 };
 
 /**
@@ -30,20 +28,18 @@ export const createOrgAnnouncement = async (data) => {
  * @param {string} announcementId
  * @param {Object} data
  */
-export const updateOrgAnnouncement = async (announcementId, data) => {
+export const updateOrgAnnouncement = (announcementId, data) => {
   const url = API_PATHS.ANNOUNCEMENTS.ORG_DETAIL.replace(':announcementId', announcementId);
-  const response = await api.patch(url, data);
-  return response.data;
+  return api.patch(url, data);
 };
 
 /**
  * Delete an org-level announcement.
  * @param {string} announcementId
  */
-export const deleteOrgAnnouncement = async (announcementId) => {
+export const deleteOrgAnnouncement = (announcementId) => {
   const url = API_PATHS.ANNOUNCEMENTS.ORG_DETAIL.replace(':announcementId', announcementId);
-  const response = await api.delete(url);
-  return response.data;
+  return api.delete(url);
 };
 
 // ── Course-level announcements (Teacher) ──
@@ -68,4 +64,3 @@ export const deleteAnnouncement = (courseId, announcementId) =>
           .replace(':courseId', courseId)
           .replace(':announcementId', announcementId),
   );
-

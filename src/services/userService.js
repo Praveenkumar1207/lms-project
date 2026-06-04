@@ -17,21 +17,19 @@ import {API_PATHS} from '../constants/api';
  * @param {number} [limit=20]
  * @param {Object} [filters] - { role, isActive }
  */
-export const listAllUsers = async (page = 1, limit = 20, filters = {}) => {
-  const response = await api.get(API_PATHS.SUPERADMIN.USERS, {
+export const listAllUsers = (page = 1, limit = 20, filters = {}) => {
+  return api.get(API_PATHS.SUPERADMIN.USERS, {
     params: {page, limit, ...filters},
   });
-  return response.data;
 };
 
 /**
  * Get a single user's detail (SuperAdmin only).
  * @param {string} userId
  */
-export const getUserDetail = async (userId) => {
+export const getUserDetail = (userId) => {
   const url = API_PATHS.SUPERADMIN.USER_DETAIL.replace(':userId', userId);
-  const response = await api.get(url);
-  return response.data;
+  return api.get(url);
 };
 
 /**
@@ -39,10 +37,9 @@ export const getUserDetail = async (userId) => {
  * @param {string} userId
  * @param {boolean} isActive
  */
-export const updateUserStatus = async (userId, isActive) => {
+export const updateUserStatus = (userId, isActive) => {
   const url = API_PATHS.SUPERADMIN.USER_STATUS.replace(':userId', userId);
-  const response = await api.patch(url, {isActive});
-  return response.data;
+  return api.patch(url, {isActive});
 };
 
 /**
@@ -50,19 +47,17 @@ export const updateUserStatus = async (userId, isActive) => {
  * @param {string} userId
  * @param {string} newPassword
  */
-export const resetUserPassword = async (userId, newPassword) => {
+export const resetUserPassword = (userId, newPassword) => {
   const url = API_PATHS.SUPERADMIN.USER_RESET_PASSWORD.replace(':userId', userId);
-  const response = await api.patch(url, {newPassword});
-  return response.data;
+  return api.post(url, {password: newPassword});
 };
 
 /**
  * Create a new tenant admin user (SuperAdmin only).
  * @param {Object} userData - { name, email, password, tenantId }
  */
-export const createTenantAdmin = async (userData) => {
-  const response = await api.post(API_PATHS.SUPERADMIN.CREATE_TENANT_ADMIN, userData);
-  return response.data;
+export const createTenantAdmin = (userData) => {
+  return api.post(API_PATHS.SUPERADMIN.CREATE_TENANT_ADMIN, userData);
 };
 
 // ── TenantAdmin: Tenant-scoped user management ──
@@ -73,21 +68,19 @@ export const createTenantAdmin = async (userData) => {
  * @param {number} [limit=20]
  * @param {Object} [filters] - { role, isActive }
  */
-export const listTenantUsers = async (page = 1, limit = 20, filters = {}) => {
-  const response = await api.get(API_PATHS.TENANT.USERS, {
+export const listTenantUsers = (page = 1, limit = 20, filters = {}) => {
+  return api.get(API_PATHS.TENANT.USERS, {
     params: {page, limit, ...filters},
   });
-  return response.data;
 };
 
 /**
  * Get a single tenant user's detail.
  * @param {string} userId
  */
-export const getTenantUserDetail = async (userId) => {
+export const getTenantUserDetail = (userId) => {
   const url = API_PATHS.TENANT.USER_DETAIL.replace(':userId', userId);
-  const response = await api.get(url);
-  return response.data;
+  return api.get(url);
 };
 
 /**
@@ -95,10 +88,9 @@ export const getTenantUserDetail = async (userId) => {
  * @param {string} userId
  * @param {boolean} isActive
  */
-export const updateTenantUserStatus = async (userId, isActive) => {
+export const updateTenantUserStatus = (userId, isActive) => {
   const url = API_PATHS.TENANT.USER_STATUS.replace(':userId', userId);
-  const response = await api.patch(url, {isActive});
-  return response.data;
+  return api.patch(url, {isActive});
 };
 
 /**
@@ -106,8 +98,7 @@ export const updateTenantUserStatus = async (userId, isActive) => {
  * @param {string} userId
  * @param {string} newPassword
  */
-export const resetTenantUserPassword = async (userId, newPassword) => {
+export const resetTenantUserPassword = (userId, newPassword) => {
   const url = API_PATHS.TENANT.USER_RESET_PASSWORD.replace(':userId', userId);
-  const response = await api.patch(url, {newPassword});
-  return response.data;
+  return api.post(url, {password: newPassword});
 };
