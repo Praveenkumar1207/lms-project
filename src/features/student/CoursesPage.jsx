@@ -79,8 +79,8 @@ function CoursesPage() {
     }
   };
 
-  const isStudentEnrolled = (courseId) => {
-    return enrolments.some((e) => e.courseId?._id === courseId && e.status !== 'dropped');
+  const getCourseEnrolment = (courseId) => {
+    return enrolments.find((e) => e.courseId?._id === courseId && e.status !== 'dropped');
   };
 
   return (
@@ -156,7 +156,7 @@ function CoursesPage() {
               <Col xs={24} sm={12} md={8} xl={6} key={course._id}>
                 <CatalogCourseCard
                   course={course}
-                  isEnrolled={isStudentEnrolled(course._id)}
+                  enrolment={getCourseEnrolment(course._id)}
                   onEnrolSuccess={handleEnrolSuccess}
                 />
               </Col>

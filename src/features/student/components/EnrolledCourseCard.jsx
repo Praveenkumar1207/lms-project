@@ -24,6 +24,8 @@ function EnrolledCourseCard({enrolment}) {
       course.educators.map((e) => e.name ?? e).join(', ') :
       (teacher.name ?? 'Unknown Educator'));
 
+  const isCompleted = Math.round(enrolment?.progressPercent ?? 0) >= 100 || enrolment?.status === 'completed';
+
   return (
     <Card
       hoverable
@@ -36,7 +38,6 @@ function EnrolledCourseCard({enrolment}) {
         },
       }}
       cover={
-
         <div className="h-40 overflow-hidden relative bg-surface2 flex items-center justify-center">
           {course.thumbnailUrl ? (
             <img
@@ -46,6 +47,14 @@ function EnrolledCourseCard({enrolment}) {
             />
           ) : (
             <BookOutlined className="text-5xl text-text3/30" />
+          )}
+          {isCompleted && (
+            <Tag
+              color="green"
+              className="absolute top-3 left-3 m-0 uppercase font-semibold text-xs shadow-md animate-pulse"
+            >
+              Completed
+            </Tag>
           )}
           <Tag
             color={DIFFICULTY_COLORS[course.difficulty] ?? 'default'}
@@ -98,7 +107,7 @@ function EnrolledCourseCard({enrolment}) {
             onClick={handleContinue}
             className="w-full flex items-center justify-center gap-2"
           >
-            Continue Learning
+            {isCompleted ? 'Review Course' : 'Continue Learning'}
           </Button>
         </div>
       </div>
