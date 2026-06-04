@@ -1,35 +1,27 @@
 import api from './api';
 import {API_PATHS} from '../constants/api';
 
-export const listTenants = async (page = 1, limit = 10) => {
-  const response = await api.get(API_PATHS.SUPERADMIN.TENANTS, {
+export const listTenants = (page = 1, limit = 10) => {
+  return api.get(API_PATHS.SUPERADMIN.TENANTS, {
     params: {page, limit},
   });
-  return response.data;
 };
 
-export const createTenant = async (tenantData) => {
-  const response = await api.post(
-      API_PATHS.SUPERADMIN.TENANTS,
-      tenantData,
-  );
-  return response.data;
+export const createTenant = (tenantData) => {
+  return api.post(API_PATHS.SUPERADMIN.TENANTS, tenantData);
 };
 
-export const updateTenant = async (tenantId, tenantData) => {
+export const updateTenant = (tenantId, tenantData) => {
   const url = API_PATHS.SUPERADMIN.TENANT_DETAIL.replace(':tenantId', tenantId);
-  const response = await api.patch(url, tenantData);
-  return response.data;
+  return api.patch(url, tenantData);
 };
 
-export const updateTenantStatus = async (tenantId, status) => {
+export const updateTenantStatus = (tenantId, status) => {
   const url = API_PATHS.SUPERADMIN.TENANT_STATUS.replace(':tenantId', tenantId);
-  const response = await api.patch(url, {status});
-  return response.data;
+  return api.patch(url, {status});
 };
 
-export const deleteTenant = async (tenantId) => {
+export const deleteTenant = (tenantId) => {
   const url = API_PATHS.SUPERADMIN.TENANT_DETAIL.replace(':tenantId', tenantId);
-  const response = await api.delete(url);
-  return response.data;
+  return api.delete(url);
 };

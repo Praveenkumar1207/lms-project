@@ -1,12 +1,15 @@
 import {Alert, Button, Form, Input, Select} from 'antd';
 import {useEffect, useState} from 'react';
+import {useDispatch} from 'react-redux';
 import {Link, useNavigate} from 'react-router-dom';
 
 import {PUBLIC_ROUTES} from '../../constants/routes';
+import {ROLE_DASHBOARD_ROUTES} from '../../constants/roles';
+import {setCredentials} from './authSlice';
 import * as authService from '../../services/authService';
 
 const getErrorMessage = (error) =>
-  error.response?.data?.message ?? error.message ?? 'Unable to register';
+  error?.message ?? 'Unable to register';
 
 const fieldRules = {
   name: [
@@ -25,6 +28,7 @@ const fieldRules = {
 };
 
 function RegisterPage() {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,8 +55,11 @@ function RegisterPage() {
     setError('');
 
     try {
-      await authService.register(values);
-      navigate(PUBLIC_ROUTES.LOGIN, {replace: true});
+      const response = await authService.register(values);
+      const payload = response?.data ?? response;
+      dispatch(setCredentials(payload));
+      const dashboardPath = ROLE_DASHBOARD_ROUTES[payload.user?.role];
+      navigate(dashboardPath ?? '/learn/dashboard', {replace: true});
     } catch (registerError) {
       setError(getErrorMessage(registerError));
     } finally {
@@ -72,7 +79,7 @@ function RegisterPage() {
       {error && (
         <Alert
           type="error"
-          title={error}
+          message={error}
           showIcon
           className="mb-5 rounded-md border"
         />

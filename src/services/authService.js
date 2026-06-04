@@ -1,4 +1,5 @@
 import api from './api';
+import {API_PATHS} from '../constants/api';
 
 /**
  * Auth Service
@@ -55,7 +56,7 @@ export const getMe = () => {
  * @returns {Promise<Object>} updated user
  */
 export const updateProfile = (data) => {
-  return api.put('/auth/profile', data);
+  return api.patch(API_PATHS.AUTH.ME, data);
 };
 
 /**
@@ -64,7 +65,7 @@ export const updateProfile = (data) => {
  * @returns {Promise<void>}
  */
 export const changePassword = (passwords) => {
-  return api.put('/auth/change-password', passwords);
+  return api.post(API_PATHS.AUTH.CHANGE_PASSWORD, passwords);
 };
 
 export const getPublicTenants = () => {
