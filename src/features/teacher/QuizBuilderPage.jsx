@@ -7,6 +7,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   CheckCircleOutlined,
+  TrophyOutlined,
 } from '@ant-design/icons';
 import {TEACHER_ROUTES} from '../../constants/routes';
 import {useQuizBuilder} from './hooks/useQuizBuilder';
@@ -98,6 +99,7 @@ function QuizBuilderPage() {
               onSelect={() => handleSelectQuiz(q)}
               onPublish={() => handlePublishQuiz(q._id)}
               onDelete={() => handleDeleteQuiz(q._id)}
+              onViewAttempts={() => navigate(TEACHER_ROUTES.QUIZ_ATTEMPTS.replace(':quizId', q._id))}
             />
           ))}
         </div>
@@ -111,14 +113,26 @@ function QuizBuilderPage() {
                   <h2 className="text-sm font-bold text-text1 m-0">{activeQuiz.title}</h2>
                   <p className="text-[11px] text-text3 m-0 mt-0.5">{activeQuestions.length} questions</p>
                 </div>
-                <Button
-                  icon={<PlusOutlined />}
-                  size="small"
-                  onClick={() => setQuestionModal({open: true, editing: null})}
-                  className="rounded border-border text-text2"
-                >
-                  Add Question
-                </Button>
+                <div className="flex gap-2">
+                  {activeQuiz.isPublished && (
+                    <Button
+                      icon={<TrophyOutlined />}
+                      size="small"
+                      onClick={() => navigate(TEACHER_ROUTES.QUIZ_ATTEMPTS.replace(':quizId', activeQuiz._id))}
+                      className="rounded border-border text-text2 flex items-center gap-1"
+                    >
+                      Submissions
+                    </Button>
+                  )}
+                  <Button
+                    icon={<PlusOutlined />}
+                    size="small"
+                    onClick={() => setQuestionModal({open: true, editing: null})}
+                    className="rounded border-border text-text2"
+                  >
+                    Add Question
+                  </Button>
+                </div>
               </div>
               <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
                 {activeQuestions.length === 0 ? (

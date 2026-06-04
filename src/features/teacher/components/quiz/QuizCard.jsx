@@ -9,7 +9,7 @@ import {
   QuestionCircleOutlined,
 } from '@ant-design/icons';
 
-function QuizCard({quiz, isActive, onSelect, onPublish, onDelete}) {
+function QuizCard({quiz, isActive, onSelect, onPublish, onDelete, onViewAttempts}) {
   const isPublished = !!quiz.isPublished;
 
   return (
@@ -38,12 +38,22 @@ function QuizCard({quiz, isActive, onSelect, onPublish, onDelete}) {
         </Tag>
       </div>
 
-      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+      <div className="flex items-center justify-between mt-3 pt-3 border-t border-t-border/50">
         <span className="text-[11px] text-text3 flex items-center gap-1">
           <QuestionCircleOutlined />
           {quiz.totalQuestions || 0} question{quiz.totalQuestions !== 1 ? 's' : ''}
         </span>
         <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+          {isPublished && onViewAttempts && (
+            <Button
+              type="default"
+              size="small"
+              onClick={onViewAttempts}
+              className="rounded text-[11px] h-6 px-2"
+            >
+              Submissions
+            </Button>
+          )}
           {!isPublished && (
             <Button
               type="primary"
