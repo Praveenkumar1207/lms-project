@@ -19,7 +19,10 @@ export const getQuizzes = (courseId) => api.get(quizPath(courseId));
 
 export const createQuiz = (courseId, data) => api.post(quizPath(courseId), data);
 
-export const getQuiz = (quizId) => api.get(quizDetailPath(quizId));
+export const getQuiz = (quizId, review = false) => {
+  const path = review ? `${quizDetailPath(quizId)}?review=true` : quizDetailPath(quizId);
+  return api.get(path);
+};
 
 export const updateQuiz = (quizId, data) => api.patch(quizDetailPath(quizId), data);
 
@@ -35,3 +38,16 @@ export const updateQuestion = (quizId, questionId, data) =>
 
 export const deleteQuestion = (quizId, questionId) =>
   api.delete(questionDetailPath(quizId, questionId));
+
+export const submitAttempt = (quizId, data) =>
+  api.post(`${API_PATHS.QUIZZES.DETAIL.replace(':quizId', quizId)}/attempt`, data);
+
+export const getOwnQuizAttempt = (quizId) =>
+  api.get(`${API_PATHS.QUIZZES.DETAIL.replace(':quizId', quizId)}/attempt/me`);
+
+export const listQuizAttempts = (quizId) =>
+  api.get(`${API_PATHS.QUIZZES.DETAIL.replace(':quizId', quizId)}/attempts`);
+
+export const gradeShortAnswer = (quizId, attemptId, data) =>
+  api.patch(`${API_PATHS.QUIZZES.DETAIL.replace(':quizId', quizId)}/attempts/${attemptId}/grade`, data);
+
