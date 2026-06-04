@@ -29,7 +29,7 @@ const parseMultipartLesson = (req, res, next) => {
   if (typeof req.body.resources === 'string') {
     try {
       req.body.resources = JSON.parse(req.body.resources);
-    } catch {
+    } catch (err) {
       // Let validation handle it
       logger.error('Error parsing resources', err);
     }
