@@ -1,11 +1,13 @@
 import {useCallback, useEffect, useState} from 'react';
-import {Button, Card, message} from 'antd';
-import {UsergroupAddOutlined} from '@ant-design/icons';
+import {Button, Card, Popconfirm, Space, message} from 'antd';
+import {DeleteOutlined, UsergroupAddOutlined} from '@ant-design/icons';
 
-import {listEnrolments} from '../../services/enrolmentService';
+import {
+  adminDropEnrolment,
+  listEnrolments,
+} from '../../services/enrolmentService';
+import {getCourses} from '../../services/courseService';
 import {listTenantUsers} from '../../services/userService';
-import api from '../../services/api';
-import {API_PATHS} from '../../constants/api';
 import PageHeader from '../shared/components/PageHeader';
 import DataTable from '../shared/components/DataTable';
 import StatusBadge from '../shared/components/StatusBadge';
@@ -14,7 +16,8 @@ import BulkEnrolModal from './components/EnrolmentsPage/BulkEnrolModal';
 /**
  * TenantAdmin EnrolmentsPage
  *
- * Lists all enrolments in the tenant with bulk-enrol capability.
+ * Lists all enrolments in the tenant with bulk-enrol
+ * and admin-drop capabilities.
  */
 function EnrolmentsPage() {
   const [enrolments, setEnrolments] = useState([]);
@@ -48,27 +51,49 @@ function EnrolmentsPage() {
   const openBulkModal = async () => {
     try {
       const [coursesRes, studentsRes] = await Promise.all([
-        api.get(API_PATHS.COURSES.LIST, {params: {status: 'published', limit: 100}}),
+        getCourses({status: 'published', limit: 100}),
         listTenantUsers(1, 200, {role: 'student'}),
       ]);
-      setCourses(coursesRes.data?.data?.courses ?? []);
-      setStudents(studentsRes.data?.users ?? studentsRes.data ?? []);
+      setCourses(
+          coursesRes.data?.courses ?? coursesRes.data ?? [],
+      );
+      setStudents(
+          studentsRes.data?.users ?? studentsRes.data ?? [],
+      );
     } catch {
       message.error('Failed to load data for enrol modal.');
     }
     setBulkModalOpen(true);
   };
 
+  const handleDrop = async (enrolmentId) => {
+    try {
+      await adminDropEnrolment(enrolmentId);
+      message.success('Enrolment dropped.');
+      fetchEnrolments(page);
+    } catch {
+      message.error('Failed to drop enrolment.');
+    }
+  };
+
   const columns = [
     {
       title: 'Student',
       key: 'student',
-      render: (_, r) => <span className='font-medium text-text1'>{r.studentId?.name ?? '—'}</span>,
+      render: (_, r) => (
+        <span className='font-medium text-text1'>
+          {r.studentId?.name ?? '—'}
+        </span>
+      ),
     },
     {
       title: 'Course',
       key: 'course',
-      render: (_, r) => <span className='text-text2'>{r.courseId?.title ?? '—'}</span>,
+      render: (_, r) => (
+        <span className='text-text2'>
+          {r.courseId?.title ?? '—'}
+        </span>
+      ),
     },
     {
       title: 'Status',
@@ -80,13 +105,45 @@ function EnrolmentsPage() {
       title: 'Progress',
       dataIndex: 'progress',
       key: 'progress',
-      render: (p) => <span className='text-text3'>{p ?? 0}%</span>,
+      render: (p) => (
+        <span className='text-text3'>{p ?? 0}%</span>
+      ),
     },
     {
       title: 'Enrolled',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (d) => <span className='text-text3'>{new Date(d).toLocaleDateString()}</span>,
+      render: (d) => (
+        <span className='text-text3'>
+          {new Date(d).toLocaleDateString()}
+        </span>
+      ),
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, record) => (
+        <Space size='small'>
+          {record.status !== 'dropped' && (
+            <Popconfirm
+              title='Drop this enrolment?'
+              description='The student will lose access.'
+              onConfirm={() => handleDrop(record._id)}
+              okText='Drop'
+              okButtonProps={{danger: true}}
+            >
+              <Button
+                type='text'
+                danger
+                size='small'
+                icon={<DeleteOutlined />}
+              >
+                Drop
+              </Button>
+            </Popconfirm>
+          )}
+        </Space>
+      ),
     },
   ];
 

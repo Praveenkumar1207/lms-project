@@ -40,7 +40,17 @@ export const bulkEnrol = (payload) => {
   return api.post(API_PATHS.TENANT.BULK_ENROLMENTS, payload);
 };
 
-// ── Student: self-enrol in a course (Chandu adds this in Sprint 4) ──
+/**
+ * Admin drop an enrolment by ID.
+ * @param {string} enrolmentId
+ */
+export const adminDropEnrolment = (enrolmentId) => {
+  const url = API_PATHS.TENANT.ENROLMENT_DETAIL
+      .replace(':enrolmentId', enrolmentId);
+  return api.delete(url);
+};
+
+// ── Student: self-enrol in a course ──
 
 /**
  * Enrol the current student in a course.
