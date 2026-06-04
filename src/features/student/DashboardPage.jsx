@@ -1,24 +1,20 @@
 import React, {useEffect, useState} from 'react';
-import {useSelector} from 'react-redux';
-import {Col, Row, Card, Spin, Empty, Typography, message} from 'antd';
+import {Col, Row, Card, Spin, Empty, Button, Progress, message} from 'antd';
 import {
   BookOutlined,
   TrophyOutlined,
-  ClockCircleOutlined,
+  PlayCircleOutlined,
   SafetyCertificateOutlined,
   NotificationOutlined,
 } from '@ant-design/icons';
+import {useNavigate} from 'react-router-dom';
 
 import {getStats} from '../../services/statsService';
 import {getMyEnrolments} from '../../services/enrolmentService';
 import {listOrgAnnouncements} from '../../services/announcementService';
 
-import StatCard from '../shared/components/StatCard';
-import PageHeader from '../shared/components/PageHeader';
-import EnrolledCourseCard from './components/EnrolledCourseCard';
-
 function StudentDashboardPage() {
-  const {user} = useSelector((state) => state.auth);
+  const navigate = useNavigate();
 
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -64,9 +60,9 @@ function StudentDashboardPage() {
     const fetchAnnouncements = async () => {
       try {
         const res = await listOrgAnnouncements();
-        setAnnouncements((res.data ?? res ?? []).slice(0, 5)); // show latest 5
+        setAnnouncements(res.data ?? res ?? []);
       } catch {
-        // Fail silently or log
+        // Fail silently
       } finally {
         setAnnouncementsLoading(false);
       }
@@ -74,128 +70,272 @@ function StudentDashboardPage() {
     fetchAnnouncements();
   }, []);
 
+  // Determine the most active / latest in-progress course to display in "Continue Learning"
   const activeEnrolments = enrolments.filter((e) => e.status === 'active');
+  const continueEnrolment = activeEnrolments.length > 0 ? activeEnrolments[0] : null;
+
+  // Helper for item colors in the course list
+  const getCourseColor = (percent) => {
+    if (percent >= 100) {
+      return {
+        dot: 'bg-emerald-500',
+        bar: '#10b981',
+      };
+    }
+    if (percent > 0) {
+      return {
+        dot: 'bg-blue-500',
+        bar: '#3b82f6',
+      };
+    }
+    return {
+      dot: 'bg-amber-500',
+      bar: '#f59e0b',
+    };
+  };
+
+  // Helper for announcement icons
+  const getAnnouncementIcon = (title) => {
+    if (/cert/i.test(title)) {
+      return {
+        icon: <SafetyCertificateOutlined className="text-emerald-500" />,
+        bg: 'bg-emerald-500/10 border-emerald-500/20',
+      };
+    }
+    return {
+      icon: <NotificationOutlined className="text-blue-500" />,
+      bg: 'bg-blue-500/10 border-blue-500/20',
+    };
+  };
+
+  // Prepend certificate ready announcements dynamically if user has completed courses
+  const finalAnnouncements = [...announcements];
+  const completedEnrolments = enrolments.filter((e) => e.status === 'completed' || e.progressPercent >= 100);
+  completedEnrolments.forEach((e) => {
+    finalAnnouncements.unshift({
+      _id: `cert-${e._id}`,
+      title: 'Certificate ready',
+      body: `${e.courseId?.title || 'Course'} · Download PDF`,
+      createdAt: e.completedAt || e.updatedAt || e.enrolledAt || '2026-06-01T00:00:00.000Z',
+    });
+  });
+
+  const handleResume = (courseId) => {
+    if (courseId) {
+      navigate(`/learn/courses/${courseId}/learn`);
+    } else {
+      navigate('/learn/courses');
+    }
+  };
+
+  const isPageLoading = statsLoading || enrolmentsLoading || announcementsLoading;
+
+  if (isPageLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Student Dashboard"
-        subtitle={`Welcome back, ${user?.name ?? 'Student'}. Keep up the great progress!`}
-      />
+    <div className="flex flex-col gap-6 pb-12 w-full text-left">
+      {/* ── 1. Continue Learning Banner ── */}
+      {continueEnrolment ? (
+        <Card className="border-border bg-surface shadow-sm">
+          <div className="flex flex-col gap-3">
+            <div className="flex justify-between items-start gap-4">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-text3">
+                  Continue Learning
+                </span>
+                <h2 className="text-lg md:text-xl font-bold text-text1 mt-1 mb-0">
+                  {continueEnrolment.courseId?.title}
+                </h2>
+                <span className="text-xs text-text3 mt-1.5 block">
+                  Lesson {continueEnrolment.completedLessons + 1} of{' '}
+                  {continueEnrolment.courseId?.totalLessons || 1} · Ongoing Study
+                </span>
+              </div>
+              <Button
+                type="default"
+                icon={<PlayCircleOutlined />}
+                onClick={() => handleResume(continueEnrolment.courseId?._id)}
+                className="border-primary text-primary hover:bg-primary/10 flex items-center gap-1.5"
+              >
+                Resume
+              </Button>
+            </div>
 
-      {/* ── Stat Cards ── */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            icon={<BookOutlined />}
-            label="Enrolled Courses"
-            value={stats?.totalEnrolments ?? '0'}
-            loading={statsLoading}
-            color="text-primary"
-          />
+            <div className="flex items-center gap-4 mt-2">
+              <Progress
+                percent={Math.round(continueEnrolment.progressPercent || 0)}
+                strokeColor="var(--color-primary, #06b6d4)"
+                trailColor="var(--color-surface2, #1e293b)"
+                showInfo={false}
+                className="flex-1 !m-0"
+              />
+              <span className="text-text2 font-mono text-xs font-semibold">
+                {Math.round(continueEnrolment.progressPercent || 0)}%
+              </span>
+            </div>
+          </div>
+        </Card>
+      ) : (
+        <Card className="border-border bg-surface shadow-sm">
+          <div className="flex flex-col items-center justify-center py-6 text-center gap-4">
+            <Empty
+              description="You have no active courses in progress."
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+            />
+            <Button
+              type="primary"
+              onClick={() => handleResume(null)}
+              className="px-6"
+            >
+              Browse Course Catalogue
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* ── 2. Stats Grid ── */}
+      <Row gutter={[16, 16]} className="w-full">
+        <Col xs={24} md={8}>
+          <Card className="border-border bg-surface shadow-sm" styles={{body: {padding: '16px'}}}>
+            <span className="text-2xl md:text-3xl font-extrabold text-text1 block">
+              {stats?.totalEnrolments ?? '0'}
+            </span>
+            <span className="text-[11px] text-text3 font-semibold uppercase tracking-wider block mt-1">
+              Courses enrolled
+            </span>
+          </Card>
         </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            icon={<TrophyOutlined />}
-            label="Completed Courses"
-            value={stats?.completedCourses ?? '0'}
-            loading={statsLoading}
-            color="text-green-500"
-          />
+        <Col xs={24} md={8}>
+          <Card className="border-border bg-surface shadow-sm" styles={{body: {padding: '16px'}}}>
+            <span className="text-2xl md:text-3xl font-extrabold text-text1 block">
+              {stats?.completedCourses ?? '0'}
+            </span>
+            <span className="text-[11px] text-text3 font-semibold uppercase tracking-wider block mt-1">
+              Completed
+            </span>
+          </Card>
         </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            icon={<SafetyCertificateOutlined />}
-            label="Certificates Earned"
-            value={stats?.certificatesEarned ?? '0'}
-            loading={statsLoading}
-            color="text-purple-500"
-          />
-        </Col>
-        <Col xs={24} sm={12} xl={6}>
-          <StatCard
-            icon={<ClockCircleOutlined />}
-            label="Study Hours"
-            value={stats?.totalWatchTimeHours !== undefined ? `${stats.totalWatchTimeHours} hrs` : '0 hrs'}
-            loading={statsLoading}
-            color="text-blue-400"
-          />
+        <Col xs={24} md={8}>
+          <Card className="border-border bg-surface shadow-sm" styles={{body: {padding: '16px'}}}>
+            <span className="text-2xl md:text-3xl font-extrabold text-emerald-500 block">
+              {stats?.certificatesEarned ?? '0'}
+            </span>
+            <span className="text-[11px] text-text3 font-semibold uppercase tracking-wider block mt-1">
+              Certificates
+            </span>
+          </Card>
         </Col>
       </Row>
 
-      <Row gutter={[16, 16]}>
-        {/* ── In Progress Courses ── */}
-        <Col xs={24} lg={16}>
+      {/* ── 3. My Courses & Announcements Grid ── */}
+      <Row gutter={[20, 20]} className="w-full">
+        {/* Left Column: My Courses */}
+        <Col xs={24} md={12}>
           <Card
             title={
-              <span className="font-semibold text-text1">
-                <BookOutlined className="mr-2" /> In Progress Courses
+              <span className="text-[10px] font-bold uppercase tracking-wider text-text3">
+                My Courses
               </span>
             }
-            className="border-border bg-surface shadow-sm min-h-[400px]"
+            className="border-border bg-surface shadow-sm min-h-[280px]"
           >
-            {enrolmentsLoading ? (
-              <div className="flex items-center justify-center h-64">
-                <Spin size="large" />
-              </div>
-            ) : activeEnrolments.length === 0 ? (
-              <div className="flex items-center justify-center h-64">
-                <Empty
-                  description="You are not enrolled in any active courses."
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                />
+            {enrolments.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-10">
+                <Empty description="No enrolled courses." image={Empty.PRESENTED_IMAGE_SIMPLE} />
               </div>
             ) : (
-              <Row gutter={[16, 16]}>
-                {activeEnrolments.map((enrolment) => (
-                  <Col xs={24} sm={12} key={enrolment._id}>
-                    <EnrolledCourseCard enrolment={enrolment} />
-                  </Col>
-                ))}
-              </Row>
+              <div className="flex flex-col divide-y divide-border/20">
+                {enrolments.map((enrolment) => {
+                  const percent = Math.round(enrolment.progressPercent || 0);
+                  const color = getCourseColor(percent);
+                  return (
+                    <div
+                      key={enrolment._id}
+                      className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <span className={`h-2.5 w-2.5 rounded-full ${color.dot} flex-shrink-0`} />
+                        <span className="text-sm font-semibold text-text1 truncate">
+                          {enrolment.courseId?.title || 'Untitled Course'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 w-32 md:w-48 flex-shrink-0">
+                        <Progress
+                          percent={percent}
+                          strokeColor={color.bar}
+                          trailColor="var(--color-surface2, #1e293b)"
+                          showInfo={false}
+                          size="small"
+                          className="flex-1 !m-0"
+                        />
+                        <span className="text-xs font-mono font-semibold text-text2 w-8 text-right">
+                          {percent}%
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </Card>
         </Col>
 
-        {/* ── Organization Announcements ── */}
-        <Col xs={24} lg={8}>
+        {/* Right Column: Announcements */}
+        <Col xs={24} md={12}>
           <Card
             title={
-              <span className="font-semibold text-text1">
-                <NotificationOutlined className="mr-2" /> Announcements
+              <span className="text-[10px] font-bold uppercase tracking-wider text-text3">
+                Announcements
               </span>
             }
-            className="border-border bg-surface shadow-sm h-full"
+            className="border-border bg-surface shadow-sm min-h-[280px]"
           >
-            {announcementsLoading ? (
-              <div className="flex items-center justify-center h-48">
-                <Spin size="small" />
-              </div>
-            ) : announcements.length === 0 ? (
-              <div className="flex items-center justify-center h-48">
-                <Empty
-                  description="No new announcements."
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                />
+            {finalAnnouncements.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-10">
+                <Empty description="No announcements." image={Empty.PRESENTED_IMAGE_SIMPLE} />
               </div>
             ) : (
-              <div className="flex flex-col gap-4 max-h-[450px] overflow-y-auto pr-1">
-                {announcements.map((a) => (
-                  <div
-                    key={a._id}
-                    className="border-b border-border/50 pb-3 last:border-0 last:pb-0"
-                  >
-                    <Typography.Text className="font-semibold text-text1 block text-sm">
-                      {a.title}
-                    </Typography.Text>
-                    <Typography.Paragraph className="text-xs text-text3 mt-1 mb-2 line-clamp-2">
-                      {a.body}
-                    </Typography.Paragraph>
-                    <Typography.Text className="text-[10px] text-text3 font-mono">
-                      Posted {new Date(a.createdAt).toLocaleDateString()}
-                    </Typography.Text>
-                  </div>
-                ))}
+              <div className="flex flex-col divide-y divide-border/20">
+                {finalAnnouncements.slice(0, 3).map((a) => {
+                  const iconInfo = getAnnouncementIcon(a.title);
+                  return (
+                    <div
+                      key={a._id}
+                      className="flex gap-3.5 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div
+                        className={
+                          'h-9 w-9 rounded-lg flex items-center justify-center ' +
+                          `border flex-shrink-0 ${iconInfo.bg}`
+                        }
+                      >
+                        {iconInfo.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-sm font-semibold text-text1 block truncate">
+                          {a.title}
+                        </span>
+                        <span className="text-xs text-text3 block mt-0.5 truncate">
+                          {a.body}
+                        </span>
+                        <span className="text-[10px] text-text3/70 block mt-1 font-mono">
+                          {new Date(a.createdAt).toLocaleDateString('en-US', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}{' '}
+                          · Organisation
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </Card>

@@ -39,7 +39,15 @@ function CatalogCourseCard({course, isEnrolled, onEnrolSuccess}) {
       hoverable
       onClick={handleCardClick}
       className="border-border bg-surface shadow-sm overflow-hidden flex flex-col h-full"
+      styles={{
+        body: {
+          display: 'flex',
+          flexDirection: 'column',
+          flex: 1,
+        },
+      }}
       cover={
+
         <div className="h-44 overflow-hidden relative bg-surface2 flex items-center justify-center">
           {course.thumbnailUrl ? (
             <img

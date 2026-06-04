@@ -71,7 +71,7 @@ function Sidebar({collapsed}) {
       </nav>
 
       {/* Footer / Context Info */}
-      {!collapsed && (
+      {!collapsed && user?.role !== 'teacher' && (
         <div className="sidebar-footer-card">
           <div className="text-[10px] uppercase tracking-widest text-text3 flex items-center gap-1.5 select-none">
             <span className="workspace-dot"></span>
@@ -82,6 +82,7 @@ function Sidebar({collapsed}) {
           </div>
         </div>
       )}
+
     </aside>
   );
 }
