@@ -28,7 +28,15 @@ function EnrolledCourseCard({enrolment}) {
     <Card
       hoverable
       className="border-border bg-surface shadow-sm overflow-hidden flex flex-col h-full"
+      styles={{
+        body: {
+          display: 'flex',
+          flexDirection: 'column',
+          flex: 1,
+        },
+      }}
       cover={
+
         <div className="h-40 overflow-hidden relative bg-surface2 flex items-center justify-center">
           {course.thumbnailUrl ? (
             <img
