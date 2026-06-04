@@ -1,6 +1,7 @@
 const {Quiz} = require('../models');
 const {Question} = require('../models');
 const {Course} = require('../models');
+const {QuizAttempt} = require('../models');
 const ApiError = require('../utils/apiError');
 
 // ==========================================
@@ -57,7 +58,14 @@ const listQuizzes = async (tenantId, courseId, userRole) => {
   return quizzes.map((q) => ({...q, totalQuestions: countMap[q._id.toString()] || 0}));
 };
 
-const getQuiz = async (tenantId, quizId, isStudent = false, userRole) => {
+const getQuiz = async (
+  tenantId,
+  quizId,
+  isStudent = false,
+  userRole,
+  studentId = null,
+  isReview = false,
+) => {
   const query = {_id: quizId};
   if (userRole !== 'superadmin') {
     if (userRole !== 'student') {
@@ -72,7 +80,16 @@ const getQuiz = async (tenantId, quizId, isStudent = false, userRole) => {
   // Projection logic based on student status
   let questionsQuery = Question.find({quizId}).sort({order: 1});
   if (isStudent) {
-    questionsQuery = questionsQuery.select('-correctOption -correctBool -explanation');
+    let showCorrect = false;
+    if (isReview && studentId) {
+      const attempt = await QuizAttempt.findOne({quizId, studentId});
+      if (attempt) {
+        showCorrect = true;
+      }
+    }
+    if (!showCorrect) {
+      questionsQuery = questionsQuery.select('-correctOption -correctBool -explanation');
+    }
   }
 
   const questions = await questionsQuery;
