@@ -15,7 +15,7 @@ const loadCourse = async (req, res, next) => {
   try {
     const {courseId} = req.params;
     if (courseId) {
-      req.resource = await courseService.getCourse(req.user.tenantId, courseId);
+      req.resource = await courseService.getCourse(req.user.tenantId, courseId, req.user.role);
     }
     next();
   } catch (error) {
