@@ -69,7 +69,7 @@ function SettingsPage() {
             >
               <Input placeholder='Acme Learning Co.' />
             </Form.Item>
-             <Form.Item
+            <Form.Item
               name='primaryContact'
               label='Primary Contact Email'
               rules={[{type: 'email', message: 'Enter a valid email address.'}]}

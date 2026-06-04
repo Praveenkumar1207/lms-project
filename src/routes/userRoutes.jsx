@@ -15,6 +15,8 @@ import QuizBuilderPage from '../features/teacher/QuizBuilderPage';
 import CourseStudentsPage from '../features/teacher/CourseStudentsPage';
 import CourseAnnouncementsPage from '../features/teacher/CourseAnnouncementsPage';
 import UserPage from '../features/student/DashboardPage';
+import StudentCoursesPage from '../features/student/CoursesPage';
+import CourseDetailPage from '../features/student/CourseDetailPage';
 
 const page = (eyebrow, title, description) => (
   <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
@@ -83,11 +85,11 @@ export const studentRoutes = [
   },
   {
     path: STUDENT_ROUTES.COURSES,
-    element: page('Student', 'Course Catalogue', 'Browse published courses.'),
+    element: <StudentCoursesPage />,
   },
   {
     path: STUDENT_ROUTES.COURSE_DETAIL,
-    element: page('Student', 'Course Detail', 'Preview course information.'),
+    element: <CourseDetailPage />,
   },
   {
     path: STUDENT_ROUTES.COURSE_LEARN,

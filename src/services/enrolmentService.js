@@ -64,3 +64,13 @@ export const getMyEnrolments = async () => {
   const response = await api.get(API_PATHS.ENROLMENTS.MINE);
   return response.data;
 };
+
+/**
+ * Drop (un-enrol) from a course.
+ * @param {string} courseId
+ */
+export const dropSelf = async (courseId) => {
+  const url = API_PATHS.COURSES.ENROL.replace(':courseId', courseId);
+  const response = await api.delete(url);
+  return response.data;
+};

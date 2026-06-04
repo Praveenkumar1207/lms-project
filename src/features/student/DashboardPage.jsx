@@ -1,167 +1,208 @@
+import React, {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
-import {Avatar, Card, Descriptions, Tag} from 'antd';
+import {Col, Row, Card, Spin, Empty, Typography, message} from 'antd';
 import {
-  BankOutlined,
-  MailOutlined,
-  PlayCircleOutlined,
-  SafetyOutlined,
-  UserOutlined,
+  BookOutlined,
+  TrophyOutlined,
+  ClockCircleOutlined,
+  SafetyCertificateOutlined,
+  NotificationOutlined,
 } from '@ant-design/icons';
 
-import {ROLE_LABELS} from '../../constants/roles';
+import {getStats} from '../../services/statsService';
+import {getMyEnrolments} from '../../services/enrolmentService';
+import {listOrgAnnouncements} from '../../services/announcementService';
 
-/**
- * Generates initials from a full name string.
- * @param {string} name - The full name
- * @returns {string} One or two character initials
- */
-const getInitials = (name = '') => {
-  return name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0].toUpperCase())
-      .join('') || 'ST';
-};
+import StatCard from '../shared/components/StatCard';
+import PageHeader from '../shared/components/PageHeader';
+import EnrolledCourseCard from './components/EnrolledCourseCard';
 
-/**
- * UserPage (Student Dashboard)
- *
- * Renders the Student dashboard after a successful login.
- * Reads user data and tokens from the Redux auth slice.
- *
- * Students can only view their enrolled courses and track progress.
- */
-function UserPage() {
-  const {user, accessToken, status} = useSelector((state) => state.auth);
+function StudentDashboardPage() {
+  const {user} = useSelector((state) => state.auth);
+
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  const [enrolments, setEnrolments] = useState([]);
+  const [enrolmentsLoading, setEnrolmentsLoading] = useState(true);
+
+  const [announcements, setAnnouncements] = useState([]);
+  const [announcementsLoading, setAnnouncementsLoading] = useState(true);
+
+  // Fetch student stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await getStats();
+        setStats(res.data ?? res);
+      } catch {
+        message.error('Failed to load dashboard metrics.');
+      } finally {
+        setStatsLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  // Fetch enrolled courses
+  useEffect(() => {
+    const fetchEnrolments = async () => {
+      try {
+        const res = await getMyEnrolments();
+        setEnrolments(res.data ?? res ?? []);
+      } catch {
+        message.error('Failed to load enrolled courses.');
+      } finally {
+        setEnrolmentsLoading(false);
+      }
+    };
+    fetchEnrolments();
+  }, []);
+
+  // Fetch announcements
+  useEffect(() => {
+    const fetchAnnouncements = async () => {
+      try {
+        const res = await listOrgAnnouncements();
+        setAnnouncements((res.data ?? res ?? []).slice(0, 5)); // show latest 5
+      } catch {
+        // Fail silently or log
+      } finally {
+        setAnnouncementsLoading(false);
+      }
+    };
+    fetchAnnouncements();
+  }, []);
+
+  const activeEnrolments = enrolments.filter((e) => e.status === 'active');
 
   return (
-    <div className='flex flex-col gap-6'>
-      {/* ── Page Header ── */}
-      <div className='mb-2'>
-        <h1 className='text-2xl font-bold text-text1'>
-          User Dashboard
-        </h1>
-        <p className='text-sm text-text3'>
-          Resume your learning journey and view your progress.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Student Dashboard"
+        subtitle={`Welcome back, ${user?.name ?? 'Student'}. Keep up the great progress!`}
+      />
 
-      {/* ── User Profile Card ── */}
-      <Card
-        className='border-border bg-surface'
-        title={
-          <span className='flex items-center gap-2 text-text1'>
-            <PlayCircleOutlined className='text-primary' />
-            Logged-In User Details
-          </span>
-        }
-      >
-        <div className='flex items-start gap-6'>
-          <Avatar
-            size={72}
-            className='bg-primary/20 text-xl font-bold text-primary'
+      {/* ── Stat Cards ── */}
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<BookOutlined />}
+            label="Enrolled Courses"
+            value={stats?.totalEnrolments ?? '0'}
+            loading={statsLoading}
+            color="text-primary"
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<TrophyOutlined />}
+            label="Completed Courses"
+            value={stats?.completedCourses ?? '0'}
+            loading={statsLoading}
+            color="text-green-500"
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<SafetyCertificateOutlined />}
+            label="Certificates Earned"
+            value={stats?.certificatesEarned ?? '0'}
+            loading={statsLoading}
+            color="text-purple-500"
+          />
+        </Col>
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            icon={<ClockCircleOutlined />}
+            label="Study Hours"
+            value={stats?.totalWatchTimeHours !== undefined ? `${stats.totalWatchTimeHours} hrs` : '0 hrs'}
+            loading={statsLoading}
+            color="text-blue-400"
+          />
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]}>
+        {/* ── In Progress Courses ── */}
+        <Col xs={24} lg={16}>
+          <Card
+            title={
+              <span className="font-semibold text-text1">
+                <BookOutlined className="mr-2" /> In Progress Courses
+              </span>
+            }
+            className="border-border bg-surface shadow-sm min-h-[400px]"
           >
-            {getInitials(user?.name)}
-          </Avatar>
+            {enrolmentsLoading ? (
+              <div className="flex items-center justify-center h-64">
+                <Spin size="large" />
+              </div>
+            ) : activeEnrolments.length === 0 ? (
+              <div className="flex items-center justify-center h-64">
+                <Empty
+                  description="You are not enrolled in any active courses."
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                />
+              </div>
+            ) : (
+              <Row gutter={[16, 16]}>
+                {activeEnrolments.map((enrolment) => (
+                  <Col xs={24} sm={12} key={enrolment._id}>
+                    <EnrolledCourseCard enrolment={enrolment} />
+                  </Col>
+                ))}
+              </Row>
+            )}
+          </Card>
+        </Col>
 
-          <Descriptions
-            column={{xs: 1, sm: 2, lg: 3}}
-            size='small'
-            colon={false}
+        {/* ── Organization Announcements ── */}
+        <Col xs={24} lg={8}>
+          <Card
+            title={
+              <span className="font-semibold text-text1">
+                <NotificationOutlined className="mr-2" /> Announcements
+              </span>
+            }
+            className="border-border bg-surface shadow-sm h-full"
           >
-            <Descriptions.Item
-              label={
-                <span className='flex items-center gap-1 text-text3'>
-                  <UserOutlined /> Name
-                </span>
-              }
-            >
-              <span className='font-medium text-text1'>
-                {user?.name ?? '—'}
-              </span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className='flex items-center gap-1 text-text3'>
-                  <MailOutlined /> Email
-                </span>
-              }
-            >
-              <span className='text-text2'>{user?.email ?? '—'}</span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className='flex items-center gap-1 text-text3'>
-                  <SafetyOutlined /> Role
-                </span>
-              }
-            >
-              <Tag color='purple' className='m-0 font-mono uppercase'>
-                {ROLE_LABELS[user?.role] ?? user?.role ?? '—'}
-              </Tag>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className='flex items-center gap-1 text-text3'>
-                  <BankOutlined /> Tenant ID
-                </span>
-              }
-            >
-              <span className='font-mono text-xs text-text2'>
-                {user?.tenantId ?? '—'}
-              </span>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className='flex items-center gap-1 text-text3'>
-                  <SafetyOutlined /> Auth Status
-                </span>
-              }
-            >
-              <Tag
-                color={status === 'succeeded' ? 'green' : 'default'}
-                className='m-0'
-              >
-                {status}
-              </Tag>
-            </Descriptions.Item>
-
-            <Descriptions.Item
-              label={
-                <span className='flex items-center gap-1 text-text3'>
-                  <SafetyOutlined /> Token
-                </span>
-              }
-            >
-              <span className='font-mono text-xs text-text3'>
-                {accessToken ?
-                  `${accessToken.substring(0, 20)}...` :
-                  'No token'}
-              </span>
-            </Descriptions.Item>
-          </Descriptions>
-        </div>
-      </Card>
-
-      {/* ── Quick Info ── */}
-      <Card className='border-border bg-surface'>
-        <p className='m-0 text-sm text-text3'>
-          You are logged in as <strong className='text-text1'>
-            {user?.name}
-          </strong> with the role{' '}
-          <Tag color='purple' className='m-0 font-mono'>
-            {user?.role}
-          </Tag>.
-          You can browse the course catalog, enroll in courses, and earn certificates.
-        </p>
-      </Card>
+            {announcementsLoading ? (
+              <div className="flex items-center justify-center h-48">
+                <Spin size="small" />
+              </div>
+            ) : announcements.length === 0 ? (
+              <div className="flex items-center justify-center h-48">
+                <Empty
+                  description="No new announcements."
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4 max-h-[450px] overflow-y-auto pr-1">
+                {announcements.map((a) => (
+                  <div
+                    key={a._id}
+                    className="border-b border-border/50 pb-3 last:border-0 last:pb-0"
+                  >
+                    <Typography.Text className="font-semibold text-text1 block text-sm">
+                      {a.title}
+                    </Typography.Text>
+                    <Typography.Paragraph className="text-xs text-text3 mt-1 mb-2 line-clamp-2">
+                      {a.body}
+                    </Typography.Paragraph>
+                    <Typography.Text className="text-[10px] text-text3 font-mono">
+                      Posted {new Date(a.createdAt).toLocaleDateString()}
+                    </Typography.Text>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </Col>
+      </Row>
     </div>
   );
 }
 
-export default UserPage;
+export default StudentDashboardPage;
