@@ -17,6 +17,7 @@ import CourseAnnouncementsPage from '../features/teacher/CourseAnnouncementsPage
 import UserPage from '../features/student/DashboardPage';
 import StudentCoursesPage from '../features/student/CoursesPage';
 import CourseDetailPage from '../features/student/CourseDetailPage';
+import ProgressPage from '../features/student/ProgressPage';
 
 const page = (eyebrow, title, description) => (
   <PlaceholderPage eyebrow={eyebrow} title={title} description={description} />
@@ -109,7 +110,7 @@ export const studentRoutes = [
   },
   {
     path: STUDENT_ROUTES.PROGRESS,
-    element: page('Student', 'Progress', 'Track enrolled course progress.'),
+    element: <ProgressPage />,
   },
   {
     path: STUDENT_ROUTES.CERTIFICATES,
