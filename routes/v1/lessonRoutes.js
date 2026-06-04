@@ -28,7 +28,7 @@ const parseMultipartLesson = (req, res, next) => {
   if (typeof req.body.resources === 'string') {
     try {
       req.body.resources = JSON.parse(req.body.resources);
-    } catch (err) {
+    } catch {
       // Let validation handle it
     }
   }

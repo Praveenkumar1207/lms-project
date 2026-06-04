@@ -239,6 +239,7 @@ const seedData = async () => {
       thumbnailUrl: '',
       difficulty: 'beginner',
       status: 'published',
+      saleScope: 'platform',
       totalLessons: 1,
       publishedAt: new Date(),
     });
