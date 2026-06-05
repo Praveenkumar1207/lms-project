@@ -33,16 +33,28 @@ function LoginPage() {
   const [form] = Form.useForm();
   const isLoading = status === 'loading';
 
+  const isPathAllowedForRole = (path, role) => {
+    if (!path) return false;
+    if (path.startsWith('/profile')) return true;
+    if (role === 'superadmin') return path.startsWith('/superadmin');
+    if (role === 'tenantadmin') return path.startsWith('/admin');
+    if (role === 'teacher') return path.startsWith('/teacher');
+    if (role === 'student') return path.startsWith('/learn');
+    return false;
+  };
+
   const handleSubmit = async (values) => {
     dispatch(setAuthStatus('loading'));
 
     try {
       const payload = getPayload(await authService.login(values));
-      const dashboardPath = ROLE_DASHBOARD_ROUTES[payload.user?.role];
+      const role = payload.user?.role;
+      const dashboardPath = ROLE_DASHBOARD_ROUTES[role];
       const fallbackPath = location.state?.from?.pathname;
+      const targetPath = isPathAllowedForRole(fallbackPath, role) ? fallbackPath : dashboardPath;
 
       dispatch(setCredentials(payload));
-      navigate(fallbackPath ?? dashboardPath ?? PUBLIC_ROUTES.LOGIN, {
+      navigate(targetPath ?? PUBLIC_ROUTES.LOGIN, {
         replace: true,
       });
     } catch (loginError) {

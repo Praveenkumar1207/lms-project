@@ -1,6 +1,8 @@
 import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
 import {Link, useNavigate} from 'react-router-dom';
+import {Form, Input, Button, message} from 'antd';
+import {requestTenant} from '../../services/authService';
 import {
   SafetyOutlined,
   BookOutlined,
@@ -18,6 +20,19 @@ function LandingPage() {
   const {user} = useSelector((state) => state.auth);
   const navigate = useNavigate();
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [submittingRequest, setSubmittingRequest] = useState(false);
+
+  const handleRequestSubmit = async (values) => {
+    setSubmittingRequest(true);
+    try {
+      await requestTenant(values);
+      message.success('Organization request submitted successfully! It will be reviewed by the Super Admin.');
+    } catch (err) {
+      message.error(err?.message || 'Failed to submit request.');
+    } finally {
+      setSubmittingRequest(false);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -433,6 +448,76 @@ function LandingPage() {
             >
               Access Portal
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Organization Request Form */}
+      <section className="py-20 bg-surface3/40 border-t border-border/50 relative flex-shrink-0">
+        <div className="max-w-xl mx-auto px-6 z-10 relative">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold mb-2 tracking-tight text-text1">
+              Request a New Organisation Workspace
+            </h2>
+            <p className="text-text2 text-sm">
+              Submit your details to request a dedicated
+              tenant organization. The Super Admin will review and approve your request.
+            </p>
+          </div>
+          <div className="bg-surface/60 border border-white/10 rounded-xl p-6 md:p-8 backdrop-blur-md shadow-2xl">
+            <Form
+              layout="vertical"
+              requiredMark={false}
+              onFinish={handleRequestSubmit}
+              size="large"
+            >
+              <Form.Item
+                label="Organisation Name"
+                name="tenantName"
+                rules={[{required: true, message: 'Please enter organization name'}]}
+              >
+                <Input placeholder="e.g. Acme Academy" className="rounded-md bg-surface2 text-text1 border-border" />
+              </Form.Item>
+              <Form.Item
+                label="Administrator Name"
+                name="adminName"
+                rules={[{required: true, message: 'Please enter admin name'}]}
+              >
+                <Input placeholder="e.g. John Doe" className="rounded-md bg-surface2 text-text1 border-border" />
+              </Form.Item>
+              <Form.Item
+                label="Administrator Email"
+                name="adminEmail"
+                rules={[
+                  {required: true, message: 'Please enter admin email'},
+                  {type: 'email', message: 'Please enter a valid email address'},
+                ]}
+              >
+                <Input placeholder="e.g. john@example.com"
+                  className="rounded-md bg-surface2 text-text1 border-border" />
+              </Form.Item>
+              <Form.Item
+                label="Administrator Password"
+                name="adminPassword"
+                rules={[
+                  {required: true, message: 'Please enter password'},
+                  {min: 8, message: 'Password must be at least 8 characters long'},
+                ]}
+              >
+                <Input.Password placeholder="Password for the
+                organization admin account" className="rounded-md bg-surface2 text-text1 border-border" />
+              </Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={submittingRequest}
+                block
+                className="mt-4 h-11 rounded-md bg-primary
+                hover:bg-primary-hover text-surface2 border-none font-semibold"
+              >
+                Submit Request
+              </Button>
+            </Form>
           </div>
         </div>
       </section>
