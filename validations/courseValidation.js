@@ -150,10 +150,43 @@ const validateLesson = [
   validate,
 ];
 
+/**
+ * Validation rules for publishing a Course
+ */
+const validatePublishCourse = [
+  body('price')
+    .optional({nullable: true, checkFalsy: true})
+    .isFloat({min: 0})
+    .withMessage('Price must be a non-negative number'),
+  body('accessType')
+    .notEmpty()
+    .withMessage('Access type is required')
+    .isIn(['free_all', 'paid_all', 'paid_tenants'])
+    .withMessage('Access type must be one of: free_all, paid_all, paid_tenants'),
+  body('allowedTenants')
+    .optional({nullable: true, checkFalsy: true})
+    .isArray()
+    .withMessage('Allowed tenants must be an array of tenant IDs'),
+  body('allowedTenants.*')
+    .optional()
+    .isMongoId()
+    .withMessage('Each allowed tenant ID must be a valid Mongo ID'),
+  body('freeAccessEmails')
+    .optional({nullable: true, checkFalsy: true})
+    .isArray()
+    .withMessage('Free access emails must be an array of strings'),
+  body('freeAccessEmails.*')
+    .optional()
+    .isEmail()
+    .withMessage('Each free access email must be a valid email address'),
+  validate,
+];
+
 module.exports = {
   validateCategory,
   validateCourse,
   validateModule,
   validateReorder,
   validateLesson,
+  validatePublishCourse,
 };

@@ -28,6 +28,33 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
     }
   }
 
+  // Enforce payment check for self-enrollment
+  const isSelfEnrol = enrolledBy.toString() === studentId.toString();
+  const isFree = !course.accessType ||
+                 course.accessType === 'free_all' ||
+                 (course.freeAccessEmails && course.freeAccessEmails.includes(student.email));
+
+  if (isSelfEnrol && !isFree) {
+    if (course.accessType === 'paid_tenants') {
+      const isAllowedTenant = course.allowedTenants.some(
+        (tid) => tid.toString() === student.tenantId.toString(),
+      );
+      if (!student.tenantId || !isAllowedTenant) {
+        throw new ApiError(403, 'This course is restricted to selected organizations.');
+      }
+    }
+
+    const Purchase = require('../models/purchase');
+    const purchase = await Purchase.findOne({
+      studentId,
+      courseId,
+      paymentStatus: 'completed',
+    });
+    if (!purchase) {
+      throw new ApiError(402, 'Payment required to enroll in this course.');
+    }
+  }
+
   // Determine enrolment tenant (student's tenant)
   const enrolmentTenantId = student.tenantId ? student.tenantId.toString() : null;
 

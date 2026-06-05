@@ -4,7 +4,7 @@ const courseController = require('../../controllers/courseController');
 const authenticate = require('../../middleware/authenticateMiddleware');
 const authorize = require('../../middleware/authorizeMiddleware');
 const requireOwnership = require('../../middleware/requireOwnershipMiddleware');
-const {validateCourse} = require('../../validations/courseValidation');
+const {validateCourse, validatePublishCourse} = require('../../validations/courseValidation');
 const courseService = require('../../services/courseService');
 
 // All course routes require authenticated session
@@ -34,7 +34,15 @@ router.post('/', authorize('teacher'), validateCourse, courseController.createCo
 router.patch('/:courseId', authorize('teacher', 'tenantadmin'), loadCourse, requireOwnership, validateCourse, courseController.updateCourse);
 
 // Admin-scoped publishing and deletion overrides
-router.patch('/:courseId/status', authorize('tenantadmin'), courseController.publishCourse);
+router.patch(
+  '/:courseId/status',
+  authorize('tenantadmin'),
+  validatePublishCourse,
+  courseController.publishCourse,
+);
 router.delete('/:courseId', authorize('tenantadmin'), courseController.deleteCourse);
+
+// Student-scoped course purchase endpoint
+router.post('/:courseId/purchase', authorize('student'), courseController.purchaseCourse);
 
 module.exports = router;
