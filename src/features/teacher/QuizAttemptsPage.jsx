@@ -188,7 +188,9 @@ function QuizAttemptsPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto text-left pb-12">
-      {/* Header */}
+      {
+        // Header
+      }
       <div className="flex items-center gap-3">
         <Button
           type="text"
@@ -215,7 +217,9 @@ function QuizAttemptsPage() {
         />
       </Card>
 
-      {/* Manual Grading / Review Modal */}
+      {
+        // Manual Grading / Review Modal
+      }
       {gradingAttempt && (
         <GradeAttemptModal
           open={gradingModalOpen}

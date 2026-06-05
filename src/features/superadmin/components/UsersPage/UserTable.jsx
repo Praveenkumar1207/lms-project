@@ -15,7 +15,7 @@ import {SUPERADMIN_ROUTES} from '../../../../constants/routes';
 
 const {Option} = Select;
 
-/** Role → Tag color */
+// Role → Tag color
 const ROLE_COLORS = {
   superadmin: 'gold',
   tenantadmin: 'blue',
@@ -23,19 +23,7 @@ const ROLE_COLORS = {
   student: 'purple',
 };
 
-/**
- * SuperAdmin UserTable
- *
- * Platform-wide user list with role filter, status badge, and actions.
- *
- * @param {Array}    users          - User records
- * @param {boolean}  loading        - Table loading state
- * @param {number}   total          - Total count for pagination
- * @param {number}   page           - Current page
- * @param {Function} onPageChange   - (page) => void
- * @param {Function} onRoleFilter   - (role) => void
- * @param {Function} onRefresh      - Refresh parent data
- */
+// SuperAdmin UserTable
 function UserTable({users, loading, total, page, onPageChange, onRoleFilter, onRefresh}) {
   const navigate = useNavigate();
   const [togglingId, setTogglingId] = useState(null);

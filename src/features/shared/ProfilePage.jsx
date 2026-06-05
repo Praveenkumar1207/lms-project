@@ -7,12 +7,7 @@ import {API_PATHS} from '../../constants/api';
 import {setCredentials} from '../auth/authSlice';
 import PageHeader from './components/PageHeader';
 
-/**
- * ProfilePage (Shared)
- *
- * Allows any authenticated user to update their own name and email.
- * Scoped to the current user — backend uses req.user to identify the record.
- */
+// ProfilePage (Shared)
 function ProfilePage() {
   const dispatch = useDispatch();
   const {user} = useSelector((state) => state.auth);

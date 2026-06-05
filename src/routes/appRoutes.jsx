@@ -7,6 +7,8 @@ import {
 // ── Auth ──
 import LoginPage from '../features/auth/LoginPage';
 import RegisterPage from '../features/auth/RegisterPage';
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../features/auth/ResetPasswordPage';
 import LandingPage from '../features/auth/LandingPage';
 
 // ── Shared ──
@@ -39,6 +41,14 @@ export const authRoutes = [
   {
     path: PUBLIC_ROUTES.REGISTER,
     element: <RegisterPage />,
+  },
+  {
+    path: PUBLIC_ROUTES.FORGOT_PASSWORD,
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: PUBLIC_ROUTES.RESET_PASSWORD,
+    element: <ResetPasswordPage />,
   },
 ];
 

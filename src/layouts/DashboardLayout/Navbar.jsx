@@ -122,7 +122,9 @@ function Navbar({collapsed, toggleCollapse}) {
         'border-b border-border/80 flex items-center justify-between px-6 w-full sticky top-0 z-50'
       }
     >
-      {/* Left side */}
+      {
+        // Left side
+      }
       <div className="flex items-center gap-6">
         {isStudent ? (
           <>
@@ -152,7 +154,9 @@ function Navbar({collapsed, toggleCollapse}) {
               </span>
             </div>
 
-            {/* Desktop Navigation Links */}
+            {
+              // Desktop Navigation Links
+            }
             <nav className="hidden md:flex items-center gap-1.5 ml-4">
               {navItems.map((item) => {
                 const isActive = location.pathname === item.path ||
@@ -200,7 +204,9 @@ function Navbar({collapsed, toggleCollapse}) {
         )}
       </div>
 
-      {/* Right side: Tenant badge + user info */}
+      {
+        // Right side: Tenant badge + user info
+      }
       <div className="flex items-center gap-3">
         {user?.tenantName && (
           <Tag color="cyan" className={tagClass}>
@@ -227,7 +233,9 @@ function Navbar({collapsed, toggleCollapse}) {
         </Dropdown>
       </div>
 
-      {/* Mobile Drawer Navigation (Only rendered for Student) */}
+      {
+        // Mobile Drawer Navigation (Only rendered for Student)
+      }
       {isStudent && (
         <Drawer
           title={

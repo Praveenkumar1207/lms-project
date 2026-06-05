@@ -422,7 +422,9 @@ function CourseDetailPage() {
           </Card>
         </div>
 
-        {/* ── Enrolment CTA Card (Right Column) ── */}
+        {
+          // Enrolment CTA Card (Right Column)
+        }
         <div className="flex flex-col gap-6">
           <Card
             className="border-border bg-surface shadow-sm overflow-hidden"

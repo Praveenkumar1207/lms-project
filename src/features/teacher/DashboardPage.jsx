@@ -85,7 +85,9 @@ function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      {/* Page Header */}
+      {
+        // Page Header
+      }
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-text1">
@@ -105,7 +107,9 @@ function DashboardPage() {
         </Button>
       </div>
 
-      {/* Stats Summary Cards */}
+      {
+        // Stats Summary Cards
+      }
       <StatsOverview stats={stats} />
 
       {/* Course Performance Table */}

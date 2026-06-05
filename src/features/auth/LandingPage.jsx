@@ -107,7 +107,9 @@ function LandingPage() {
         'select-none overflow-x-hidden selection:bg-primary/20 selection:text-primary'
       }
     >
-      {/* Scroll Progress Bar */}
+      {
+        // Scroll Progress Bar
+      }
       <div
         className={
           'fixed top-0 left-0 h-[3px] bg-gradient-to-r from-primary to-accent ' +
@@ -152,7 +154,9 @@ function LandingPage() {
           transform: translateY(-6px) rotateX(6deg) rotateY(-6deg);
         }
       `}</style>
-      {/* Header */}
+      {
+        // Header
+      }
       <header className="sticky top-0 z-50 backdrop-blur-md bg-surface2/80 border-b border-border/50">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -198,9 +202,13 @@ function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {
+        // Hero Section
+      }
       <section className="relative pt-20 pb-24 md:pt-28 md:pb-32 overflow-hidden flex-shrink-0">
-        {/* Background Gradients */}
+        {
+          // Background Gradients
+        }
         <div
           className={
             'absolute top-[-10%] left-[-20%] w-[60%] aspect-square rounded-full ' +
@@ -265,7 +273,9 @@ function LandingPage() {
           </div>
 
           <div className="lg:col-span-5 relative flex justify-center lg:justify-end z-10 w-full">
-            {/* Mock Dashboard Representation */}
+            {
+              // Mock Dashboard Representation
+            }
             <div
               className={
                 'w-full max-w-[420px] rounded-xl border border-white/10 bg-surface/60 ' +
@@ -284,7 +294,9 @@ function LandingPage() {
                 Platform Demo
               </div>
 
-              {/* Window Buttons */}
+              {
+                // Window Buttons
+              }
               <div className="flex items-center gap-1.5 mb-5 border-b border-white/5 pb-3">
                 <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
                 <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
@@ -292,7 +304,9 @@ function LandingPage() {
                 <span className="text-[10px] font-mono text-text3 ml-2">lms-portal.io</span>
               </div>
 
-              {/* Inside Window */}
+              {
+                // Inside Window
+              }
               <div className="space-y-4 font-mono">
                 <div
                   className={
@@ -346,7 +360,9 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Stats Section */}
+      {
+        // Stats Section
+      }
       <section className="border-t border-b border-border/50 bg-surface/30 backdrop-blur-sm py-12 flex-shrink-0">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
@@ -366,7 +382,9 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Features Section */}
+      {
+        // Features Section
+      }
       <section id="features" className="py-20 md:py-24 bg-surface2 relative flex-shrink-0">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
@@ -413,7 +431,9 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Call To Action */}
+      {
+        // Call To Action
+      }
       <section
         className={
           'py-20 md:py-24 bg-gradient-to-b from-surface2 via-surface/40 to-surface2 relative flex-shrink-0'
@@ -452,7 +472,9 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Organization Request Form */}
+      {
+        // Organization Request Form
+      }
       <section className="py-20 bg-surface3/40 border-t border-border/50 relative flex-shrink-0">
         <div className="max-w-xl mx-auto px-6 z-10 relative">
           <div className="text-center mb-8">
@@ -522,7 +544,9 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
+      {
+        // Footer
+      }
       <footer className="mt-auto border-t border-border/50 bg-surface/80 py-8 flex-shrink-0">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">

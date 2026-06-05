@@ -52,7 +52,9 @@ function QuizBuilderPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto">
-      {/* Header */}
+      {
+        // Header
+      }
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -78,9 +80,13 @@ function QuizBuilderPage() {
 
       <CourseNavigationTabs courseId={courseId} activeTab="quizzes" />
 
-      {/* Two-panel layout */}
+      {
+        // Two-panel layout
+      }
       <div className="flex gap-5 flex-col lg:flex-row">
-        {/* Left: Quiz list */}
+        {
+          // Left: Quiz list
+        }
         <div className="w-full lg:w-80 flex-shrink-0 flex flex-col gap-3">
           {quizzes.length === 0 ? (
             <div className={
@@ -104,7 +110,9 @@ function QuizBuilderPage() {
           ))}
         </div>
 
-        {/* Right: Question editor */}
+        {
+          // Right: Question editor
+        }
         <div className="flex-1 border border-border rounded-lg bg-surface min-h-[300px]">
           {activeQuiz ? (
             <div className="flex flex-col h-full">
@@ -181,7 +189,9 @@ function QuizBuilderPage() {
         </div>
       </div>
 
-      {/* New Quiz Modal */}
+      {
+        // New Quiz Modal
+      }
       <NewQuizModal
         open={newQuizModal}
         loading={submitting}

@@ -11,19 +11,7 @@ import {TENANT_ADMIN_ROUTES} from '../../../../constants/routes';
 
 const {Option} = Select;
 
-/**
- * TenantAdmin CourseTable
- *
- * Course list with status filter and publish/archive actions.
- *
- * @param {Array}    courses
- * @param {boolean}  loading
- * @param {number}   total
- * @param {number}   page
- * @param {Function} onPageChange
- * @param {Function} onStatusFilter
- * @param {Function} onRefresh
- */
+// TenantAdmin CourseTable
 function CourseTable({courses, loading, total, page, onPageChange, onStatusFilter, onRefresh}) {
   const navigate = useNavigate();
   const [updatingId, setUpdatingId] = useState(null);

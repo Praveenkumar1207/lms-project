@@ -10,11 +10,7 @@ import {
 import PageHeader from '../shared/components/PageHeader';
 import EmptyState from '../shared/components/EmptyState';
 
-/**
- * TenantAdmin AnnouncementsPage
- *
- * Create and manage org-level announcements visible to all users in the tenant.
- */
+// TenantAdmin AnnouncementsPage
 function AnnouncementsPage() {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);

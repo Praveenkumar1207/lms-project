@@ -2,6 +2,8 @@ export const PUBLIC_ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
   VERIFY_CERT: '/verify/:verificationCode',
   UNAUTHORIZED: '/unauthorized',
   NOT_FOUND: '*',

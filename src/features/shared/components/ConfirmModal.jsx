@@ -1,18 +1,7 @@
 import {Modal, Typography} from 'antd';
 import {ExclamationCircleOutlined} from '@ant-design/icons';
 
-/**
- * ConfirmModal — reusable confirmation dialog for destructive actions.
- *
- * @param {boolean}  open              - Visibility state
- * @param {Function} onConfirm         - Called when user confirms
- * @param {Function} onCancel          - Called when user cancels
- * @param {string}   [title]           - Modal heading
- * @param {string}   [description]     - Body text explaining the action
- * @param {string}   [confirmLabel]    - Confirm button text (default 'Confirm')
- * @param {boolean}  [danger]          - Use danger (red) style for confirm button
- * @param {boolean}  [loading]         - Show loading spinner on confirm button
- */
+// ConfirmModal — reusable confirmation dialog for destructive actions.
 function ConfirmModal({
   open,
   onConfirm,

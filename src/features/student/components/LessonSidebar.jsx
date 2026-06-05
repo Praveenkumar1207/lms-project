@@ -88,7 +88,9 @@ function LessonSidebar({
 
           return (
             <div key={moduleItem._id} className="border-b border-border/30 last:border-0">
-              {/* Module Header Accordion Trigger */}
+              {
+                // Module Header Accordion Trigger
+              }
               <div
                 onClick={() => toggleModule(moduleItem._id)}
                 className={
@@ -116,7 +118,9 @@ function LessonSidebar({
                 </div>
               </div>
 
-              {/* Module Lessons List */}
+              {
+                // Module Lessons List
+              }
               {isExpanded && (
                 <div className="bg-surface2/25 border-t border-border/20 py-1">
                   {mLessons.length === 0 ? (
@@ -142,21 +146,29 @@ function LessonSidebar({
                           }
                         >
                           <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                            {/* Completion checkmark */}
+                            {
+                              // Completion checkmark
+                            }
                             {isCompleted ? (
                               <CheckCircleFilled className="text-emerald-500 flex-shrink-0 text-sm" />
                             ) : (
                               <span className="h-3.5 w-3.5 rounded-full border border-border/60 flex-shrink-0" />
                             )}
-                            {/* Type icon */}
+                            {
+                              // Type icon
+                            }
                             {getLessonIcon(lesson.type)}
-                            {/* Lesson Title */}
+                            {
+                              // Lesson Title
+                            }
                             <span className="text-xs truncate leading-normal">
                               {lesson.title}
                             </span>
                           </div>
 
-                          {/* Video Duration metadata */}
+                          {
+                            // Video Duration metadata
+                          }
                           {lesson.type === 'video' && lesson.videoDuration > 0 && (
                             <span className="text-[10px] text-text3 font-mono">
                               {formatDuration(lesson.videoDuration)}

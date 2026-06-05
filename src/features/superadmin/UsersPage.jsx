@@ -8,11 +8,7 @@ import PageHeader from '../shared/components/PageHeader';
 import UserTable from './components/UsersPage/UserTable';
 import CreateTenantAdminModal from './components/UsersPage/CreateTenantAdminModal';
 
-/**
- * SuperAdmin UsersPage
- *
- * Platform-wide user list with role filter and create-tenant-admin capability.
- */
+// SuperAdmin UsersPage
 function UsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -26,7 +26,9 @@ function CourseAnnouncementsPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto">
-      {/* Header */}
+      {
+        // Header
+      }
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button
@@ -54,7 +56,9 @@ function CourseAnnouncementsPage() {
 
       <CourseNavigationTabs courseId={courseId} activeTab="announcements" />
 
-      {/* Announcements list */}
+      {
+        // Announcements list
+      }
       {loading ? (
         <div className="flex h-[40vh] items-center justify-center">
           <Spin size="large" tip="Loading announcements..." />

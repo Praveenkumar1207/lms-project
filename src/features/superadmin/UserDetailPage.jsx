@@ -9,12 +9,7 @@ import StatusBadge from '../shared/components/StatusBadge';
 import {ROLE_LABELS} from '../../constants/roles';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
 
-/**
- * SuperAdmin UserDetailPage
- *
- * Shows full details for a single platform user.
- * Allows activating or deactivating the account.
- */
+// SuperAdmin UserDetailPage
 function UserDetailPage() {
   const {userId} = useParams();
   const navigate = useNavigate();

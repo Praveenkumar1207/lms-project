@@ -454,7 +454,9 @@ function CourseDetailPage() {
         destroyOnClose
       >
         <div className='flex flex-col gap-4 mt-4'>
-          {/* Video Player */}
+          {
+            // Video Player
+          }
           {(previewLesson?.type === 'video' || previewLesson?.type === 'mixed') && previewLesson?.videoUrl && (
             <div className='w-full bg-black rounded-md overflow-hidden aspect-video shadow-md'>
               <video
@@ -466,7 +468,9 @@ function CourseDetailPage() {
             </div>
           )}
 
-          {/* Text Content */}
+          {
+            // Text Content
+          }
           {(previewLesson?.type === 'text' || previewLesson?.type === 'mixed') && previewLesson?.textContent && (
             <Card className='border-border bg-surface shadow-sm'>
               <div
@@ -477,7 +481,9 @@ function CourseDetailPage() {
             </Card>
           )}
 
-          {/* Resources */}
+          {
+            // Resources
+          }
           {previewLesson?.resources && previewLesson.resources.length > 0 && (
             <div className='mt-2'>
               <span className='font-semibold text-text1 block mb-2'>Lesson Resources:</span>
@@ -531,7 +537,9 @@ function CourseDetailPage() {
                     </Space>
                   </div>
 
-                  {/* MCQ options */}
+                  {
+                    // MCQ options
+                  }
                   {q.type === 'mcq' && q.options && (
                     <div className='flex flex-col gap-2 pl-4 mb-2'>
                       {q.options.map((opt) => {
@@ -554,7 +562,9 @@ function CourseDetailPage() {
                     </div>
                   )}
 
-                  {/* True / False answer */}
+                  {
+                    // True / False answer
+                  }
                   {q.type === 'true_false' && (
                     <div className='pl-4 mb-2'>
                       <span className='text-text2 text-sm'>
@@ -566,7 +576,9 @@ function CourseDetailPage() {
                     </div>
                   )}
 
-                  {/* Explanation */}
+                  {
+                    // Explanation
+                  }
                   {q.explanation && (
                     <div className='mt-2 p-2 bg-text3/5 rounded text-xs text-text3 border-l-2 border-primary'>
                       <strong>Explanation:</strong> {q.explanation}

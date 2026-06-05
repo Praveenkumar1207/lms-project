@@ -26,7 +26,9 @@ function StudentProgressDrawer({student, progressData, loading, onClose}) {
         <Empty description="No progress data available." />
       ) : (
         <div className="flex flex-col gap-5">
-          {/* Overall progress */}
+          {
+            // Overall progress
+          }
           <div className="p-4 rounded-lg bg-surface2 border border-border flex flex-col gap-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-text3 m-0">
               Overall Completion
@@ -48,7 +50,9 @@ function StudentProgressDrawer({student, progressData, loading, onClose}) {
             </div>
           </div>
 
-          {/* Module-by-module breakdown */}
+          {
+            // Module-by-module breakdown
+          }
           {modules.length > 0 && (
             <div className="flex flex-col gap-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-text3 m-0">

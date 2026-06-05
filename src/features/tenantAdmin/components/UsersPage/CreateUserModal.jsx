@@ -5,12 +5,7 @@ import {API_PATHS} from '../../../../constants/api';
 
 const {Option} = Select;
 
-/**
- * TenantAdmin CreateUserModal
- *
- * Invites a new teacher or student to the current tenant.
- * The backend resolves tenantId from req.user automatically.
- */
+// TenantAdmin CreateUserModal
 function CreateUserModal({open, onClose, onSuccess}) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);

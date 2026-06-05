@@ -1,49 +1,29 @@
 import api from './api';
 import {API_PATHS} from '../constants/api';
 
-/**
- * enrolmentService.js — enrolment-related API calls.
- *
- * Ownership: Praveen (Sprint 8).
- * Note: Chandu may add `enrolInCourse` early in Sprint 4 for student catalogue.
- * Coordinate before adding functions — never duplicate.
- */
+// enrolmentService.js — enrolment-related API calls.
 
 // ── TenantAdmin: enrolment management ──
 
-/**
- * List all enrolments within the tenant.
- * @param {number} [page=1]
- * @param {number} [limit=20]
- * @param {Object} [filters] - { courseId, studentId, status }
- */
+// List all enrolments within the tenant.
 export const listEnrolments = (page = 1, limit = 20, filters = {}) => {
   return api.get(API_PATHS.TENANT.ENROLMENTS, {
     params: {page, limit, ...filters},
   });
 };
 
-/**
- * Get a single enrolment's detail.
- * @param {string} enrolmentId
- */
+// Get a single enrolment's detail.
 export const getEnrolmentDetail = (enrolmentId) => {
   const url = API_PATHS.TENANT.ENROLMENT_DETAIL.replace(':enrolmentId', enrolmentId);
   return api.get(url);
 };
 
-/**
- * Bulk-enrol multiple students into a course.
- * @param {Object} payload - { courseId, studentIds: string[] }
- */
+// Bulk-enrol multiple students into a course.
 export const bulkEnrol = (payload) => {
   return api.post(API_PATHS.TENANT.BULK_ENROLMENTS, payload);
 };
 
-/**
- * Admin drop an enrolment by ID.
- * @param {string} enrolmentId
- */
+// Admin drop an enrolment by ID.
 export const adminDropEnrolment = (enrolmentId) => {
   const url = API_PATHS.TENANT.ENROLMENT_DETAIL
       .replace(':enrolmentId', enrolmentId);
@@ -52,10 +32,7 @@ export const adminDropEnrolment = (enrolmentId) => {
 
 // ── Student: self-enrol in a course ──
 
-/**
- * Enrol the current student in a course.
- * @param {string} courseId
- */
+// Enrol the current student in a course.
 export const enrolInCourse = (courseId) => {
   const url = API_PATHS.COURSES.ENROL.replace(':courseId', courseId);
   return api.post(url);
@@ -63,17 +40,12 @@ export const enrolInCourse = (courseId) => {
 
 // ── Student: list own enrolments ──
 
-/**
- * List all courses the current student is enrolled in.
- */
+// List all courses the current student is enrolled in.
 export const getMyEnrolments = () => {
   return api.get(API_PATHS.ENROLMENTS.MINE);
 };
 
-/**
- * Drop (un-enrol) from a course.
- * @param {string} courseId
- */
+// Drop (un-enrol) from a course.
 export const dropSelf = async (courseId) => {
   const url = API_PATHS.COURSES.ENROL.replace(':courseId', courseId);
   const response = await api.delete(url);

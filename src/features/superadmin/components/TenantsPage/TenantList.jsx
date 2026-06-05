@@ -18,14 +18,7 @@ import StatusBadge from '../../../shared/components/StatusBadge';
 import CreateTenantModal from './CreateTenantModal';
 import EditTenantModal from './EditTenantModal';
 
-/**
- * TenantList
- *
- * Renders the tenant CRUD table. Can operate in two modes:
- *   1. Standalone (no props): self-manages fetching (legacy / TenantsPage use)
- *   2. Controlled (tenants, loading, total, page, onPageChange, onRefresh):
- *      the parent (SuperAdminDashboardPage) owns the data.
- */
+// TenantList
 function TenantList({
   tenants: tenantsProp,
   loading: loadingProp,

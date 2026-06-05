@@ -1,20 +1,6 @@
 import {Table} from 'antd';
 
-/**
- * DataTable — Ant Design Table wrapper with built-in pagination,
- * loading skeleton, and empty state.
- *
- * @param {Array}    columns          - Ant Design column definitions
- * @param {Array}    dataSource       - Table rows
- * @param {boolean}  [loading]        - Show loading skeleton
- * @param {number}   [total]          - Total record count (for server-side pagination)
- * @param {number}   [page]           - Current page (controlled)
- * @param {number}   [pageSize]       - Rows per page (default 20)
- * @param {Function} [onPageChange]   - Callback (page, pageSize) => void
- * @param {string}   [rowKey]         - Unique row key field (default '_id')
- * @param {string}   [emptyText]      - Custom empty state message
- * @param {Function} [onRow]          - onRow handler for row click etc.
- */
+// DataTable — Ant Design Table wrapper with built-in pagination,
 function DataTable({
   columns,
   dataSource,

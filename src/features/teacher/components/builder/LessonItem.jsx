@@ -84,7 +84,9 @@ function LessonItem({
       </div>
 
       <div className="flex items-center gap-1.5">
-        {/* Reordering Up/Down */}
+        {
+          // Reordering Up/Down
+        }
         <Button
           type="text"
           icon={<ArrowUpOutlined />}
@@ -114,7 +116,9 @@ function LessonItem({
           </Button>
         )}
 
-        {/* Content Editing (Sprint 3 Link) */}
+        {
+          // Content Editing (Sprint 3 Link)
+        }
         <Button
           type="primary"
           icon={<EditOutlined />}
@@ -125,7 +129,9 @@ function LessonItem({
           Edit Content
         </Button>
 
-        {/* Details Settings (Title, Type) */}
+        {
+          // Details Settings (Title, Type)
+        }
         <Button
           type="text"
           icon={<SettingOutlined />}
@@ -134,7 +140,9 @@ function LessonItem({
           className="text-text2 hover:text-primary"
         />
 
-        {/* Delete */}
+        {
+          // Delete
+        }
         <Popconfirm
           title="Delete Lesson"
           description="Are you sure you want to delete this lesson? This cannot be undone."

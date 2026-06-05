@@ -106,7 +106,9 @@ function TenantAdminDashboardPage() {
       </Row>
 
       <Row gutter={[16, 16]}>
-        {/* Enrolment Chart */}
+        {
+          // Enrolment Chart
+        }
         <Col xs={24} lg={16}>
           <Card
             title={
@@ -169,7 +171,9 @@ function TenantAdminDashboardPage() {
           </Card>
         </Col>
 
-        {/* Completion & Activity */}
+        {
+          // Completion & Activity
+        }
         <Col xs={24} lg={8}>
           <div className="flex flex-col gap-6 h-full">
             <Card

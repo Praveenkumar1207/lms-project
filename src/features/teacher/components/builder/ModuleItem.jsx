@@ -41,7 +41,9 @@ function ModuleItem({
 
   return (
     <div className="border border-border bg-surface rounded-lg overflow-hidden">
-      {/* Module Header Row */}
+      {
+        // Module Header Row
+      }
       <div className="flex items-center justify-between p-4 bg-surface3/20 select-none">
         <div
           className="flex items-center gap-3 cursor-pointer flex-1"
@@ -113,7 +115,9 @@ function ModuleItem({
         </div>
       </div>
 
-      {/* Module Lessons Expand Panel */}
+      {
+        // Module Lessons Expand Panel
+      }
       {expanded && (
         <div className="p-4 border-t border-border/40 bg-surface3/5 space-y-2">
           {loading ? (

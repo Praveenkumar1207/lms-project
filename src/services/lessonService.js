@@ -1,12 +1,7 @@
 import api from './api';
 import {API_PATHS} from '../constants/api';
 
-/**
- * Retrieve list of lessons inside a module
- * @param {string} courseId - Course ID
- * @param {string} moduleId - Module ID
- * @returns {Promise<Array>} list of lessons
- */
+// Retrieve list of lessons inside a module
 export const getLessons = (courseId, moduleId) => {
   return api.get(
       API_PATHS.LESSONS.LIST
@@ -15,9 +10,7 @@ export const getLessons = (courseId, moduleId) => {
   );
 };
 
-/**
- * Retrieve a single lesson by ID
- */
+// Retrieve a single lesson by ID
 export const getLesson = (courseId, moduleId, lessonId) => {
   return api.get(
       API_PATHS.LESSONS.DETAIL
@@ -27,13 +20,7 @@ export const getLesson = (courseId, moduleId, lessonId) => {
   );
 };
 
-/**
- * Create a new lesson inside a module
- * @param {string} courseId - Course ID
- * @param {string} moduleId - Module ID
- * @param {Object} data - Lesson details (title, type, isFreePreview)
- * @returns {Promise<Object>} created lesson details
- */
+// Create a new lesson inside a module
 export const createLesson = (courseId, moduleId, data) => {
   return api.post(
       API_PATHS.LESSONS.LIST
@@ -43,14 +30,7 @@ export const createLesson = (courseId, moduleId, data) => {
   );
 };
 
-/**
- * Update an existing lesson details
- * @param {string} courseId - Course ID
- * @param {string} moduleId - Module ID
- * @param {string} lessonId - Lesson ID
- * @param {Object} data - Lesson details to update
- * @returns {Promise<Object>} updated lesson details
- */
+// Update an existing lesson details
 export const updateLesson = (courseId, moduleId, lessonId, data) => {
   return api.patch(
       API_PATHS.LESSONS.DETAIL
@@ -61,13 +41,7 @@ export const updateLesson = (courseId, moduleId, lessonId, data) => {
   );
 };
 
-/**
- * Delete a lesson from a module
- * @param {string} courseId - Course ID
- * @param {string} moduleId - Module ID
- * @param {string} lessonId - Lesson ID
- * @returns {Promise<Object>} deletion confirmation
- */
+// Delete a lesson from a module
 export const deleteLesson = (courseId, moduleId, lessonId) => {
   return api.delete(
       API_PATHS.LESSONS.DETAIL
@@ -77,13 +51,7 @@ export const deleteLesson = (courseId, moduleId, lessonId) => {
   );
 };
 
-/**
- * Bulk reorder lessons in a module
- * @param {string} courseId - Course ID
- * @param {string} moduleId - Module ID
- * @param {Array<string>} order - Array of lesson IDs in new sequence
- * @returns {Promise<Object>} reordered lessons
- */
+// Bulk reorder lessons in a module
 export const reorderLessons = (courseId, moduleId, order) => {
   return api.patch(
       API_PATHS.LESSONS.REORDER

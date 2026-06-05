@@ -6,12 +6,7 @@ import api from '../../services/api';
 import {API_PATHS} from '../../constants/api';
 import PageHeader from '../shared/components/PageHeader';
 
-/**
- * TenantAdmin SettingsPage
- *
- * Allows the TenantAdmin to update their organisation's profile:
- * name, description, and website URL.
- */
+// TenantAdmin SettingsPage
 function SettingsPage() {
   const {user} = useSelector((state) => state.auth);
   const [form] = Form.useForm();

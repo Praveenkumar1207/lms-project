@@ -8,16 +8,7 @@ import {SUPERADMIN_ROUTES} from '../../../../constants/routes';
 
 const {Option} = Select;
 
-/**
- * SuperAdmin CourseTable (Platform-wide)
- *
- * @param {Array}    courses
- * @param {boolean}  loading
- * @param {number}   total
- * @param {number}   page
- * @param {Function} onPageChange
- * @param {Function} onStatusFilter
- */
+// SuperAdmin CourseTable (Platform-wide)
 function CourseTable({courses, loading, total, page, onPageChange, onStatusFilter}) {
   const navigate = useNavigate();
 
