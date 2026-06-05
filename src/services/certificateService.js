@@ -33,3 +33,13 @@ export const verifyCertificate = (verificationCode) => {
       .replace(':verificationCode', verificationCode);
   return api.get(url);
 };
+
+/**
+ * Download a certificate PDF as a Blob.
+ * @param {string} certificateId
+ */
+export const downloadCertificatePdf = (certificateId) => {
+  const url = API_PATHS.CERTIFICATES.DOWNLOAD
+      .replace(':certificateId', certificateId);
+  return api.get(url, {responseType: 'blob'});
+};
