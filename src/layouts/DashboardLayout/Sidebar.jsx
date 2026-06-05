@@ -44,8 +44,8 @@ function Sidebar({collapsed}) {
             (item.matchPrefix ?
               location.pathname.startsWith(item.matchPrefix) :
               item.path !== '/teacher/dashboard' &&
-                item.path !== '/learn/dashboard' &&
-                location.pathname.startsWith(item.path));
+              item.path !== '/learn/dashboard' &&
+              location.pathname.startsWith(item.path));
 
           return (
             <NavLink
@@ -76,9 +76,6 @@ function Sidebar({collapsed}) {
           <div className="text-[10px] uppercase tracking-widest text-text3 flex items-center gap-1.5 select-none">
             <span className="workspace-dot"></span>
             Workspace
-          </div>
-          <div className="text-xs font-mono text-text2 truncate mt-1">
-            {user?.tenantName || user?.tenantId || 'Default Organization'}
           </div>
         </div>
       )}
