@@ -26,8 +26,6 @@ const submitAttempt = async (tenantId, studentId, quizId, enrolmentId, studentAn
     if (!quiz.allowRetake) {
       throw new ApiError(422, 'Retakes are not allowed for this quiz.');
     }
-    // Delete previous attempt to satisfy unique index constraint for retaking
-    await QuizAttempt.deleteOne({_id: existingAttempt._id});
   }
 
   // 4. Fetch questions to evaluate answers
@@ -178,7 +176,7 @@ const getAttemptsByQuiz = async (tenantId, quizId) => {
 
 const getOwnQuizAttempt = async (tenantId, studentId, quizId) => {
   // eslint-disable-next-line
-  const attempt = await QuizAttempt.findOne({quizId, studentId}).populate('quizId', 'title passMark allowRetake');
+  const attempt = await QuizAttempt.findOne({quizId, studentId}).sort({submittedAt: -1}).populate('quizId', 'title passMark allowRetake');
   if (!attempt) {
     throw new ApiError(404, 'No quiz attempt found.');
   }
