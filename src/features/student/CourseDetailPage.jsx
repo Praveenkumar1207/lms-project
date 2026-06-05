@@ -18,6 +18,7 @@ import {getModules} from '../../services/moduleService';
 import {getLessons} from '../../services/lessonService';
 import {getQuizzes, getOwnQuizAttempt} from '../../services/quizService';
 import {getMyEnrolments, enrolInCourse, dropSelf} from '../../services/enrolmentService';
+import {getOwnCourseProgress} from '../../services/progressService';
 
 import PageHeader from '../shared/components/PageHeader';
 import PaymentModal from './components/PaymentModal';
@@ -62,6 +63,11 @@ function CourseDetailPage() {
         const enrolled = enrolmentsList.some(
             (e) => e.courseId?._id === courseId && e.status !== 'dropped',
         );
+
+        if (enrolled) {
+          // Touch the enrolment to bump "recently opened" status
+          getOwnCourseProgress(courseId).catch(() => {});
+        }
 
         let quizzesWithAttempts = quizzesList;
         if (enrolled && quizzesList.length > 0) {
@@ -317,29 +323,32 @@ function CourseDetailPage() {
                         </div>
                       </div>
                       {isEnrolled && (
-                        attempt ? (
-                          <Button
-                            type="default"
-                            size="small"
-                            onClick={() =>
-                              navigate(`/learn/courses/${courseId}/quiz/${quiz._id}/result`)
-                            }
-                            className={
-                              'bg-emerald-600/10 text-emerald-400 ' +
-                              'border-emerald-500/30 hover:bg-emerald-600/20'
-                            }
-                          >
-                            Review
-                          </Button>
-                        ) : (
-                          <Button
-                            type="primary"
-                            size="small"
-                            onClick={() => navigate(`/learn/courses/${courseId}/quiz/${quiz._id}`)}
-                          >
-                            Attempt
-                          </Button>
-                        )
+                        <div className="flex gap-2">
+                          {attempt && (
+                            <Button
+                              type="default"
+                              size="small"
+                              onClick={() =>
+                                navigate(`/learn/courses/${courseId}/quiz/${quiz._id}/result`)
+                              }
+                              className={
+                                'bg-emerald-600/10 text-emerald-400 ' +
+                                'border-emerald-500/30 hover:bg-emerald-600/20'
+                              }
+                            >
+                              Review
+                            </Button>
+                          )}
+                          {(!attempt || quiz.allowRetake) && (
+                            <Button
+                              type="primary"
+                              size="small"
+                              onClick={() => navigate(`/learn/courses/${courseId}/quiz/${quiz._id}`)}
+                            >
+                              {attempt ? 'Re-Attempt' : 'Attempt'}
+                            </Button>
+                          )}
+                        </div>
                       )}
                     </div>
                   );
