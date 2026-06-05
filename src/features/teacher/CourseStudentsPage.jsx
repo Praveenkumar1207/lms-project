@@ -52,7 +52,7 @@ function CourseStudentsPage() {
           percent={Math.round(pct || 0)}
           size="small"
           strokeColor="var(--primary)"
-          trailColor="var(--surface3)"
+          railColor="var(--surface3)"
         />
       ),
     },

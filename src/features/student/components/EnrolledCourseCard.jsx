@@ -96,7 +96,7 @@ function EnrolledCourseCard({enrolment}) {
           <Progress
             percent={Math.round(enrolment.progressPercent ?? 0)}
             strokeColor="var(--color-primary, #06b6d4)"
-            trailColor="var(--color-surface2, #1e293b)"
+            railColor="var(--color-surface2, #1e293b)"
             size="small"
             className="mb-3"
           />

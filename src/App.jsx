@@ -24,6 +24,7 @@ import {
 import {PUBLIC_ROUTES} from './constants/routes';
 import {ROLES} from './constants/roles';
 
+
 const renderRoutes = (routes) =>
   routes.map((route) => (
     <Route key={route.path} path={route.path} element={route.element} />
@@ -33,6 +34,10 @@ function App() {
   const dispatch = useDispatch();
   const {accessToken, user} = useSelector((state) => state.auth);
   const [isInitializing, setIsInitializing] = useState(true);
+
+  useEffect(() => {
+    // Razorpay will be loaded dynamically in CourseDetailPage
+  }, []);
 
   useEffect(() => {
     const initAuth = async () => {

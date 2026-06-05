@@ -75,7 +75,7 @@ function CoursePerformanceTable({courseStats}) {
               percent={rate}
               size="small"
               strokeColor="#0cdeed"
-              trailColor="#27272a"
+              railColor="#27272a"
               showInfo={false}
               className="m-0 flex-1"
             />

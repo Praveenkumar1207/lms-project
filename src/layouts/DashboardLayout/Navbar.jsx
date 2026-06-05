@@ -248,8 +248,8 @@ function Navbar({collapsed, toggleCollapse}) {
           placement="left"
           onClose={() => setDrawerVisible(false)}
           open={drawerVisible}
-          width={260}
           styles={{
+            wrapper: {width: 260},
             body: {
               backgroundColor: '#09090c',
               padding: '16px 8px',

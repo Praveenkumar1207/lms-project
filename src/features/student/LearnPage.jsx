@@ -236,7 +236,7 @@ function LearnPage() {
             <Progress
               percent={Math.round(enrolment.progressPercent || 0)}
               strokeColor="var(--color-primary, #06b6d4)"
-              trailColor="var(--color-surface2, #1e293b)"
+              railColor="var(--color-surface2, #1e293b)"
               showInfo={false}
               size="small"
               className="flex-1 !m-0"

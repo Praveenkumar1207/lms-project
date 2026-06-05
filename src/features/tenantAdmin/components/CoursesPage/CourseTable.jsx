@@ -1,5 +1,5 @@
-import {Button, Popconfirm, Select, Space, message} from 'antd';
-import {useState} from 'react';
+import {Button, Popconfirm, Select, Space, message, Modal, Form, Input, InputNumber} from 'antd';
+import {useState, useEffect} from 'react';
 import {EyeOutlined, DeleteOutlined} from '@ant-design/icons';
 import {useNavigate} from 'react-router-dom';
 
@@ -27,8 +27,32 @@ const {Option} = Select;
 function CourseTable({courses, loading, total, page, onPageChange, onStatusFilter, onRefresh}) {
   const navigate = useNavigate();
   const [updatingId, setUpdatingId] = useState(null);
+  const [tenants, setTenants] = useState([]);
+  const [publishModalVisible, setPublishModalVisible] = useState(false);
+  const [publishCourseId, setPublishCourseId] = useState(null);
+  const [form] = Form.useForm();
+  const [publishAccessType, setPublishAccessType] = useState('free_all');
+
+  useEffect(() => {
+    const fetchTenants = async () => {
+      try {
+        const res = await api.get(API_PATHS.PUBLIC_TENANTS);
+        setTenants(res.data?.data ?? res.data ?? res ?? []);
+      } catch (err) {
+        console.error('Failed to load tenants', err);
+      }
+    };
+    fetchTenants();
+  }, []);
 
   const handleStatusChange = async (courseId, newStatus) => {
+    if (newStatus === 'published') {
+      setPublishCourseId(courseId);
+      form.resetFields();
+      setPublishAccessType('free_all');
+      setPublishModalVisible(true);
+      return;
+    }
     setUpdatingId(courseId);
     try {
       const url = API_PATHS.COURSES.STATUS.replace(':courseId', courseId);
@@ -37,6 +61,31 @@ function CourseTable({courses, loading, total, page, onPageChange, onStatusFilte
       onRefresh?.();
     } catch (err) {
       message.error(err.response?.data?.message ?? 'Failed to update status.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handlePublishSubmit = async (values) => {
+    setUpdatingId(publishCourseId);
+    try {
+      const url = API_PATHS.COURSES.STATUS.replace(':courseId', publishCourseId);
+      const emails = values.freeAccessEmails ?
+        values.freeAccessEmails.split(',').map((e) => e.trim()).filter(Boolean) :
+        [];
+      const payload = {
+        status: 'published',
+        price: values.accessType === 'free_all' ? 0 : Number(values.price || 0),
+        accessType: values.accessType,
+        allowedTenants: values.accessType === 'paid_tenants' ? values.allowedTenants : [],
+        freeAccessEmails: emails,
+      };
+      await api.patch(url, payload);
+      message.success('Course published successfully.');
+      setPublishModalVisible(false);
+      onRefresh?.();
+    } catch (err) {
+      message.error(err.response?.data?.message ?? 'Failed to publish course.');
     } finally {
       setUpdatingId(null);
     }
@@ -159,16 +208,83 @@ function CourseTable({courses, loading, total, page, onPageChange, onStatusFilte
   ];
 
   return (
-    <DataTable
-      columns={columns}
-      dataSource={courses}
-      loading={loading}
-      total={total}
-      page={page}
-      pageSize={20}
-      onPageChange={onPageChange}
-      emptyText='No courses found.'
-    />
+    <>
+      <DataTable
+        columns={columns}
+        dataSource={courses}
+        loading={loading}
+        total={total}
+        page={page}
+        pageSize={20}
+        onPageChange={onPageChange}
+        emptyText='No courses found.'
+      />
+
+      <Modal
+        title='Publishing Options'
+        open={publishModalVisible}
+        onCancel={() => setPublishModalVisible(false)}
+        onOk={() => form.submit()}
+        confirmLoading={updatingId === publishCourseId}
+        destroyOnClose
+      >
+        <Form
+          form={form}
+          layout='vertical'
+          initialValues={{accessType: 'free_all', price: 0}}
+          onFinish={handlePublishSubmit}
+          onValuesChange={(changed) => {
+            if (changed.accessType) setPublishAccessType(changed.accessType);
+          }}
+        >
+          <Form.Item
+            name='accessType'
+            label='Access Type'
+            rules={[{required: true, message: 'Please select access type'}]}
+          >
+            <Select>
+              <Option value='free_all'>Free for All Users</Option>
+              <Option value='paid_all'>Paid for All Users</Option>
+              <Option value='paid_tenants'>Paid for Users of Selected Tenant(s)</Option>
+            </Select>
+          </Form.Item>
+
+          {publishAccessType !== 'free_all' && (
+            <Form.Item
+              name='price'
+              label='Course Price (INR)'
+              rules={[{required: true, message: 'Please specify course price'}]}
+            >
+              <InputNumber min={0} className='w-full' />
+            </Form.Item>
+          )}
+
+          {publishAccessType === 'paid_tenants' && (
+            <Form.Item
+              name='allowedTenants'
+              label='Allowed Tenant(s)'
+              rules={[{required: true, message: 'Please select at least one organization'}]}
+            >
+              <Select mode='multiple' placeholder='Select organizations'>
+                {tenants.map((t) => (
+                  <Option key={t._id} value={t._id}>
+                    {t.name}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          )}
+
+          <Form.Item
+            name='freeAccessEmails'
+            label='Free Access Emails (Optional)'
+            help='Comma-separated emails for users who can bypass payment (e.g. user1@test.com, user2@test.com)'
+          >
+            <Input.TextArea placeholder='Enter emails separated by commas' />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
   );
 }
 

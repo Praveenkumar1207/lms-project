@@ -2,7 +2,8 @@ import {useEffect, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {
   Button, Card, Descriptions, Tabs, Table, Collapse, List,
-  Tag, Typography, Spin, Modal, Space, message,
+  Tag, Typography, Spin, Modal, Space, message, Form, Input,
+  InputNumber, Select,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -20,12 +21,20 @@ import StatusBadge from '../shared/components/StatusBadge';
 import {TENANT_ADMIN_ROUTES} from '../../constants/routes';
 
 const {Panel} = Collapse;
+const {Option} = Select;
 
 function CourseDetailPage() {
   const {courseId} = useParams();
   const navigate = useNavigate();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Pricing & Access States
+  const [accessModalVisible, setAccessModalVisible] = useState(false);
+  const [accessForm] = Form.useForm();
+  const [accessType, setAccessType] = useState('free_all');
+  const [tenants, setTenants] = useState([]);
+  const [updatingAccess, setUpdatingAccess] = useState(false);
 
   // Sub-resource states
   const [modules, setModules] = useState([]);
@@ -66,6 +75,56 @@ function CourseDetailPage() {
     };
     fetchCourse();
   }, [courseId]);
+
+  useEffect(() => {
+    if (accessModalVisible) {
+      const fetchTenants = async () => {
+        try {
+          const res = await api.get(API_PATHS.PUBLIC_TENANTS);
+          setTenants(res.data?.data ?? res.data ?? res ?? []);
+        } catch (err) {
+          console.error('Failed to load tenants', err);
+        }
+      };
+      fetchTenants();
+    }
+  }, [accessModalVisible]);
+
+  const handleOpenAccessModal = () => {
+    setAccessType(course.accessType || 'free_all');
+    accessForm.setFieldsValue({
+      accessType: course.accessType || 'free_all',
+      price: course.price || 0,
+      allowedTenants: course.allowedTenants?.map((t) => t._id || t) || [],
+      freeAccessEmails: course.freeAccessEmails?.join(', ') || '',
+    });
+    setAccessModalVisible(true);
+  };
+
+  const handleAccessSubmit = async (values) => {
+    setUpdatingAccess(true);
+    try {
+      const url = API_PATHS.COURSES.DETAIL.replace(':courseId', courseId);
+      const emails = values.freeAccessEmails ?
+        values.freeAccessEmails.split(',').map((e) => e.trim()).filter(Boolean) :
+        [];
+      const payload = {
+        price: values.accessType === 'free_all' ? 0 : Number(values.price || 0),
+        accessType: values.accessType,
+        allowedTenants: values.accessType === 'paid_tenants' ? values.allowedTenants : [],
+        freeAccessEmails: emails,
+      };
+      const res = await api.patch(url, payload);
+      const data = res.data ?? res;
+      setCourse(data?.data ?? data);
+      message.success('Access settings updated successfully.');
+      setAccessModalVisible(false);
+    } catch (err) {
+      message.error(err.response?.data?.message ?? 'Failed to update access settings.');
+    } finally {
+      setUpdatingAccess(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -251,7 +310,15 @@ function CourseDetailPage() {
         </span>
       ),
       children: (
-        <Card className='border-border bg-surface shadow-sm'>
+        <Card
+          className='border-border bg-surface shadow-sm'
+          title={<span className='text-xs font-bold uppercase tracking-wider text-text3'>General Details</span>}
+          extra={
+            <Button type='primary' size='small' onClick={handleOpenAccessModal}>
+              Manage Access & Pricing
+            </Button>
+          }
+        >
           {course && (
             <Descriptions column={{xs: 1, sm: 2}} size='small' colon={false}>
               <Descriptions.Item label='Title'>
@@ -278,6 +345,49 @@ function CourseDetailPage() {
               <Descriptions.Item label='Modules'>
                 <span className='text-text3'>{course.moduleCount ?? 0}</span>
               </Descriptions.Item>
+              <Descriptions.Item label='Access Type'>
+                <span className='font-medium text-text1'>
+                  {course.accessType === 'free_all' ? 'Free for All Users' :
+                   course.accessType === 'paid_all' ? 'Paid for All Users' :
+                   course.accessType === 'paid_tenants' ? 'Paid for Users of Selected Tenant(s)' :
+                   'Free for All Users'}
+                </span>
+              </Descriptions.Item>
+              {course.accessType !== 'free_all' && (
+                <Descriptions.Item label='Price'>
+                  <span className='font-medium text-primary'>₹{course.price || 0}</span>
+                </Descriptions.Item>
+              )}
+              {course.accessType === 'paid_tenants' && (
+                <Descriptions.Item label='Allowed Organizations' span={2}>
+                  <div className='flex flex-wrap gap-1'>
+                    {course.allowedTenants && course.allowedTenants.length > 0 ? (
+                      course.allowedTenants.map((t) => (
+                        <Tag key={t._id} color='blue' className='m-0'>
+                          {t.name}
+                        </Tag>
+                      ))
+                    ) : (
+                      <span className='text-xs text-text3'>None selected</span>
+                    )}
+                  </div>
+                </Descriptions.Item>
+              )}
+              {course.accessType !== 'free_all' && (
+                <Descriptions.Item label='Free Access Emails' span={2}>
+                  <div className='flex flex-wrap gap-1 max-w-full'>
+                    {course.freeAccessEmails && course.freeAccessEmails.length > 0 ? (
+                      course.freeAccessEmails.map((email, idx) => (
+                        <Tag key={idx} color='purple' className='m-0'>
+                          {email}
+                        </Tag>
+                      ))
+                    ) : (
+                      <span className='text-xs text-text3'>None configured</span>
+                    )}
+                  </div>
+                </Descriptions.Item>
+              )}
               <Descriptions.Item label='Description' span={2}>
                 <span className='text-text3'>{course.description ?? '—'}</span>
               </Descriptions.Item>
@@ -574,6 +684,70 @@ function CourseDetailPage() {
             />
           )}
         </div>
+      </Modal>
+
+      <Modal
+        title='Manage Access & Pricing'
+        open={accessModalVisible}
+        onCancel={() => setAccessModalVisible(false)}
+        onOk={() => accessForm.submit()}
+        confirmLoading={updatingAccess}
+        destroyOnClose
+      >
+        <Form
+          form={accessForm}
+          layout='vertical'
+          onFinish={handleAccessSubmit}
+          onValuesChange={(changed) => {
+            if (changed.accessType) setAccessType(changed.accessType);
+          }}
+        >
+          <Form.Item
+            name='accessType'
+            label='Access Type'
+            rules={[{required: true, message: 'Please select access type'}]}
+          >
+            <Select>
+              <Option value='free_all'>Free for All Users</Option>
+              <Option value='paid_all'>Paid for All Users</Option>
+              <Option value='paid_tenants'>Paid for Users of Selected Tenant(s)</Option>
+            </Select>
+          </Form.Item>
+
+          {accessType !== 'free_all' && (
+            <Form.Item
+              name='price'
+              label='Course Price (INR)'
+              rules={[{required: true, message: 'Please specify course price'}]}
+            >
+              <InputNumber min={0} className='w-full' />
+            </Form.Item>
+          )}
+
+          {accessType === 'paid_tenants' && (
+            <Form.Item
+              name='allowedTenants'
+              label='Allowed Tenant(s)'
+              rules={[{required: true, message: 'Please select at least one organization'}]}
+            >
+              <Select mode='multiple' placeholder='Select organizations'>
+                {tenants.map((t) => (
+                  <Option key={t._id} value={t._id}>
+                    {t.name}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          )}
+
+          <Form.Item
+            name='freeAccessEmails'
+            label='Free Access Emails (Optional)'
+            help='Comma-separated emails for users who can bypass payment (e.g. user1@test.com, user2@test.com)'
+          >
+            <Input.TextArea placeholder='Enter emails separated by commas' />
+          </Form.Item>
+        </Form>
       </Modal>
     </div>
   );

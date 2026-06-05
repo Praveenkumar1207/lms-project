@@ -178,7 +178,7 @@ function StudentDashboardPage() {
               <Progress
                 percent={Math.round(continueEnrolment.progressPercent || 0)}
                 strokeColor="var(--color-primary, #06b6d4)"
-                trailColor="var(--color-surface2, #1e293b)"
+                railColor="var(--color-surface2, #1e293b)"
                 showInfo={false}
                 className="flex-1 !m-0"
               />
@@ -285,7 +285,7 @@ function StudentDashboardPage() {
                         <Progress
                           percent={percent}
                           strokeColor={color.bar}
-                          trailColor="var(--color-surface2, #1e293b)"
+                          railColor="var(--color-surface2, #1e293b)"
                           showInfo={false}
                           size="small"
                           className="flex-1 !m-0"

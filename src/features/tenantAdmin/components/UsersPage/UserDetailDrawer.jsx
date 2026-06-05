@@ -46,7 +46,7 @@ function UserDetailDrawer({user, open, onClose, onRefresh}) {
       open={open}
       onClose={onClose}
       title='User Detail'
-      width={400}
+      styles={{wrapper: {width: 400}}}
       extra={
         user && (
           <Button
