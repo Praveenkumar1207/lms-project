@@ -3,12 +3,21 @@ const router = express.Router();
 const tenantController = require('../../controllers/superadmin/tenantController');
 const userController = require('../../controllers/superadmin/userController');
 const statsController = require('../../controllers/statsController');
+const tenantRequestController = require('../../controllers/tenantRequestController');
 const authenticate = require('../../middleware/authenticateMiddleware');
 const authorize = require('../../middleware/authorizeMiddleware');
+const {validateResolveRequest} = require('../../validations/tenantRequestValidation');
 
 // Enforce strict access control: all routes require a valid Super Admin session
 router.use(authenticate);
 router.use(authorize('superadmin'));
+
+// ==========================================
+// TENANT REQUESTS
+// ==========================================
+router.get('/tenant-requests', tenantRequestController.listPendingRequests);
+router.post('/tenant-requests/:requestId/resolve',
+  validateResolveRequest, tenantRequestController.resolveTenantRequest);
 
 // ==========================================
 // TENANT MANAGEMENT
