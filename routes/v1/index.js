@@ -18,11 +18,14 @@ const mediaRoutes = require('./mediaRoutes');
 const statsRoutes = require('./statsRoutes');
 const auditRoutes = require('./auditRoutes');
 const publicTenantController = require('../../controllers/publicTenantController');
+const tenantRequestController = require('../../controllers/tenantRequestController');
+const {validateCreateRequest} = require('../../validations/tenantRequestValidation');
 
 // Mount routes
 // Public tenant endpoints
 router.post('/tenants/register', publicTenantController.registerTenant);
 router.get('/tenants/public', publicTenantController.getPublicTenants);
+router.post('/tenants/request', validateCreateRequest, tenantRequestController.createTenantRequest);
 
 // Health check endpoint
 router.get('/', (req, res) => {
