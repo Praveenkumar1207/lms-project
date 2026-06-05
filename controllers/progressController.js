@@ -53,6 +53,11 @@ const getOwnCourseProgress = asyncHandler(async (req, res) => {
     tenantId: req.user.tenantId,
   });
 
+  if (enrolment) {
+    enrolment.markModified('updatedAt');
+    await enrolment.save();
+  }
+
   if (!enrolment) {
     throw new ApiError(404, 'Student is not enrolled in this course.');
   }
