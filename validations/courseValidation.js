@@ -2,9 +2,7 @@
 const {body, param} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for creating a Category
- */
+// Validation rules for creating a Category
 const validateCategory = [
   body('name')
     .notEmpty()
@@ -18,9 +16,7 @@ const validateCategory = [
   validate,
 ];
 
-/**
- * Validation rules for creating/updating a Course
- */
+// Validation rules for creating/updating a Course
 const validateCourse = [
   body('title')
     .notEmpty()
@@ -63,9 +59,7 @@ const validateCourse = [
   validate,
 ];
 
-/**
- * Validation rules for creating/updating a Module
- */
+// Validation rules for creating/updating a Module
 const validateModule = [
   body('title')
     .notEmpty()
@@ -83,9 +77,7 @@ const validateModule = [
   validate,
 ];
 
-/**
- * Validation rules for reordering Modules or Lessons
- */
+// Validation rules for reordering Modules or Lessons
 const validateReorder = [
   body('order')
     .isArray({min: 1})
@@ -96,9 +88,7 @@ const validateReorder = [
   validate,
 ];
 
-/**
- * Validation rules for creating/updating a Lesson
- */
+// Validation rules for creating/updating a Lesson
 const validateLesson = [
   body('title')
     .notEmpty()
@@ -150,9 +140,7 @@ const validateLesson = [
   validate,
 ];
 
-/**
- * Validation rules for publishing a Course
- */
+// Validation rules for publishing a Course
 const validatePublishCourse = [
   body('price')
     .optional({nullable: true, checkFalsy: true})

@@ -6,9 +6,7 @@ const asyncHandler = require('../../utils/asyncHandler');
 const auditService = require('../../services/auditService');
 
 
-/**
- * Handle request to create a Tenant Admin account (Super Admin only)
- */
+// Handle request to create a Tenant Admin account (Super Admin only)
 const createTenantAdmin = asyncHandler(async (req, res) => {
   const {tenantId, name, email, password} = req.body;
   if (!tenantId || !name || !email || !password) {
@@ -46,9 +44,7 @@ const createTenantAdmin = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to list all platform users (Super Admin only)
- */
+// Handle request to list all platform users (Super Admin only)
 const listPlatformUsers = asyncHandler(async (req, res) => {
   const {role, isActive, page, limit} = req.query;
   const pageNum = parseInt(page, 10) || 1;
@@ -68,9 +64,7 @@ const listPlatformUsers = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to view any user profile (Super Admin only)
- */
+// Handle request to view any user profile (Super Admin only)
 const getUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.userId).populate('tenantId', 'name slug');
   if (!user) {
@@ -83,9 +77,7 @@ const getUser = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to toggle user status (Super Admin only)
- */
+// Handle request to toggle user status (Super Admin only)
 const toggleUserStatus = asyncHandler(async (req, res) => {
   const updatedUser = await userService.toggleUserStatus(req.params.userId);
 
@@ -111,9 +103,7 @@ const toggleUserStatus = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to retrieve user status (Super Admin only)
- */
+// Handle request to retrieve user status (Super Admin only)
 const getUserStatus = asyncHandler(async (req, res) => {
   const statusData = await userService.getUserStatus(req.params.userId);
   return ApiResponse.success(
@@ -123,9 +113,7 @@ const getUserStatus = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle password reset of any user account (Super Admin only)
- */
+// Handle password reset of any user account (Super Admin only)
 const resetPassword = asyncHandler(async (req, res) => {
   const {password} = req.body;
   if (!password || password.length < 6) {
@@ -156,9 +144,7 @@ const resetPassword = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to update user details and organisation context
- */
+// Handle request to update user details and organisation context
 const updateUser = asyncHandler(async (req, res) => {
   const oldUser = await User.findById(req.params.userId).lean();
   const updatedUser = await userService.updateUser(req.params.userId, req.body);

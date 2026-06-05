@@ -1,9 +1,7 @@
 const {body} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for user login
- */
+// Validation rules for user login
 const validateLogin = [
   body('email')
     .isEmail()
@@ -17,9 +15,7 @@ const validateLogin = [
   validate,
 ];
 
-/**
- * Validation rules for Student self-registration
- */
+// Validation rules for Student self-registration
 const validateRegister = [
   body('name')
     .notEmpty()
@@ -45,9 +41,7 @@ const validateRegister = [
   validate,
 ];
 
-/**
- * Validation rules for updating own password
- */
+// Validation rules for updating own password
 const validateChangePassword = [
   body('oldPassword')
     .notEmpty()
@@ -66,8 +60,49 @@ const validateChangePassword = [
   validate,
 ];
 
+const validateGoogleLogin = [
+  body('idToken')
+    .notEmpty()
+    .withMessage('Google ID Token is required'),
+  body('tenantSlug')
+    .optional()
+    .trim()
+    .isSlug()
+    .withMessage('Invalid slug format for organization identifier'),
+  validate,
+];
+
+const validateForgotPassword = [
+  body('email')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+  validate,
+];
+
+const validateResetPassword = [
+  body('email')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+  body('otp')
+    .notEmpty()
+    .withMessage('OTP code is required')
+    .isLength({min: 6, max: 6})
+    .withMessage('OTP code must be exactly 6 digits'),
+  body('password')
+    .notEmpty()
+    .withMessage('New password is required')
+    .isLength({min: 8})
+    .withMessage('Password must be at least 8 characters long'),
+  validate,
+];
+
 module.exports = {
   validateLogin,
   validateRegister,
   validateChangePassword,
+  validateGoogleLogin,
+  validateForgotPassword,
+  validateResetPassword,
 };

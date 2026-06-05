@@ -4,9 +4,7 @@ const {User} = require('../models');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Public endpoint to submit a tenant creation request
- */
+// Public endpoint to submit a tenant creation request
 const createTenantRequest = asyncHandler(async (req, res) => {
   const newRequest = await tenantRequestService.createRequest(req.body);
   return ApiResponse.success(
@@ -17,9 +15,7 @@ const createTenantRequest = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Super Admin endpoint to list all pending tenant requests
- */
+// Super Admin endpoint to list all pending tenant requests
 const listPendingRequests = asyncHandler(async (req, res) => {
   const requests = await tenantRequestService.listPendingRequests();
   return ApiResponse.success(
@@ -29,9 +25,7 @@ const listPendingRequests = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Super Admin endpoint to resolve a tenant request (approve/reject)
- */
+// Super Admin endpoint to resolve a tenant request (approve/reject)
 const resolveTenantRequest = asyncHandler(async (req, res) => {
   const {status} = req.body;
   const {requestId} = req.params;

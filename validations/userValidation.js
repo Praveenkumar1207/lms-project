@@ -1,9 +1,7 @@
 const {body} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for Tenant Admin creating users (Teachers/Students)
- */
+// Validation rules for Tenant Admin creating users (Teachers/Students)
 const validateCreateUser = [
   body('name')
     .notEmpty()

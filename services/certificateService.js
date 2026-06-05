@@ -3,6 +3,7 @@ const {Enrolment} = require('../models');
 const {Course} = require('../models');
 const {User} = require('../models');
 const {Tenant} = require('../models');
+const Counter = require('../models/counter');
 const ApiError = require('../utils/apiError');
 const generateVerificationCode = require('../utils/generateVerificationCode');
 const {generateCertificatePDF} = require('../utils/pdfGenerator');
@@ -32,10 +33,10 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
     throw new ApiError(404, 'Associated student, course, or tenant not found.');
   }
 
-  // 4. Generate unique certificate number: LMS-YYYY-00001
+  // 4. Generate unique certificate number atomically: LMS-YYYY-00001
   const currentYear = new Date().getFullYear();
-  const count = await Certificate.countDocuments();
-  const certificateNumber = `LMS-${currentYear}-${String(count + 1).padStart(5, '0')}`;
+  const seq = await Counter.nextSequence(`certificate_${currentYear}`);
+  const certificateNumber = `LMS-${currentYear}-${String(seq).padStart(5, '0')}`;
 
   const verificationCode = generateVerificationCode();
 
@@ -91,6 +92,11 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
     studentName: student.name,
     courseName: course.title,
     tenantName: tenant.name,
+  });
+
+  const emailService = require('./emailService');
+  emailService.sendCourseCompletionEmail(student, course, certificate).catch((err) => {
+    console.error(`[ERROR] Failed to send certificate email to ${student.email}: ${err.message}`);
   });
 
   return certificate;

@@ -1,9 +1,6 @@
 const {AuditLog} = require('../models');
 
-/**
- * Record a security or administrative action in the system audit logs.
- * Failures to log will not interrupt the main request flow.
- */
+// Record a security or administrative action in the system audit logs.
 const logAction = async ({
   tenantId = null,
   userId,
@@ -42,10 +39,7 @@ const logAction = async ({
   }
 };
 
-/**
- * List audit logs with pagination and filters.
- * Scoped by tenantId unless the user is platform-wide superadmin.
- */
+// List audit logs with pagination and filters.
 const listLogs = async (tenantId, filters = {}, page = 1, limit = 20, userRole) => {
   const query = {};
   if (userRole !== 'superadmin') {

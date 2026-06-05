@@ -38,9 +38,7 @@ const normalizeMultipartLessonBody = (body) => {
   }
 };
 
-/**
- * Create a new lesson inside a module
- */
+// Create a new lesson inside a module
 const createLesson = asyncHandler(async (req, res) => {
   normalizeMultipartLessonBody(req.body);
 
@@ -73,9 +71,7 @@ const createLesson = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, lesson, 'Lesson created successfully.', 201);
 });
 
-/**
- * Fetch a single lesson details
- */
+// Fetch a single lesson details
 const getLesson = asyncHandler(async (req, res) => {
   const lesson = await lessonService.getLesson(
     req.user.tenantId,
@@ -88,9 +84,7 @@ const getLesson = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, lesson, 'Lesson details retrieved successfully.');
 });
 
-/**
- * Update an existing lesson
- */
+// Update an existing lesson
 const updateLesson = asyncHandler(async (req, res) => {
   normalizeMultipartLessonBody(req.body);
 
@@ -124,9 +118,7 @@ const updateLesson = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, lesson, 'Lesson details updated successfully.');
 });
 
-/**
- * Soft-delete a lesson
- */
+// Soft-delete a lesson
 const deleteLesson = asyncHandler(async (req, res) => {
   await lessonService.deleteLesson(
     req.user.tenantId,
@@ -137,9 +129,7 @@ const deleteLesson = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, null, 'Lesson deleted successfully.');
 });
 
-/**
- * Reorder lessons inside a module
- */
+// Reorder lessons inside a module
 const reorderLessons = asyncHandler(async (req, res) => {
   const lessons = await lessonService.reorderLessons(
     req.user.tenantId,

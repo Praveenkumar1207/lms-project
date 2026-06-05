@@ -10,17 +10,13 @@ const asyncHandler = require('../utils/asyncHandler');
 // TENANT PROFILE & SETTINGS
 // ==========================================
 
-/**
- * Get own tenant profile
- */
+// Get own tenant profile
 const getTenantProfile = asyncHandler(async (req, res) => {
   const tenant = await tenantService.getTenant(req.user.tenantId);
   return ApiResponse.success(res, tenant, 'Tenant profile retrieved successfully.');
 });
 
-/**
- * Update own tenant profile
- */
+// Update own tenant profile
 const updateTenantProfile = asyncHandler(async (req, res) => {
   // Restrict what a tenant admin can update
   const {name, primaryContact, logoUrl} = req.body;
@@ -44,17 +40,13 @@ const updateTenantProfile = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, updatedTenant, 'Tenant profile updated successfully.');
 });
 
-/**
- * Get own tenant settings
- */
+// Get own tenant settings
 const getTenantSettings = asyncHandler(async (req, res) => {
   const tenant = await tenantService.getTenant(req.user.tenantId);
   return ApiResponse.success(res, tenant.settings, 'Tenant settings retrieved successfully.');
 });
 
-/**
- * Update own tenant settings
- */
+// Update own tenant settings
 const updateTenantSettings = asyncHandler(async (req, res) => {
   const {allowSelfEnrolment, allowStudentSignup} = req.body;
   const updatedTenant = await tenantService.updateTenant(req.user.tenantId, {
@@ -82,9 +74,7 @@ const updateTenantSettings = asyncHandler(async (req, res) => {
 // USER MANAGEMENT
 // ==========================================
 
-/**
- * List all users in tenant (paginated, with role filter)
- */
+// List all users in tenant (paginated, with role filter)
 const listTenantUsers = asyncHandler(async (req, res) => {
   const {role, page, limit} = req.query;
   const pageNum = parseInt(page, 10) || 1;
@@ -94,9 +84,7 @@ const listTenantUsers = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, result, 'Organization users retrieved successfully.');
 });
 
-/**
- * Create a Teacher user
- */
+// Create a Teacher user
 const createTeacher = asyncHandler(async (req, res) => {
   const newTeacher = await userService.createTeacher(req.user.tenantId, req.body);
 
@@ -124,9 +112,7 @@ const createTeacher = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, responseData, 'Teacher account created successfully.', 201);
 });
 
-/**
- * Create a Student user
- */
+// Create a Student user
 const createStudent = asyncHandler(async (req, res) => {
   const newStudent = await userService.createStudent(req.user.tenantId, req.body);
 
@@ -154,17 +140,13 @@ const createStudent = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, responseData, 'Student account created successfully.', 201);
 });
 
-/**
- * Get detail of a user in tenant
- */
+// Get detail of a user in tenant
 const getTenantUser = asyncHandler(async (req, res) => {
   const user = await userService.getTenantUser(req.user.tenantId, req.params.userId);
   return ApiResponse.success(res, user, 'User details retrieved successfully.');
 });
 
-/**
- * Activate or deactivate a user in tenant
- */
+// Activate or deactivate a user in tenant
 const toggleTenantUserStatus = asyncHandler(async (req, res) => {
   const user = await userService.toggleUserStatus(req.params.userId, req.user.tenantId);
 
@@ -184,9 +166,7 @@ const toggleTenantUserStatus = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, user, `User active status set to '${user.isActive}'.`);
 });
 
-/**
- * Reset user password in tenant
- */
+// Reset user password in tenant
 const resetTenantUserPassword = asyncHandler(async (req, res) => {
   const {password} = req.body;
   if (!password || password.length < 8) {

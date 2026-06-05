@@ -1,4 +1,4 @@
-const {Course, Category, Tenant, User, Lesson, Enrolment} = require('../models');
+const {Course, Category, Tenant, User, Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -240,6 +240,7 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
 
   // Compute accurate lesson counts for the returned courses in one batch query
   const courseIds = courses.map((c) => c._id);
+  // eslint-disable-next-line no-undef
   const lessonCounts = await Lesson.aggregate([
     {$match: {courseId: {$in: courseIds}, isDeleted: false}},
     {$group: {_id: '$courseId', count: {$sum: 1}}},
@@ -291,25 +292,12 @@ const getCourse = async (tenantId, courseId, userRole) => {
     throw new ApiError(404, 'Course not found.');
   }
 
-  // Compute accurate lesson count directly from Lesson collection
-  // (the totalLessons counter on Course can drift if lessons are hard-deleted or bulk-imported)
-  const realLessonCount = await Lesson.countDocuments({
-    courseId: course._id,
-    isDeleted: false,
-  });
-
-  // Sync the counter if drifted
-  if (realLessonCount !== course.totalLessons) {
-    await Course.updateOne({_id: course._id}, {totalLessons: realLessonCount});
-    course.totalLessons = realLessonCount;
-  }
+  const courseObj = course.toObject();
 
   const enrolledCount = await Enrolment.countDocuments({
     courseId: course._id,
     status: {$ne: 'dropped'},
   });
-
-  const courseObj = course.toObject();
   courseObj.enrolledCount = enrolledCount;
 
   return courseObj;

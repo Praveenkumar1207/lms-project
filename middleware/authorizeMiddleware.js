@@ -1,9 +1,6 @@
 const ApiError = require('../utils/apiError');
 
-/**
- * Restricts route access to specified user roles
- * @param  {...string} roles - List of allowed roles
- */
+// Restricts route access to specified user roles
 const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user) {

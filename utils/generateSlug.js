@@ -1,8 +1,4 @@
-/**
- * Generates a URL-friendly slug from a string.
- * @param {string} text - The input string (e.g. "Acme Academy")
- * @returns {string} The slugified string (e.g. "acme-academy")
- */
+// Generates a URL-friendly slug from a string.
 const generateSlug = (text) => {
   return text
     .toString()

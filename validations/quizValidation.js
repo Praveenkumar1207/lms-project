@@ -1,9 +1,7 @@
 const {body} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for creating/updating a Quiz
- */
+// Validation rules for creating/updating a Quiz
 const validateQuiz = [
   body('title')
     .notEmpty()
@@ -37,9 +35,7 @@ const validateQuiz = [
   validate,
 ];
 
-/**
- * Validation rules for adding/editing a Quiz Question
- */
+// Validation rules for adding/editing a Quiz Question
 const validateQuestion = [
   body('type')
     .notEmpty()

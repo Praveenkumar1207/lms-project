@@ -2,11 +2,7 @@ const cloudinary = require('../utils/cloudinary');
 const {CLOUDINARY_API_KEY, CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_SECRET} = require('../config');
 const {MediaAsset} = require('../models');
 
-/**
- * Generate a signed upload signature for direct-to-cloudinary uploads
- * @param {string} folder - Destination folder on Cloudinary
- * @param {string} resourceType - 'video' or 'image'
- */
+// Generate a signed upload signature for direct-to-cloudinary uploads
 const generateUploadSignature = async (folder = 'lms', resourceType = 'video') => {
   const timestamp = Math.round(new Date().getTime() / 1000);
 
@@ -38,11 +34,7 @@ const generateUploadSignature = async (folder = 'lms', resourceType = 'video') =
   };
 };
 
-/**
- * Delete a media asset from Cloudinary
- * @param {string} publicId
- * @param {string} resourceType - 'image', 'video', or 'raw'
- */
+// Delete a media asset from Cloudinary
 const deleteMedia = async (publicId, resourceType = 'image') => {
   if (!CLOUDINARY_API_SECRET || CLOUDINARY_API_SECRET === 'dev_cloudinary_secret_key') {
     return {result: 'ok'};

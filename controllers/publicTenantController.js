@@ -5,10 +5,7 @@ const ApiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Public registration endpoint allowing freelancers to create a tenant and tenant-admin account.
- * Expected body: { tenant: { name, primaryContact, plan }, admin: { name, email, password } }
- */
+// Public registration endpoint allowing freelancers to create a tenant and tenant-admin account.
 const registerTenant = asyncHandler(async (req, res) => {
   const {tenant: tenantData, admin: adminData} = req.body;
   if (!tenantData || !adminData) {
@@ -33,9 +30,7 @@ const registerTenant = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, {accessToken, refreshToken, tenantId: tenant._id, userId: newAdmin._id}, 'Tenant and admin registered successfully.', 201);
 });
 
-/**
- * Public endpoint to fetch active tenants for registration dropdown.
- */
+// Public endpoint to fetch active tenants for registration dropdown.
 const getPublicTenants = asyncHandler(async (req, res) => {
   const {Tenant} = require('../models');
   const tenants = await Tenant.find({status: 'active'}).select('name slug');
