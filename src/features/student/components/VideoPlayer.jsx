@@ -1,14 +1,21 @@
 import React, {useRef, useEffect} from 'react';
 import {watchProgress, markComplete} from '../../../services/progressService';
 
-function VideoPlayer({lesson, enrolmentId, onComplete}) {
+function VideoPlayer({lesson, enrolmentId, initialWatchedSeconds = 0, onComplete}) {
   const videoRef = useRef(null);
   const lastSentTime = useRef(0);
 
   // Reset lastSentTime when lesson changes
   useEffect(() => {
-    lastSentTime.current = 0;
-  }, [lesson]);
+    lastSentTime.current = initialWatchedSeconds;
+  }, [lesson, initialWatchedSeconds]);
+
+  const handleLoadedMetadata = () => {
+    const video = videoRef.current;
+    if (video && initialWatchedSeconds > 0) {
+      video.currentTime = initialWatchedSeconds;
+    }
+  };
 
   const handleTimeUpdate = () => {
     const video = videoRef.current;
@@ -57,6 +64,7 @@ function VideoPlayer({lesson, enrolmentId, onComplete}) {
           ref={videoRef}
           src={lesson.videoUrl}
           controls
+          onLoadedMetadata={handleLoadedMetadata}
           onTimeUpdate={handleTimeUpdate}
           onPause={handlePause}
           onEnded={handleEnded}

@@ -1,7 +1,6 @@
-import {Button, Tag, Tooltip, message} from 'antd';
+import {Button, Tag} from 'antd';
 import {
   CalendarOutlined,
-  CopyOutlined,
   DownloadOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
@@ -22,12 +21,6 @@ function CertificateCard({certificate, onDownload}) {
     ) :
     '—';
 
-  const copyCode = () => {
-    navigator.clipboard.writeText(
-        certificate.verificationCode ?? '',
-    );
-    message.success('Verification code copied!');
-  };
 
   return (
     <div
@@ -43,6 +36,7 @@ function CertificateCard({certificate, onDownload}) {
         transition: 'all 0.25s ease',
         position: 'relative',
         overflow: 'hidden',
+        height: '100%',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = 'var(--primary)';
@@ -135,55 +129,6 @@ function CertificateCard({certificate, onDownload}) {
         </Tag>
       </div>
 
-      {/* Verification code */}
-      <div
-        style={{
-          background: 'var(--surface2)',
-          borderRadius: 'var(--r-sm)',
-          padding: '10px 12px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-        }}
-      >
-        <span
-          style={{
-            color: 'var(--text3)',
-            fontSize: 12,
-            fontWeight: 500,
-          }}
-        >
-          Verification&nbsp;Code
-        </span>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
-          <code
-            style={{
-              color: 'var(--primary)',
-              fontSize: 12,
-              fontFamily: 'var(--mono)',
-              letterSpacing: '0.04em',
-            }}
-          >
-            {certificate.verificationCode ?? ''}
-          </code>
-          <Tooltip title='Copy code'>
-            <Button
-              type='text'
-              size='small'
-              icon={<CopyOutlined />}
-              onClick={copyCode}
-              style={{color: 'var(--text3)'}}
-            />
-          </Tooltip>
-        </div>
-      </div>
 
       {/* Actions */}
       <div
@@ -191,6 +136,7 @@ function CertificateCard({certificate, onDownload}) {
           display: 'flex',
           gap: '8px',
           paddingTop: '4px',
+          marginTop: 'auto',
         }}
       >
         <Button

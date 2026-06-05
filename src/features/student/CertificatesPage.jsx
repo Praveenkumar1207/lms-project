@@ -2,7 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Empty, Spin, message} from 'antd';
 import {SafetyCertificateOutlined} from '@ant-design/icons';
 
-import {listCertificates} from '../../services/certificateService';
+import {listCertificates, downloadCertificatePdf} from '../../services/certificateService';
 import PageHeader from '../shared/components/PageHeader';
 import CertificateCard from './components/CertificateCard';
 
@@ -34,11 +34,20 @@ function CertificatesPage() {
     fetchCertificates();
   }, [fetchCertificates]);
 
-  const handleDownload = (cert) => {
-    if (cert.pdfUrl) {
-      window.open(cert.pdfUrl, '_blank', 'noopener');
-    } else {
-      message.info('PDF not available for this certificate.');
+  const handleDownload = async (cert) => {
+    try {
+      message.loading({content: 'Generating PDF...', key: 'downloadPdf'});
+      const res = await downloadCertificatePdf(cert._id);
+      const url = window.URL.createObjectURL(new Blob([res], {type: 'application/pdf'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${cert.courseName}-certificate.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+      message.success({content: 'Certificate downloaded!', key: 'downloadPdf'});
+    } catch {
+      message.error({content: 'Failed to download certificate.', key: 'downloadPdf'});
     }
   };
 
