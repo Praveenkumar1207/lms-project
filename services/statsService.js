@@ -74,7 +74,7 @@ const getTenantAdminStats = async (tenantId) => {
   // Completion Rate
   const completedCount = await Enrolment.countDocuments({
     tenantId,
-    $or: [{status: 'completed'}, {progressPercent: {$gte: 100}}],
+    status: 'completed',
   });
   // eslint-disable-next-line
   const completionRate = totalEnrolments > 0 ? Math.round((completedCount / totalEnrolments) * 100) : 0;
@@ -154,7 +154,6 @@ const getTeacherStats = async (teacherId, tenantId) => {
               {
                 $or: [
                   {$eq: ['$status', 'completed']},
-                  {$gte: ['$progressPercent', 100]},
                 ],
               },
               1,
@@ -237,7 +236,7 @@ const getStudentStats = async (studentId, tenantId) => {
   const completedCourses = await Enrolment.countDocuments({
     studentId,
     tenantId,
-    $or: [{status: 'completed'}, {progressPercent: {$gte: 100}}],
+    status: 'completed',
   });
   const certificatesEarned = await Certificate.countDocuments({studentId, tenantId});
 

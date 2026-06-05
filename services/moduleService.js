@@ -32,7 +32,7 @@ const createModule = async (tenantId, courseId, data) => {
 const listModules = async (tenantId, courseId, userRole) => {
   // Ensure course exists
   const courseQuery = {_id: courseId, isDeleted: false};
-  if (userRole !== 'superadmin') {
+  if (userRole !== 'superadmin' && userRole !== 'student') {
     courseQuery.$or = [
       {tenantId},
       {saleScope: 'platform'},
