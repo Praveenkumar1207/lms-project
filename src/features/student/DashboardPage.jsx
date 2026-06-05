@@ -70,14 +70,14 @@ function StudentDashboardPage() {
     fetchAnnouncements();
   }, []);
 
-  const activeEnrolments = enrolments.filter(
-      (e) => e.status === 'active' && Math.round(e.progressPercent || 0) < 100,
-  );
+  const activeEnrolments = enrolments
+      .filter((e) => e.status === 'active' && Math.round(e.progressPercent || 0) < 100)
+      .sort((a, b) => new Date(b.updatedAt || b.enrolledAt) - new Date(a.updatedAt || a.enrolledAt));
   const continueEnrolment = activeEnrolments.length > 0 ? activeEnrolments[0] : null;
 
   // Helper for item colors in the course list
-  const getCourseColor = (percent) => {
-    if (percent >= 100) {
+  const getCourseColor = (percent, status) => {
+    if (status === 'completed') {
       return {
         dot: 'bg-emerald-500',
         bar: '#10b981',
@@ -112,7 +112,7 @@ function StudentDashboardPage() {
   // Prepend certificate ready announcements dynamically if user has completed courses
   const finalAnnouncements = [...announcements];
   const completedEnrolments = enrolments.filter(
-      (e) => e.status === 'completed' || Math.round(e.progressPercent || 0) >= 100,
+      (e) => e.status === 'completed',
   );
   completedEnrolments.forEach((e) => {
     finalAnnouncements.unshift({
@@ -122,6 +122,9 @@ function StudentDashboardPage() {
       createdAt: e.completedAt || e.updatedAt || e.enrolledAt || '2026-06-01T00:00:00.000Z',
     });
   });
+
+  // Sort announcements by recently released (newest first)
+  finalAnnouncements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   const handleResume = (courseId) => {
     if (courseId) {
@@ -260,8 +263,8 @@ function StudentDashboardPage() {
               <div className="flex flex-col divide-y divide-border/20">
                 {enrolments.map((enrolment) => {
                   const percent = Math.round(enrolment.progressPercent || 0);
-                  const color = getCourseColor(percent);
-                  const isCompleted = percent >= 100 || enrolment.status === 'completed';
+                  const color = getCourseColor(percent, enrolment.status);
+                  const isCompleted = enrolment.status === 'completed';
                   return (
                     <div
                       key={enrolment._id}
