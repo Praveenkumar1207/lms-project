@@ -3,6 +3,7 @@ const {Enrolment} = require('../models');
 const {Course} = require('../models');
 const {User} = require('../models');
 const {Tenant} = require('../models');
+const Counter = require('../models/counter');
 const ApiError = require('../utils/apiError');
 const generateVerificationCode = require('../utils/generateVerificationCode');
 const {generateCertificatePDF} = require('../utils/pdfGenerator');
@@ -32,10 +33,10 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
     throw new ApiError(404, 'Associated student, course, or tenant not found.');
   }
 
-  // 4. Generate unique certificate number: LMS-YYYY-00001
+  // 4. Generate unique certificate number atomically: LMS-YYYY-00001
   const currentYear = new Date().getFullYear();
-  const count = await Certificate.countDocuments({tenantId});
-  const certificateNumber = `LMS-${currentYear}-${String(count + 1).padStart(5, '0')}`;
+  const seq = await Counter.nextSequence(`certificate_${currentYear}`);
+  const certificateNumber = `LMS-${currentYear}-${String(seq).padStart(5, '0')}`;
 
   const verificationCode = generateVerificationCode();
 
@@ -93,6 +94,11 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
     tenantName: tenant.name,
   });
 
+  const emailService = require('./emailService');
+  emailService.sendCourseCompletionEmail(student, course, certificate).catch((err) => {
+    console.error(`[ERROR] Failed to send certificate email to ${student.email}: ${err.message}`);
+  });
+
   return certificate;
 };
 
@@ -121,9 +127,23 @@ const verifyCertificate = async (verificationCode) => {
   return certificate;
 };
 
+const downloadCertificatePdf = async (certificateId, studentId) => {
+  const certificate = await getCertificate(certificateId, studentId);
+  const pdfBuffer = await generateCertificatePDF({
+    studentName: certificate.studentName,
+    courseName: certificate.courseName,
+    tenantName: certificate.tenantName,
+    certificateNumber: certificate.certificateNumber,
+    verificationCode: certificate.verificationCode,
+    issuedAt: certificate.issuedAt,
+  });
+  return pdfBuffer;
+};
+
 module.exports = {
   issueCertificate,
   getCertificate,
   listStudentCertificates,
   verifyCertificate,
+  downloadCertificatePdf,
 };

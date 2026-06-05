@@ -30,4 +30,8 @@ module.exports = {
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
   FRONTEND_URL: process.env.FRONTEND_URL || '*',
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || '',
+  BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+  BREVO_SENDER_EMAIL: process.env.BREVO_SENDER_EMAIL || 'no-reply@lms.com',
+  BREVO_SENDER_NAME: process.env.BREVO_SENDER_NAME || 'LMS Platform',
 };

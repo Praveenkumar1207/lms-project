@@ -2,11 +2,7 @@ const {Tenant} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
-/**
- * Onboard a new Tenant organization
- * @param {Object} data - Tenant inputs { name, primaryContact, plan, logoUrl, settings }
- * @returns {Promise<Object>} Created Tenant
- */
+// Onboard a new Tenant organization
 const createTenant = async (data) => {
   const {name, primaryContact, plan, logoUrl, settings} = data;
 
@@ -38,12 +34,7 @@ const createTenant = async (data) => {
   return newTenant;
 };
 
-/**
- * List all Tenant organizations with pagination
- * @param {number} page
- * @param {number} limit
- * @returns {Promise<Object>} paginated results
- */
+// List all Tenant organizations with pagination
 const listTenants = async (page = 1, limit = 20) => {
   const skip = (page - 1) * limit;
 
@@ -64,11 +55,7 @@ const listTenants = async (page = 1, limit = 20) => {
   };
 };
 
-/**
- * Get details of a single Tenant
- * @param {string} tenantId
- * @returns {Promise<Object>} Tenant document
- */
+// Get details of a single Tenant
 const getTenant = async (tenantId) => {
   const tenant = await Tenant.findById(tenantId);
   if (!tenant) {
@@ -77,11 +64,7 @@ const getTenant = async (tenantId) => {
   return tenant;
 };
 
-/**
- * Get the current status of a tenant
- * @param {string} tenantId
- * @returns {Promise<Object>} Tenant status payload
- */
+// Get the current status of a tenant
 const getTenantStatus = async (tenantId) => {
   const tenant = await Tenant.findById(tenantId).select('status');
   if (!tenant) {
@@ -94,12 +77,7 @@ const getTenantStatus = async (tenantId) => {
   };
 };
 
-/**
- * Update Tenant details
- * @param {string} tenantId
- * @param {Object} data - update parameters
- * @returns {Promise<Object>} Updated Tenant
- */
+// Update Tenant details
 const updateTenant = async (tenantId, data) => {
   const {name, primaryContact, plan, logoUrl, settings} = data;
 
@@ -126,12 +104,7 @@ const updateTenant = async (tenantId, data) => {
   return tenant;
 };
 
-/**
- * Activate or Suspend a Tenant
- * @param {string} tenantId
- * @param {string} status - 'active' or 'suspended'
- * @returns {Promise<Object>} Updated Tenant
- */
+// Activate or Suspend a Tenant
 const setTenantStatus = async (tenantId, status) => {
   if (!['active', 'suspended'].includes(status)) {
     throw new ApiError(400, 'Invalid status. Choose active or suspended.');
@@ -160,11 +133,7 @@ const setTenantStatus = async (tenantId, status) => {
   return tenant;
 };
 
-/**
- * Hard Delete a Tenant organization
- * @param {string} tenantId
- * @returns {Promise<void>}
- */
+// Hard Delete a Tenant organization
 const deleteTenant = async (tenantId) => {
   const tenant = await Tenant.findById(tenantId);
   if (!tenant) {

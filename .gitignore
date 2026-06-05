@@ -5,3 +5,9 @@ uploads
 logs
 .DS_Store
 *.log
+docs
+.vscode
+check_db.js
+check_privacy.js
+test_audit.js
+

@@ -5,13 +5,36 @@ const {Course} = require('../models');
 const {Certificate} = require('../models');
 const {LessonProgress} = require('../models');
 const {QuizAttempt} = require('../models');
+const {Quiz} = require('../models');
 const mongoose = require('mongoose');
 
 const getSuperAdminStats = async () => {
   const totalTenants = await Tenant.countDocuments();
+  const activeTenants = await Tenant.countDocuments({status: 'active'});
+  const suspendedTenants = await Tenant.countDocuments({status: 'suspended'});
   const totalUsers = await User.countDocuments();
   const totalEnrolments = await Enrolment.countDocuments();
   const totalCourses = await Course.countDocuments({isDeleted: false});
+
+  // Calculate total revenue from course enrollments
+  const revenueAggregation = await Enrolment.aggregate([
+    {
+      $lookup: {
+        from: 'courses',
+        localField: 'courseId',
+        foreignField: '_id',
+        as: 'course',
+      },
+    },
+    {$unwind: '$course'},
+    {
+      $group: {
+        _id: null,
+        totalRevenue: {$sum: '$course.price'},
+      },
+    },
+  ]);
+  const totalRevenue = revenueAggregation.length > 0 ? revenueAggregation[0].totalRevenue : 0;
 
   // Enrolment trend: last 30 days
   const thirtyDaysAgo = new Date();
@@ -30,9 +53,12 @@ const getSuperAdminStats = async () => {
 
   return {
     totalTenants,
+    activeTenants,
+    suspendedTenants,
     totalUsers,
     totalEnrolments,
     totalCourses,
+    totalRevenue,
     enrolmentTrend,
   };
 };
@@ -46,7 +72,10 @@ const getTenantAdminStats = async (tenantId) => {
   const totalEnrolments = await Enrolment.countDocuments({tenantId});
 
   // Completion Rate
-  const completedCount = await Enrolment.countDocuments({tenantId, status: 'completed'});
+  const completedCount = await Enrolment.countDocuments({
+    tenantId,
+    status: 'completed',
+  });
   // eslint-disable-next-line
   const completionRate = totalEnrolments > 0 ? Math.round((completedCount / totalEnrolments) * 100) : 0;
 
@@ -87,6 +116,7 @@ const getTenantAdminStats = async (tenantId) => {
   ]);
 
   return {
+    totalUsers: totalTeachers + totalStudents,
     totalTeachers,
     totalStudents,
     totalCourses,
@@ -101,21 +131,35 @@ const getTeacherStats = async (teacherId, tenantId) => {
   // eslint-disable-next-line
   const teacherObjectId = new mongoose.Types.ObjectId(teacherId);
 
-  // Retrieve courses owned by this teacher
-  // eslint-disable-next-line
-  const courses = await Course.find({teacherId, tenantId, isDeleted: false}).select('_id title status');
+  // Retrieve courses owned or co-educated by this teacher
+  const courses = await Course.find({
+    tenantId,
+    isDeleted: false,
+    $or: [{teacherId}, {educators: teacherId}],
+  }).select('_id title status');
 
   const courseIds = courses.map((c) => c._id);
 
   // Roster metric averages per course using aggregate
+  // Remove tenantId matching because student enrolments store the student's tenant ID
   const statsPerCourse = await Enrolment.aggregate([
-    {$match: {courseId: {$in: courseIds}, tenantId: new mongoose.Types.ObjectId(tenantId)}},
+    {$match: {courseId: {$in: courseIds}}},
     {
       $group: {
         _id: '$courseId',
         enrolledCount: {$sum: 1},
         completedCount: {
-          $sum: {$cond: [{$eq: ['$status', 'completed']}, 1, 0]},
+          $sum: {
+            $cond: [
+              {
+                $or: [
+                  {$eq: ['$status', 'completed']},
+                ],
+              },
+              1,
+              0,
+            ],
+          },
         },
         avgProgress: {$avg: '$progressPercent'},
       },
@@ -123,15 +167,40 @@ const getTeacherStats = async (teacherId, tenantId) => {
   ]);
 
   // Quiz averages
-  const quizAverages = await QuizAttempt.aggregate([
-    {$match: {courseId: {$in: courseIds}, tenantId: new mongoose.Types.ObjectId(tenantId)}},
-    {
-      $group: {
-        _id: '$courseId',
-        avgQuizScore: {$avg: '$scorePercent'},
-      },
-    },
-  ]);
+  // Fetch quizzes of these courses first
+  const quizzes = await Quiz.find({
+    courseId: {$in: courseIds},
+  }).select('_id courseId');
+
+  const quizToCourseMap = {};
+  const quizIds = quizzes.map((q) => {
+    quizToCourseMap[q._id.toString()] = q.courseId.toString();
+    return q._id;
+  });
+
+  // Query attempts for these quizzes (scoped to teacher's tenant for security)
+  const attempts = await QuizAttempt.find({
+    quizId: {$in: quizIds},
+    tenantId: new mongoose.Types.ObjectId(tenantId),
+  }).select('quizId scorePercent');
+
+  const quizScoresPerCourse = {};
+  attempts.forEach((att) => {
+    const cid = quizToCourseMap[att.quizId.toString()];
+    if (cid) {
+      if (!quizScoresPerCourse[cid]) {
+        quizScoresPerCourse[cid] = [];
+      }
+      quizScoresPerCourse[cid].push(att.scorePercent);
+    }
+  });
+
+  const quizAveragesMap = {};
+  Object.keys(quizScoresPerCourse).forEach((cid) => {
+    const scores = quizScoresPerCourse[cid];
+    const sum = scores.reduce((a, b) => a + b, 0);
+    quizAveragesMap[cid] = sum / scores.length;
+  });
 
   // Combine results
   const courseStats = courses.map((c) => {
@@ -140,9 +209,7 @@ const getTeacherStats = async (teacherId, tenantId) => {
       completedCount: 0,
       avgProgress: 0,
     };
-    const quizStat = quizAverages.find((q) => q._id.toString() === c._id.toString()) || {
-      avgQuizScore: 0,
-    };
+    const avgQuizScore = quizAveragesMap[c._id.toString()] || 0;
 
     return {
       courseId: c._id,
@@ -151,7 +218,7 @@ const getTeacherStats = async (teacherId, tenantId) => {
       enrolledCount: stat.enrolledCount,
       completedCount: stat.completedCount,
       avgProgress: Math.round(stat.avgProgress || 0),
-      avgQuizScore: Math.round(quizStat.avgQuizScore || 0),
+      avgQuizScore: Math.round(avgQuizScore),
     };
   });
 
@@ -166,8 +233,11 @@ const getStudentStats = async (studentId, tenantId) => {
 
   // eslint-disable-next-line
   const totalEnrolments = await Enrolment.countDocuments({studentId, tenantId, status: {$ne: 'dropped'}});
-  // eslint-disable-next-line
-  const completedCourses = await Enrolment.countDocuments({studentId, tenantId, status: 'completed'});
+  const completedCourses = await Enrolment.countDocuments({
+    studentId,
+    tenantId,
+    status: 'completed',
+  });
   const certificatesEarned = await Certificate.countDocuments({studentId, tenantId});
 
   // Total watch time

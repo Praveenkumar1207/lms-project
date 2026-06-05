@@ -1,45 +1,35 @@
-/**
- * Simulates generating a high-quality certificate PDF.
- * Returns a document buffer containing all static verification metadata.
- * @param {Object} details
- * @returns {Promise<Buffer>} Mock PDF file Buffer
- */
-const generateCertificatePDF = async (details) => {
-  const {
-    studentName, courseName, tenantName, certificateNumber, verificationCode, issuedAt,
-  } = details;
+const PDFDocument = require('pdfkit');
 
-  // Render text-based mock PDF structure
-  const pdfMockHeader = '%PDF-1.4\n';
-  const pdfMetadata = `
-/Title (LMS Certificate - ${certificateNumber})
-/Author (${tenantName})
-/Subject (Course Completion Certificate for ${studentName})
-/Creator (LMS Platform Certificate Generator)
-`;
-  const pdfMockBody = `
-=========================================
-      COURSE COMPLETION CERTIFICATE
-=========================================
-Organization:  ${tenantName}
-Awarded To:    ${studentName}
-Course Name:   ${courseName}
-Date of Issue: ${
-  issuedAt ? new Date(issuedAt).toLocaleDateString() : new Date().toLocaleDateString()
-}
-Certificate #: ${certificateNumber}
-Verification:  ${verificationCode}
-=========================================
-This document certifies that the individual named above has successfully
-completed all required lessons, assessments, and quizzes for the course.
-`;
-  const pdfMockFooter = '\n%%EOF';
+const generateCertificatePDF = (details) => {
+  return new Promise((resolve, reject) => {
+    const {studentName, courseName, tenantName,
+      certificateNumber, verificationCode, issuedAt} = details;
 
-  const fullPdfMockString = `${pdfMockHeader}${pdfMetadata}${pdfMockBody}${pdfMockFooter}`;
+    const doc = new PDFDocument({size: 'A4', layout: 'landscape'});
+    const chunks = [];
 
-  return Buffer.from(fullPdfMockString, 'utf-8');
+    doc.on('data', (chunk) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    // Title
+    doc.fontSize(28).text('Certificate of Completion', {align: 'center'});
+    doc.moveDown();
+
+    // Body
+    doc.fontSize(16).text(`This certifies that`, {align: 'center'});
+    doc.fontSize(22).text(studentName, {align: 'center'});
+    doc.fontSize(16).text(`has successfully completed`, {align: 'center'});
+    doc.fontSize(20).text(courseName, {align: 'center'});
+    doc.moveDown();
+
+    doc.fontSize(12).text(`Issued by: ${tenantName}`, {align: 'center'});
+    doc.text(`Date: ${new Date(issuedAt).toLocaleDateString()}`, {align: 'center'});
+    doc.text(`Certificate #: ${certificateNumber}`, {align: 'center'});
+    doc.text(`Verification Code: ${verificationCode}`, {align: 'center'});
+
+    doc.end();
+  });
 };
 
-module.exports = {
-  generateCertificatePDF,
-};
+module.exports = {generateCertificatePDF};

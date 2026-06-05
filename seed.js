@@ -1,6 +1,6 @@
 // eslint-disable-next-line
 const mongoose = require('mongoose');
-const connectDB = require('../connections/database');
+const connectDB = require('./connections/database');
 
 // Import all models from the centralized models entry point
 const {
@@ -18,7 +18,7 @@ const {
   QuizAttempt,
   Certificate,
   Announcement,
-} = require('../models');
+} = require('./models');
 
 const seedData = async () => {
   try {
@@ -239,6 +239,7 @@ const seedData = async () => {
       thumbnailUrl: '',
       difficulty: 'beginner',
       status: 'published',
+      saleScope: 'platform',
       totalLessons: 1,
       publishedAt: new Date(),
     });
@@ -367,7 +368,7 @@ const seedData = async () => {
     });
 
     // Create Certificate for Student 1
-    const generateVerificationCode = require('../utils/generateVerificationCode');
+    const generateVerificationCode = require('./utils/generateVerificationCode');
     const verificationCode = generateVerificationCode();
     await Certificate.create({
       tenantId: tenantAlpha._id,

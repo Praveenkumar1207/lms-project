@@ -1,10 +1,9 @@
 const authService = require('../services/authService');
+const auditService = require('../services/auditService');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Handle student registration request
- */
+// Handle student registration request
 const register = asyncHandler(async (req, res) => {
   const result = await authService.register(req.body);
   return ApiResponse.success(
@@ -15,12 +14,25 @@ const register = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle login request
- */
+// Handle login request
 const login = asyncHandler(async (req, res) => {
   const {email, password} = req.body;
   const result = await authService.login(email, password);
+
+  // Log successful login
+  const user = result.user;
+  await auditService.logAction({
+    tenantId: user.tenantId,
+    userId: user.id,
+    userName: user.name,
+    userRole: user.role,
+    action: 'USER_LOGIN',
+    targetType: 'User',
+    targetId: user.id,
+    description: `User ${user.name} (${user.email}) successfully logged in.`,
+    req,
+  });
+
   return ApiResponse.success(
     res,
     result,
@@ -28,12 +40,26 @@ const login = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle logout request
- */
+// Handle logout request
 const logout = asyncHandler(async (req, res) => {
   const {refreshToken} = req.body;
   await authService.logout(refreshToken);
+
+  if (req.user) {
+    const userProfile = await authService.getMe(req.user.id);
+    await auditService.logAction({
+      tenantId: userProfile.tenantId,
+      userId: userProfile._id,
+      userName: userProfile.name,
+      userRole: userProfile.role,
+      action: 'USER_LOGOUT',
+      targetType: 'User',
+      targetId: userProfile._id,
+      description: `User ${userProfile.name} successfully logged out.`,
+      req,
+    });
+  }
+
   return ApiResponse.success(
     res,
     null,
@@ -41,9 +67,7 @@ const logout = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle token refresh request
- */
+// Handle token refresh request
 const refresh = asyncHandler(async (req, res) => {
   const {refreshToken} = req.body;
   const result = await authService.refresh(refreshToken);
@@ -54,9 +78,7 @@ const refresh = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Get current authenticated user profile
- */
+// Get current authenticated user profile
 const getMe = asyncHandler(async (req, res) => {
   const user = await authService.getMe(req.user.id);
   const userObj = {
@@ -75,9 +97,7 @@ const getMe = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Update current authenticated user profile metadata
- */
+// Update current authenticated user profile metadata
 const updateMe = asyncHandler(async (req, res) => {
   const updatedUser = await authService.updateProfile(req.user.id, req.body);
   const userObj = {
@@ -95,16 +115,73 @@ const updateMe = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Change current authenticated user's password
- */
 const changePassword = asyncHandler(async (req, res) => {
   const {oldPassword, newPassword} = req.body;
   await authService.changePassword(req.user.id, oldPassword, newPassword);
+
+  const userProfile = await authService.getMe(req.user.id);
+  await auditService.logAction({
+    tenantId: userProfile.tenantId,
+    userId: userProfile._id,
+    userName: userProfile.name,
+    userRole: userProfile.role,
+    action: 'PASSWORD_CHANGE',
+    targetType: 'User',
+    targetId: userProfile._id,
+    description: `User ${userProfile.name} changed their account password.`,
+    req,
+  });
+
   return ApiResponse.success(
     res,
     null,
     'Password changed successfully.',
+  );
+});
+
+const googleLogin = asyncHandler(async (req, res) => {
+  const {idToken, tenantSlug} = req.body;
+  const result = await authService.googleLogin(idToken, tenantSlug);
+
+  const user = result.user;
+  await auditService.logAction({
+    tenantId: user.tenantId,
+    userId: user.id,
+    userName: user.name,
+    userRole: user.role,
+    action: 'USER_LOGIN',
+    targetType: 'User',
+    targetId: user.id,
+    description: `User ${user.name} (${user.email}) successfully logged in via Google OAuth.`,
+    req,
+  });
+
+  return ApiResponse.success(
+    res,
+    result,
+    'Login successful via Google. Welcome!',
+  );
+});
+
+const forgotPassword = asyncHandler(async (req, res) => {
+  const {email} = req.body;
+  await authService.forgotPassword(email);
+
+  return ApiResponse.success(
+    res,
+    null,
+    'A password reset link has been successfully sent to your email address.',
+  );
+});
+
+const resetPassword = asyncHandler(async (req, res) => {
+  const {email, otp, password} = req.body;
+  await authService.resetPassword(email, otp, password);
+
+  return ApiResponse.success(
+    res,
+    null,
+    'Password has been successfully reset. You can now log in.',
   );
 });
 
@@ -116,4 +193,7 @@ module.exports = {
   getMe,
   updateMe,
   changePassword,
+  googleLogin,
+  forgotPassword,
+  resetPassword,
 };

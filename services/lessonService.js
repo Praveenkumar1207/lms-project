@@ -1,7 +1,14 @@
-const {Lesson} = require('../models');
-const {Module} = require('../models');
-const {Course} = require('../models');
+const {Lesson, Module, Course, Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
+
+const validateVideoLesson = (type, videoUrl, videoDuration) => {
+  if (type === 'video' && videoUrl && videoDuration !== undefined && videoDuration !== null) {
+    const maxSeconds = 3600;
+    if (Number(videoDuration) > maxSeconds) {
+      throw new ApiError(400, `videoDuration exceeds maximum of ${maxSeconds} seconds (1 hour).`);
+    }
+  }
+};
 
 const createLesson = async (tenantId, courseId, moduleId, data) => {
   const {
@@ -34,28 +41,7 @@ const createLesson = async (tenantId, courseId, moduleId, data) => {
     finalOrder = lastLesson ? lastLesson.order + 1 : 1;
   }
 
-  // If this is a video lesson, validate required video information
-  if (type === 'video') {
-    if (!videoUrl) {
-      throw new ApiError(400, 'videoUrl is required for video lessons.');
-    }
-
-    if (videoDuration === undefined || videoDuration === null) {
-      throw new ApiError(400, 'videoDuration (in seconds) is required for video lessons.');
-    }
-
-    const maxSeconds = 60 * 60; // 1 hour
-    if (Number(videoDuration) > maxSeconds) {
-      throw new ApiError(400, `videoDuration exceeds maximum of ${maxSeconds} seconds (1 hour).`);
-    }
-
-    const hasNotes = textContent && String(textContent).trim().length > 0;
-    const hasResources = Array.isArray(resources) && resources.length > 0;
-    if (!hasNotes && !hasResources) {
-      // eslint-disable-next-line
-      throw new ApiError(400, 'Please provide lesson notes (`textContent`) or at least one resource when uploading a video.');
-    }
-  }
+  validateVideoLesson(type, videoUrl, videoDuration);
 
   const lesson = await Lesson.create({
     tenantId,
@@ -79,17 +65,33 @@ const createLesson = async (tenantId, courseId, moduleId, data) => {
   return lesson;
 };
 
-const getLesson = async (tenantId, courseId, moduleId, lessonId) => {
-  const lesson = await Lesson.findOne({
+const getLesson = async (tenantId, courseId, moduleId, lessonId, userRole, userId) => {
+  const query = {
     _id: lessonId,
     moduleId,
     courseId,
-    tenantId,
     isDeleted: false,
-  });
+  };
+  if (userRole !== 'superadmin') {
+    if (userRole !== 'student') {
+      query.tenantId = tenantId;
+    }
+  }
+  const lesson = await Lesson.findOne(query);
 
   if (!lesson) {
     throw new ApiError(404, 'Lesson not found.');
+  }
+
+  if (userRole === 'student' && !lesson.isFreePreview) {
+    const isEnrolled = await Enrolment.findOne({
+      studentId: userId,
+      courseId,
+      status: {$in: ['active', 'completed']},
+    });
+    if (!isEnrolled) {
+      throw new ApiError(402, 'Enrolment or payment required to access this lesson.');
+    }
   }
 
   return lesson;
@@ -121,32 +123,8 @@ const updateLesson = async (tenantId, courseId, moduleId, lessonId, data) => {
   const resultingVideoUrl = updates.videoUrl !== undefined ? updates.videoUrl : existing.videoUrl;
   // eslint-disable-next-line
   const resultingVideoDuration = updates.videoDuration !== undefined ? updates.videoDuration : existing.videoDuration;
-  // eslint-disable-next-line
-  const resultingText = updates.textContent !== undefined ? updates.textContent : existing.textContent;
-  // eslint-disable-next-line
-  const resultingResources = updates.resources !== undefined ? updates.resources : existing.resources;
 
-  if (resultingType === 'video') {
-    if (!resultingVideoUrl) {
-      throw new ApiError(400, 'videoUrl is required for video lessons.');
-    }
-
-    if (resultingVideoDuration === undefined || resultingVideoDuration === null) {
-      throw new ApiError(400, 'videoDuration (in seconds) is required for video lessons.');
-    }
-
-    const maxSeconds = 60 * 60; // 1 hour
-    if (Number(resultingVideoDuration) > maxSeconds) {
-      throw new ApiError(400, `videoDuration exceeds maximum of ${maxSeconds} seconds (1 hour).`);
-    }
-
-    const hasNotes = resultingText && String(resultingText).trim().length > 0;
-    const hasResources = Array.isArray(resultingResources) && resultingResources.length > 0;
-    if (!hasNotes && !hasResources) {
-      // eslint-disable-next-line
-      throw new ApiError(400, 'Please provide lesson notes (`textContent`) or at least one resource when uploading a video.');
-    }
-  }
+  validateVideoLesson(resultingType, resultingVideoUrl, resultingVideoDuration);
 
   const lesson = await Lesson.findOneAndUpdate(
     {_id: lessonId, moduleId, courseId, tenantId, isDeleted: false},
@@ -172,7 +150,6 @@ const deleteLesson = async (tenantId, courseId, moduleId, lessonId) => {
     throw new ApiError(404, 'Lesson not found.');
   }
 
-  // Decrement denormalized total counts on Course & Module
   await Course.updateOne({_id: courseId}, {$inc: {totalLessons: -1}});
   await Module.updateOne({_id: moduleId}, {$inc: {totalLessons: -1}});
 
@@ -180,7 +157,6 @@ const deleteLesson = async (tenantId, courseId, moduleId, lessonId) => {
 };
 
 const reorderLessons = async (tenantId, courseId, moduleId, orderedLessonIds) => {
-  // Verify module
   const moduleObj = await Module.findOne({_id: moduleId, courseId, tenantId, isDeleted: false});
   if (!moduleObj) {
     throw new ApiError(404, 'Module not found.');
@@ -198,13 +174,47 @@ const reorderLessons = async (tenantId, courseId, moduleId, orderedLessonIds) =>
   return Lesson.find({moduleId, courseId, tenantId, isDeleted: false}).sort({order: 1});
 };
 
-const listLessons = async (tenantId, courseId, moduleId) => {
-  const moduleObj = await Module.findOne({_id: moduleId, courseId, tenantId, isDeleted: false});
+const listLessons = async (tenantId, courseId, moduleId, userRole, userId) => {
+  const moduleQuery = {_id: moduleId, courseId, isDeleted: false};
+  if (userRole !== 'superadmin') {
+    if (userRole !== 'student') {
+      moduleQuery.tenantId = tenantId;
+    }
+  }
+  const moduleObj = await Module.findOne(moduleQuery);
   if (!moduleObj) {
     throw new ApiError(404, 'Module not found.');
   }
 
-  return Lesson.find({moduleId, courseId, tenantId, isDeleted: false}).sort({order: 1});
+  const lessonQuery = {moduleId, courseId, isDeleted: false};
+  if (userRole !== 'superadmin') {
+    if (userRole !== 'student') {
+      lessonQuery.tenantId = tenantId;
+    }
+  }
+  const lessons = await Lesson.find(lessonQuery).sort({order: 1});
+
+  if (userRole === 'student') {
+    const isEnrolled = await Enrolment.findOne({
+      studentId: userId,
+      courseId,
+      status: {$in: ['active', 'completed']},
+    });
+    if (!isEnrolled) {
+      return lessons.map((lesson) => {
+        if (!lesson.isFreePreview) {
+          const lessonObj = lesson.toObject();
+          lessonObj.videoUrl = '';
+          lessonObj.textContent = '';
+          lessonObj.resources = [];
+          return lessonObj;
+        }
+        return lesson;
+      });
+    }
+  }
+
+  return lessons;
 };
 
 module.exports = {

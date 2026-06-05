@@ -1,10 +1,6 @@
 const ApiError = require('../utils/apiError');
 
-/**
- * Enforces ownership boundary checks.
- * Compares the requesting user's ID with the resource's teacherId/authorId.
- * Super Admins and Tenant Admins (within their own tenant) are allowed to bypass.
- */
+// Enforces ownership boundary checks.
 const requireOwnership = (req, res, next) => {
   if (!req.user) {
     return next(new ApiError(401, 'Authentication required.'));
@@ -28,8 +24,7 @@ const requireOwnership = (req, res, next) => {
     return next();
   }
 
-  // Check if user is the teacher/author of the resource
-  // csm13
+  // Check if user is the teacher/author of the resource or a co-educator
   const owner =
     req.resource.teacherId ||
     req.resource.authorId ||
@@ -40,7 +35,14 @@ const requireOwnership = (req, res, next) => {
       owner._id.toString() :
       owner?.toString();
 
-  if (!resourceOwnerId || resourceOwnerId !== req.user.id) {
+  const isCoEducator =
+    Array.isArray(req.resource.educators) &&
+    req.resource.educators.some((edu) => {
+      const eduId = edu && edu._id ? edu._id.toString() : edu?.toString();
+      return eduId === req.user.id;
+    });
+
+  if ((!resourceOwnerId || resourceOwnerId !== req.user.id) && !isCoEducator) {
     return next(new ApiError(403, 'Access Denied. You do not own this resource.'));
   }
 

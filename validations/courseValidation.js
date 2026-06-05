@@ -2,9 +2,7 @@
 const {body, param} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for creating a Category
- */
+// Validation rules for creating a Category
 const validateCategory = [
   body('name')
     .notEmpty()
@@ -18,9 +16,7 @@ const validateCategory = [
   validate,
 ];
 
-/**
- * Validation rules for creating/updating a Course
- */
+// Validation rules for creating/updating a Course
 const validateCourse = [
   body('title')
     .notEmpty()
@@ -33,31 +29,37 @@ const validateCourse = [
     .withMessage('Course description is required')
     .trim(),
   body('difficulty')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isIn(['beginner', 'intermediate', 'advanced'])
     .withMessage('Difficulty must be one of: beginner, intermediate, advanced'),
   body('categoryId')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isMongoId()
     .withMessage('Invalid Category ID format'),
   body('thumbnailUrl')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isURL()
     .withMessage('Thumbnail URL must be a valid URL'),
   body('tags')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isArray()
     .withMessage('Tags must be an array of strings'),
   body('isSequential')
-    .optional()
+    .optional({nullable: true, checkFalsy: true})
     .isBoolean()
     .withMessage('isSequential must be a boolean'),
+  body('educators')
+    .optional({nullable: true, checkFalsy: true})
+    .isArray()
+    .withMessage('Educators must be an array'),
+  body('educators.*')
+    .optional()
+    .isMongoId()
+    .withMessage('Each educator ID must be a valid Mongo ID'),
   validate,
 ];
 
-/**
- * Validation rules for creating/updating a Module
- */
+// Validation rules for creating/updating a Module
 const validateModule = [
   body('title')
     .notEmpty()
@@ -75,9 +77,7 @@ const validateModule = [
   validate,
 ];
 
-/**
- * Validation rules for reordering Modules or Lessons
- */
+// Validation rules for reordering Modules or Lessons
 const validateReorder = [
   body('order')
     .isArray({min: 1})
@@ -88,9 +88,7 @@ const validateReorder = [
   validate,
 ];
 
-/**
- * Validation rules for creating/updating a Lesson
- */
+// Validation rules for creating/updating a Lesson
 const validateLesson = [
   body('title')
     .notEmpty()
@@ -142,10 +140,41 @@ const validateLesson = [
   validate,
 ];
 
+// Validation rules for publishing a Course
+const validatePublishCourse = [
+  body('price')
+    .optional({nullable: true, checkFalsy: true})
+    .isFloat({min: 0})
+    .withMessage('Price must be a non-negative number'),
+  body('accessType')
+    .notEmpty()
+    .withMessage('Access type is required')
+    .isIn(['free_all', 'paid_all', 'paid_tenants'])
+    .withMessage('Access type must be one of: free_all, paid_all, paid_tenants'),
+  body('allowedTenants')
+    .optional({nullable: true, checkFalsy: true})
+    .isArray()
+    .withMessage('Allowed tenants must be an array of tenant IDs'),
+  body('allowedTenants.*')
+    .optional()
+    .isMongoId()
+    .withMessage('Each allowed tenant ID must be a valid Mongo ID'),
+  body('freeAccessEmails')
+    .optional({nullable: true, checkFalsy: true})
+    .isArray()
+    .withMessage('Free access emails must be an array of strings'),
+  body('freeAccessEmails.*')
+    .optional()
+    .isEmail()
+    .withMessage('Each free access email must be a valid email address'),
+  validate,
+];
+
 module.exports = {
   validateCategory,
   validateCourse,
   validateModule,
   validateReorder,
   validateLesson,
+  validatePublishCourse,
 };

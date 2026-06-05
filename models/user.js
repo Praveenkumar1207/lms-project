@@ -64,6 +64,11 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    googleId: {
+      type: String,
+      default: null,
+      index: true,
+    },
     lastLoginAt: {
       type: Date,
       default: null,
@@ -113,5 +118,4 @@ userSchema.methods.clearForgotPasswordOtp = async function() {
 };
 
 const User = mongoose.model('User', userSchema);
-
 module.exports = User;

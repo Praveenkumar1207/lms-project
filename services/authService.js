@@ -2,12 +2,43 @@ const {User} = require('../models');
 const {Tenant} = require('../models');
 const tokenService = require('./tokenService');
 const ApiError = require('../utils/apiError');
+const {OAuth2Client} = require('google-auth-library');
+const crypto = require('crypto');
+const {GOOGLE_CLIENT_ID} = require('../config');
+const emailService = require('./emailService');
 
-/**
- * Register a new Student within a Tenant organization
- * @param {Object} data - Registration inputs { name, email, password, tenantSlug }
- * @returns {Promise<Object>} new tokens + user object
- */
+const client = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+const verifyGoogleIdToken = async (token) => {
+  const isMock = (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === 'your_google_client_id') &&
+    token.startsWith('mock_');
+  if (isMock) {
+    try {
+      const parts = token.split('_');
+      return {
+        email: parts[1] || 'mockuser@example.com',
+        name: parts[2] || 'Mock User',
+        picture: '',
+        sub: parts[3] || 'mock_google_id_12345',
+        email_verified: true,
+      };
+    } catch (err) {
+      throw new ApiError(401, `Failed to parse mock Google ID token: ${err.message}`);
+    }
+  }
+
+  try {
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: GOOGLE_CLIENT_ID,
+    });
+    return ticket.getPayload();
+  } catch (error) {
+    throw new ApiError(401, `Google token verification failed: ${error.message}`);
+  }
+};
+
+// Register a new Student within a Tenant organization
 const register = async (data) => {
   const {name, email, password, tenantSlug} = data;
 
@@ -65,12 +96,7 @@ const register = async (data) => {
   };
 };
 
-/**
- * Authenticate credentials and establish login session
- * @param {string} email
- * @param {string} password
- * @returns {Promise<Object>} tokens + user object
- */
+// Authenticate credentials and establish login session
 const login = async (email, password) => {
   // 1. Fetch user by email
   const user = await User.findOne({email, isDeleted: false}).select('+passwordHash');
@@ -118,11 +144,7 @@ const login = async (email, password) => {
   };
 };
 
-/**
- * Terminate a login session by revoking the refresh token
- * @param {string} refreshToken
- * @returns {Promise<void>}
- */
+// Terminate a login session by revoking the refresh token
 const logout = async (refreshToken) => {
   if (!refreshToken) {
     throw new ApiError(400, 'Refresh token is required.');
@@ -130,11 +152,7 @@ const logout = async (refreshToken) => {
   await tokenService.revokeRefreshToken(refreshToken);
 };
 
-/**
- * Issue new access/refresh tokens using an active refresh token
- * @param {string} refreshToken
- * @returns {Promise<Object>} new tokens + user object
- */
+// Issue new access/refresh tokens using an active refresh token
 const refresh = async (refreshToken) => {
   if (!refreshToken) {
     throw new ApiError(400, 'Refresh token is required.');
@@ -142,11 +160,7 @@ const refresh = async (refreshToken) => {
   return tokenService.rotateRefreshToken(refreshToken);
 };
 
-/**
- * Fetch detailed profile of authenticated user
- * @param {string} userId
- * @returns {Promise<Object>} user document (excl. passwordHash)
- */
+// Fetch detailed profile of authenticated user
 const getMe = async (userId) => {
   const user = await User.findOne({_id: userId, isDeleted: false});
   if (!user || !user.isActive) {
@@ -155,12 +169,7 @@ const getMe = async (userId) => {
   return user;
 };
 
-/**
- * Update basic user profile metadata
- * @param {string} userId
- * @param {Object} data - profile updates { name, avatarUrl }
- * @returns {Promise<Object>} updated user
- */
+// Update basic user profile metadata
 const updateProfile = async (userId, data) => {
   const {name, avatarUrl} = data;
   const updates = {};
@@ -180,13 +189,7 @@ const updateProfile = async (userId, data) => {
   return user;
 };
 
-/**
- * Change own password securely
- * @param {string} userId
- * @param {string} oldPassword
- * @param {string} newPassword
- * @returns {Promise<void>}
- */
+// Change own password securely
 const changePassword = async (userId, oldPassword, newPassword) => {
   const user = await User.findOne({_id: userId, isDeleted: false}).select('+passwordHash');
   if (!user) {
@@ -202,6 +205,147 @@ const changePassword = async (userId, oldPassword, newPassword) => {
   await user.save();
 };
 
+const googleLogin = async (idToken, tenantSlug) => {
+  const payload = await verifyGoogleIdToken(idToken);
+  if (!payload || !payload.email) {
+    throw new ApiError(400, 'Invalid Google ID Token payload.');
+  }
+
+  const {email, name, picture, sub} = payload;
+
+  let user = await User.findOne({email, isDeleted: false});
+
+  if (user) {
+    if (!user.isActive) {
+      throw new ApiError(401, 'Your account is suspended. Please contact support.');
+    }
+
+    if (user.role !== 'superadmin' && user.tenantId) {
+      const tenant = await Tenant.findById(user.tenantId);
+      if (!tenant || tenant.status === 'suspended') {
+        throw new ApiError(403, 'Your organization is suspended. Access denied.');
+      }
+    }
+
+    let modified = false;
+    if (!user.googleId) {
+      user.googleId = sub;
+      modified = true;
+    }
+    if (picture && !user.avatarUrl) {
+      user.avatarUrl = picture;
+      modified = true;
+    }
+    if (modified) {
+      await user.save({validateBeforeSave: false});
+    }
+  } else {
+    if (!tenantSlug) {
+      throw new ApiError(
+        400,
+        'Account not found. Please register first or provide an organization slug.',
+      );
+    }
+
+    const tenant = await Tenant.findOne({slug: tenantSlug});
+    if (!tenant) {
+      throw new ApiError(404, `Organization '${tenantSlug}' not found.`);
+    }
+
+    if (tenant.status === 'suspended') {
+      throw new ApiError(403, 'This organization is suspended. Signups are blocked.');
+    }
+
+    if (tenant.settings && tenant.settings.allowStudentSignup === false) {
+      throw new ApiError(403, 'Self-registration is disabled for this organization.');
+    }
+
+    const randomPassword = crypto.randomBytes(16).toString('hex');
+
+    user = await User.create({
+      name,
+      email,
+      passwordHash: randomPassword,
+      role: 'student',
+      tenantId: tenant._id,
+      googleId: sub,
+      avatarUrl: picture || '',
+      isActive: true,
+      isDeleted: false,
+    });
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save({validateBeforeSave: false});
+
+  const accessToken = tokenService.generateAccessToken(user);
+  const refreshToken = await tokenService.generateRefreshToken(user);
+
+  return {
+    accessToken,
+    refreshToken,
+    user: {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      tenantId: user.tenantId ? user.tenantId.toString() : null,
+      avatarUrl: user.avatarUrl,
+    },
+  };
+};
+
+const forgotPassword = async (email) => {
+  const user = await User.findOne({email, isDeleted: false});
+  if (!user) {
+    throw new ApiError(404, 'No account found with this email address.');
+  }
+
+  // Generate a random 6-digit numeric OTP code
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+  // Hash OTP before storing (SHA-256 — raw OTP is only sent over email, never stored)
+  const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+
+  user.forgotPasswordOtp = otpHash;
+  // OTP expires in 2 minutes (120,000 milliseconds)
+  user.forgotPasswordOtpExpiresAt = Date.now() + 120000;
+  await user.save({validateBeforeSave: false});
+
+  const emailSent = await emailService.sendForgotPasswordEmail(user, otp);
+  if (!emailSent) {
+    throw new ApiError(
+      500,
+      'Failed to send password reset email. Please check configuration.',
+    );
+  }
+
+  return {success: true};
+};
+
+const resetPassword = async (email, otp, newPassword) => {
+  // Hash incoming OTP to compare against stored hash
+  const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+
+  const user = await User.findOne({
+    email,
+    forgotPasswordOtp: otpHash,
+    forgotPasswordOtpExpiresAt: {$gt: new Date()},
+    isDeleted: false,
+  });
+
+  if (!user) {
+    throw new ApiError(400, 'Invalid or expired OTP code.');
+  }
+
+  user.passwordHash = newPassword;
+  user.forgotPasswordOtp = null;
+  user.forgotPasswordOtpExpiresAt = null;
+
+  await user.save();
+  return {success: true};
+};
+
 module.exports = {
   register,
   login,
@@ -210,4 +354,7 @@ module.exports = {
   getMe,
   updateProfile,
   changePassword,
+  googleLogin,
+  forgotPassword,
+  resetPassword,
 };

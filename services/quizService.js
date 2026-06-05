@@ -1,6 +1,7 @@
 const {Quiz} = require('../models');
 const {Question} = require('../models');
 const {Course} = require('../models');
+const {QuizAttempt} = require('../models');
 const ApiError = require('../utils/apiError');
 
 // ==========================================
@@ -31,12 +32,47 @@ const createQuiz = async (tenantId, courseId, data) => {
   return quiz;
 };
 
-const listQuizzes = async (tenantId, courseId) => {
-  return Quiz.find({courseId, tenantId}).sort({createdAt: -1});
+const listQuizzes = async (tenantId, courseId, userRole) => {
+  const query = {courseId};
+  if (userRole !== 'superadmin') {
+    if (userRole === 'student') {
+      // Students: only show published quizzes for this course.
+      // Do NOT filter by tenantId because the student may be from a different tenant
+      // than the course owner (cross-tenant / platform-scoped enrollments).
+      query.isPublished = true;
+    } else {
+      // Teachers and admins: scope to their own tenant for security
+      query.tenantId = tenantId;
+    }
+  }
+  const quizzes = await Quiz.find(query).sort({createdAt: -1}).lean();
+  const quizIds = quizzes.map((q) => q._id);
+  const counts = await Question.aggregate([
+    {$match: {quizId: {$in: quizIds}}},
+    {$group: {_id: '$quizId', count: {$sum: 1}}},
+  ]);
+  const countMap = {};
+  counts.forEach((c) => {
+    countMap[c._id.toString()] = c.count;
+  });
+  return quizzes.map((q) => ({...q, totalQuestions: countMap[q._id.toString()] || 0}));
 };
 
-const getQuiz = async (tenantId, quizId, isStudent = false) => {
-  const quiz = await Quiz.findOne({_id: quizId, tenantId});
+const getQuiz = async (
+  tenantId,
+  quizId,
+  isStudent = false,
+  userRole,
+  studentId = null,
+  isReview = false,
+) => {
+  const query = {_id: quizId};
+  if (userRole !== 'superadmin') {
+    if (userRole !== 'student') {
+      query.tenantId = tenantId;
+    }
+  }
+  const quiz = await Quiz.findOne(query);
   if (!quiz) {
     throw new ApiError(404, 'Quiz not found.');
   }
@@ -44,7 +80,16 @@ const getQuiz = async (tenantId, quizId, isStudent = false) => {
   // Projection logic based on student status
   let questionsQuery = Question.find({quizId}).sort({order: 1});
   if (isStudent) {
-    questionsQuery = questionsQuery.select('-correctOption -correctBool -explanation');
+    let showCorrect = false;
+    if (isReview && studentId) {
+      const attempt = await QuizAttempt.findOne({quizId, studentId});
+      if (attempt) {
+        showCorrect = true;
+      }
+    }
+    if (!showCorrect) {
+      questionsQuery = questionsQuery.select('-correctOption -correctBool -explanation');
+    }
   }
 
   const questions = await questionsQuery;

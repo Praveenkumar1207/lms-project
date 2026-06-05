@@ -12,7 +12,7 @@ const loadCourse = async (req, res, next) => {
   try {
     const {courseId} = req.params;
     if (courseId) {
-      req.resource = await courseService.getCourse(req.user.tenantId, courseId);
+      req.resource = await courseService.getCourse(req.user.tenantId, courseId, req.user.role);
     }
     next();
   } catch (error) {
@@ -24,11 +24,15 @@ const loadCourse = async (req, res, next) => {
 const loadCourseFromQuiz = async (req, res, next) => {
   try {
     const {Quiz} = require('../../models'); // corrected lazy import
-    const quiz = await Quiz.findOne({_id: req.params.quizId, tenantId: req.user.tenantId});
+    const quizQuery = {_id: req.params.quizId};
+    if (req.user.role !== 'superadmin') {
+      quizQuery.tenantId = req.user.tenantId;
+    }
+    const quiz = await Quiz.findOne(quizQuery);
     if (!quiz) {
       return next();
     }
-    req.resource = await courseService.getCourse(req.user.tenantId, quiz.courseId);
+    req.resource = await courseService.getCourse(req.user.tenantId, quiz.courseId, req.user.role);
     next();
   } catch (error) {
     next(error);
@@ -41,7 +45,7 @@ const loadCourseFromQuiz = async (req, res, next) => {
 // eslint-disable-next-line
 router.post('/courses/:courseId/quizzes', authenticate, authorize('teacher', 'tenantadmin'), loadCourse, requireOwnership, validateQuiz, quizController.createQuiz);
 // eslint-disable-next-line
-router.get('/courses/:courseId/quizzes', authenticate, authorize('teacher', 'tenantadmin'), loadCourse, quizController.listQuizzes);
+router.get('/courses/:courseId/quizzes', authenticate, authorize('teacher', 'tenantadmin', 'superadmin', 'student'), loadCourse, quizController.listQuizzes);
 
 // ==========================================
 // QUIZ-SPECIFIC MANAGEMENT

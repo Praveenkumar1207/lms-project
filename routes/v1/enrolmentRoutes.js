@@ -19,7 +19,7 @@ router.delete('/courses/:courseId/enrol', authenticate, authorize('student'), en
 // ADMINISTRATIVE MANAGEMENT
 // ==========================================
 // eslint-disable-next-line
-router.get('/courses/:courseId/students', authenticate, authorize('teacher', 'tenantadmin'), enrolmentController.listCourseStudents);
+router.get('/courses/:courseId/students', authenticate, authorize('teacher', 'tenantadmin', 'superadmin'), enrolmentController.listCourseStudents);
 // eslint-disable-next-line
 router.get('/tenant/enrolments', authenticate, authorize('tenantadmin'), enrolmentController.listTenantEnrolments);
 // eslint-disable-next-line

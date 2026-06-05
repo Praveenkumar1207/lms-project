@@ -9,20 +9,12 @@ const {
   JWT_REFRESH_EXPIRES_IN,
 } = require('../config');
 
-/**
- * Utility function to compute SHA-256 hash of a string
- * @param {string} text
- * @returns {string} hex hash
- */
+// Utility function to compute SHA-256 hash of a string
 const hashToken = (text) => {
   return crypto.createHash('sha256').update(text).digest('hex');
 };
 
-/**
- * Generate Access Token (JWT)
- * @param {Object} user - User model object
- * @returns {string} access token
- */
+// Generate Access Token (JWT)
 const generateAccessToken = (user) => {
   const payload = {
     sub: user._id.toString(),
@@ -36,11 +28,7 @@ const generateAccessToken = (user) => {
   });
 };
 
-/**
- * Generate Refresh Token (JWT + Hashed DB entry)
- * @param {Object} user - User model object
- * @returns {Promise<string>} raw refresh token
- */
+// Generate Refresh Token (JWT + Hashed DB entry)
 const generateRefreshToken = async (user) => {
   const payload = {
     sub: user._id.toString(),
@@ -70,11 +58,7 @@ const generateRefreshToken = async (user) => {
   return rawToken;
 };
 
-/**
- * Verify Access Token (JWT)
- * @param {string} token
- * @returns {Object} payload
- */
+// Verify Access Token (JWT)
 const verifyAccessToken = (token) => {
   try {
     return jwt.verify(token, JWT_ACCESS_SECRET);
@@ -86,22 +70,13 @@ const verifyAccessToken = (token) => {
   }
 };
 
-/**
- * Revoke Refresh Token (delete DB record)
- * @param {string} rawToken
- * @returns {Promise<void>}
- */
+// Revoke Refresh Token (delete DB record)
 const revokeRefreshToken = async (rawToken) => {
   const hashedToken = hashToken(rawToken);
   await RefreshToken.deleteOne({token: hashedToken});
 };
 
-/**
- * Rotate Refresh Token
- * Verifies old token, deletes from DB, and issues new access/refresh token pair
- * @param {string} oldRawToken
- * @returns {Promise<Object>} { accessToken, refreshToken, user }
- */
+// Rotate Refresh Token
 const rotateRefreshToken = async (oldRawToken) => {
   const hashedOldToken = hashToken(oldRawToken);
 

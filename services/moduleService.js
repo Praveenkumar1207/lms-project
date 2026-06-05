@@ -29,14 +29,27 @@ const createModule = async (tenantId, courseId, data) => {
   return moduleObj;
 };
 
-const listModules = async (tenantId, courseId) => {
+const listModules = async (tenantId, courseId, userRole) => {
   // Ensure course exists
-  const course = await Course.findOne({_id: courseId, tenantId, isDeleted: false});
+  const courseQuery = {_id: courseId, isDeleted: false};
+  if (userRole !== 'superadmin' && userRole !== 'student') {
+    courseQuery.$or = [
+      {tenantId},
+      {saleScope: 'platform'},
+    ];
+  }
+  const course = await Course.findOne(courseQuery);
   if (!course) {
     throw new ApiError(404, 'Course not found.');
   }
 
-  return Module.find({courseId, tenantId, isDeleted: false}).sort({order: 1});
+  const moduleQuery = {courseId, isDeleted: false};
+  if (userRole !== 'superadmin') {
+    if (userRole !== 'student') {
+      moduleQuery.tenantId = tenantId;
+    }
+  }
+  return Module.find(moduleQuery).sort({order: 1});
 };
 
 const updateModule = async (tenantId, courseId, moduleId, data) => {
