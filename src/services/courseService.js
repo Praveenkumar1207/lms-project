@@ -58,3 +58,13 @@ export const getCategories = () => {
 export const getEducators = () => {
   return api.get(API_PATHS.COURSES.EDUCATORS);
 };
+
+/**
+ * Purchase a course using a payment ID (simulated Razorpay capture)
+ * @param {string} courseId - Course ID
+ * @param {string} paymentId - Payment transaction ID
+ * @returns {Promise<Object>} purchase and enrolment details
+ */
+export const purchaseCourse = (courseId, paymentId) => {
+  return api.post(API_PATHS.COURSES.PURCHASE.replace(':courseId', courseId), {paymentId});
+};

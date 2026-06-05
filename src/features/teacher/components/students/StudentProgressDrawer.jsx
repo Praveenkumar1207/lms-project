@@ -15,8 +15,8 @@ function StudentProgressDrawer({student, progressData, loading, onClose}) {
       open={!!student}
       onClose={onClose}
       title={`Progress — ${name}`}
-      width={420}
       placement="right"
+      styles={{wrapper: {width: 420}}}
     >
       {loading ? (
         <div className="flex items-center justify-center h-48">
@@ -34,7 +34,7 @@ function StudentProgressDrawer({student, progressData, loading, onClose}) {
             <Progress
               percent={Math.round(completionPct)}
               strokeColor="var(--primary)"
-              trailColor="var(--surface3)"
+              railColor="var(--surface3)"
             />
             <div className="flex gap-4 text-xs text-text3">
               <span>

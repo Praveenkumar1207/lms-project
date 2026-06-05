@@ -55,6 +55,7 @@ export const API_PATHS = {
     LIST: '/courses',
     DETAIL: '/courses/:courseId',
     STATUS: '/courses/:courseId/status',
+    PURCHASE: '/courses/:courseId/purchase',
     TEACHER: '/courses/:courseId/teacher',
     STUDENTS: '/courses/:courseId/students',
     STUDENT_PROGRESS: '/courses/:courseId/students/:studentId/progress',

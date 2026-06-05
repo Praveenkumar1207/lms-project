@@ -9,15 +9,18 @@ import {
   FolderOpenOutlined,
   CheckCircleOutlined,
   MinusCircleOutlined,
+  CreditCardOutlined,
 } from '@ant-design/icons';
+import {useSelector} from 'react-redux';
 
-import {getCourse} from '../../services/courseService';
+import {getCourse, purchaseCourse} from '../../services/courseService';
 import {getModules} from '../../services/moduleService';
 import {getLessons} from '../../services/lessonService';
 import {getQuizzes, getOwnQuizAttempt} from '../../services/quizService';
 import {getMyEnrolments, enrolInCourse, dropSelf} from '../../services/enrolmentService';
 
 import PageHeader from '../shared/components/PageHeader';
+import PaymentModal from './components/PaymentModal';
 
 const DIFFICULTY_COLORS = {
   beginner: 'green',
@@ -31,6 +34,7 @@ function CourseDetailPage() {
 
   const [course, setCourse] = useState(null);
   const [courseLoading, setCourseLoading] = useState(true);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
   const [modules, setModules] = useState([]);
   const [moduleLessons, setModuleLessons] = useState({});
@@ -112,6 +116,21 @@ function CourseDetailPage() {
     }
   };
 
+  const {user} = useSelector((state) => state.auth);
+
+  const isFree = !course ||
+                 !course.accessType ||
+                 course.accessType === 'free_all' ||
+                 (course.freeAccessEmails && course.freeAccessEmails.includes(user?.email));
+
+  const isAllowed = !course ||
+                    !course.accessType ||
+                    course.accessType !== 'paid_tenants' ||
+                    (course.freeAccessEmails && course.freeAccessEmails.includes(user?.email)) ||
+                    (course.allowedTenants && course.allowedTenants.some(
+                        (t) => (t._id || t).toString() === user?.tenantId?.toString(),
+                    ));
+
   const handleEnrol = async () => {
     setActionLoading(true);
     try {
@@ -123,6 +142,23 @@ function CourseDetailPage() {
       message.error(err.response?.data?.message ?? 'Failed to enrol in course.');
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handlePurchase = () => {
+    setPaymentModalOpen(true);
+  };
+
+  const handlePaymentSuccess = async (paymentId) => {
+    try {
+      await purchaseCourse(courseId, paymentId);
+      message.success('Payment successful! Course unlocked.');
+      const enrolRes = await getMyEnrolments();
+      setEnrolments(enrolRes.data ?? enrolRes ?? []);
+    } catch (err) {
+      message.error(err.response?.data?.message ?? 'Failed to complete course purchase.');
+    } finally {
+      setPaymentModalOpen(false);
     }
   };
 
@@ -359,7 +395,7 @@ function CourseDetailPage() {
     'flex items-center justify-center border-b border-border';
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <PageHeader
         title={course.title}
         subtitle={
@@ -459,7 +495,7 @@ function CourseDetailPage() {
                       Drop This Course
                     </Button>
                   </>
-                ) : (
+                ) : isFree ? (
                   <Button
                     type="primary"
                     icon={<PlusCircleOutlined />}
@@ -470,13 +506,48 @@ function CourseDetailPage() {
                   >
                     Enrol Now
                   </Button>
+                ) : !isAllowed ? (
+                  <Button
+                    type="primary"
+                    danger
+                    disabled
+                    size="large"
+                    className="w-full font-semibold"
+                  >
+                    Unavailable for your Org
+                  </Button>
+                ) : (
+                  <Button
+                    type="primary"
+                    icon={<CreditCardOutlined />}
+                    size="large"
+                    loading={actionLoading}
+                    onClick={handlePurchase}
+                    className={
+                      'w-full flex items-center justify-center gap-2 ' +
+                      'bg-amber-600 hover:bg-amber-500 border-none font-semibold text-sm'
+                    }
+                  >
+                    Buy Now
+                  </Button>
                 )}
               </div>
             </div>
           </Card>
         </div>
       </div>
-    </div>
+
+      <PaymentModal
+        open={paymentModalOpen}
+        onClose={() => setPaymentModalOpen(false)}
+        onSuccess={handlePaymentSuccess}
+        courseName={course?.title || 'Course'}
+        amount={course?.price || 0}
+        currency='INR'
+        userName={user?.name || ''}
+        userEmail={user?.email || ''}
+      />
+    </>
   );
 }
 
