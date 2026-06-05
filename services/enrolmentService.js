@@ -14,10 +14,6 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
     throw new ApiError(400, 'Cannot enrol in an unpublished course.');
   }
 
-  // Check if course requires payment
-  if (course.price && course.price > 0) {
-    throw new ApiError(402, 'Payment required to enrol in this course.');
-  }
 
   // 2. Verify student exists and has student role (student may belong to another tenant)
   const student = await User.findOne({_id: studentId, role: 'student', isActive: true});
