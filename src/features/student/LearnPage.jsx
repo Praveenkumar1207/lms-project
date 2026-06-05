@@ -26,6 +26,7 @@ function LearnPage() {
   const [modules, setModules] = useState([]);
   const [lessonsByModule, setLessonsByModule] = useState({});
   const [completedLessons, setCompletedLessons] = useState([]);
+  const [lessonsProgress, setLessonsProgress] = useState([]);
   const [enrolment, setEnrolment] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -68,6 +69,7 @@ function LearnPage() {
         const progressRes = await getOwnCourseProgress(courseId);
         const progressData = progressRes.data ?? progressRes;
         setEnrolment(progressData.enrolment);
+        setLessonsProgress(progressData.lessonsProgress || []);
         setCompletedLessons(
             (progressData.lessonsProgress || [])
                 .filter((lp) => lp.isCompleted)
@@ -124,6 +126,7 @@ function LearnPage() {
       const progressRes = await getOwnCourseProgress(courseId);
       const progressData = progressRes.data ?? progressRes;
       setEnrolment(progressData.enrolment);
+      setLessonsProgress(progressData.lessonsProgress || []);
       setCompletedLessons(
           (progressData.lessonsProgress || [])
               .filter((lp) => lp.isCompleted)
@@ -283,6 +286,8 @@ function LearnPage() {
                     <VideoPlayer
                       lesson={activeLesson}
                       enrolmentId={enrolment?._id}
+                      initialWatchedSeconds={lessonsProgress.find((lp) =>
+                        lp.lessonId === activeLesson._id)?.watchedSeconds || 0}
                       onComplete={handleLessonComplete}
                     />
                   )}
