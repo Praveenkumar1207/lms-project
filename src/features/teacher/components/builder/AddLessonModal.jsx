@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Modal, Form, Input, Select, Switch, Button} from 'antd';
+import {Modal, Form, Input, Select, Button} from 'antd';
 import {UploadOutlined} from '@ant-design/icons';
 
 function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
@@ -16,7 +16,6 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
           form.setFieldsValue({
             title: lessonObj.title,
             type: lessonObj.type,
-            isFreePreview: !!lessonObj.isFreePreview,
           });
         } else {
           form.resetFields();
@@ -60,7 +59,7 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
         form={form}
         layout="vertical"
         name="lessonForm"
-        initialValues={{title: '', type: 'text', isFreePreview: false}}
+        initialValues={{title: '', type: 'text'}}
         className="mt-4"
         requiredMark={false}
       >
@@ -87,8 +86,6 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
             options={[
               {value: 'text', label: 'Text Page'},
               {value: 'video', label: 'Video Lecture'},
-              {value: 'resource', label: 'Resource Download'},
-              {value: 'mixed', label: 'Mixed Material'},
             ]}
           />
         </Form.Item>
@@ -145,15 +142,7 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
           </div>
         )}
 
-        <Form.Item
-          name="isFreePreview"
-          label="Free Preview"
-          valuePropName="checked"
-          help="Allow students to view this lesson before enrolling in the course."
-          className="border border-border p-3.5 rounded-lg bg-surface2 mt-2"
-        >
-          <Switch />
-        </Form.Item>
+
       </Form>
     </Modal>
   );
