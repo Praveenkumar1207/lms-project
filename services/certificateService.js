@@ -34,7 +34,7 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
 
   // 4. Generate unique certificate number: LMS-YYYY-00001
   const currentYear = new Date().getFullYear();
-  const count = await Certificate.countDocuments({tenantId});
+  const count = await Certificate.countDocuments();
   const certificateNumber = `LMS-${currentYear}-${String(count + 1).padStart(5, '0')}`;
 
   const verificationCode = generateVerificationCode();
@@ -121,9 +121,23 @@ const verifyCertificate = async (verificationCode) => {
   return certificate;
 };
 
+const downloadCertificatePdf = async (certificateId, studentId) => {
+  const certificate = await getCertificate(certificateId, studentId);
+  const pdfBuffer = await generateCertificatePDF({
+    studentName: certificate.studentName,
+    courseName: certificate.courseName,
+    tenantName: certificate.tenantName,
+    certificateNumber: certificate.certificateNumber,
+    verificationCode: certificate.verificationCode,
+    issuedAt: certificate.issuedAt,
+  });
+  return pdfBuffer;
+};
+
 module.exports = {
   issueCertificate,
   getCertificate,
   listStudentCertificates,
   verifyCertificate,
+  downloadCertificatePdf,
 };

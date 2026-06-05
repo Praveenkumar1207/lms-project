@@ -101,8 +101,7 @@ const quizAttemptSchema = new mongoose.Schema(
   },
 );
 
-// Compound indexes
-quizAttemptSchema.index({quizId: 1, studentId: 1, enrolmentId: 1}, {unique: true});
+// Indexes
 quizAttemptSchema.index({tenantId: 1, quizId: 1});
 quizAttemptSchema.index({tenantId: 1, studentId: 1});
 

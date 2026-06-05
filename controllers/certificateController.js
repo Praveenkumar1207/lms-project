@@ -29,8 +29,25 @@ const verifyCertificate = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, certificate, 'Certificate is valid. Verification metadata retrieved.');
 });
 
+/**
+ * Student download certificate PDF
+ */
+const downloadCertificate = asyncHandler(async (req, res) => {
+  const pdfBuffer = await certificateService.downloadCertificatePdf(
+    req.params.certificateId,
+    req.user.id,
+  );
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="certificate-${req.params.certificateId}.pdf"`,
+  );
+  res.send(pdfBuffer);
+});
+
 module.exports = {
   listOwnCertificates,
   getCertificate,
   verifyCertificate,
+  downloadCertificate,
 };
