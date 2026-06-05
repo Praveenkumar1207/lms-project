@@ -71,3 +71,7 @@ export const changePassword = (passwords) => {
 export const getPublicTenants = () => {
   return api.get('/tenants/public');
 };
+
+export const requestTenant = (data) => {
+  return api.post('/tenants/request', data);
+};

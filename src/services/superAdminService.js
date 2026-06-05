@@ -25,3 +25,11 @@ export const deleteTenant = (tenantId) => {
   const url = API_PATHS.SUPERADMIN.TENANT_DETAIL.replace(':tenantId', tenantId);
   return api.delete(url);
 };
+
+export const listTenantRequests = () => {
+  return api.get('/admin/tenant-requests');
+};
+
+export const resolveTenantRequest = (requestId, status) => {
+  return api.post(`/admin/tenant-requests/${requestId}/resolve`, {status});
+};

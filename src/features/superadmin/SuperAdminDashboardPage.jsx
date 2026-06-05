@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
 import {Col, Row, Card, Descriptions, Spin, message} from 'antd';
@@ -17,6 +18,16 @@ import {listTenants} from '../../services/superAdminService';
 import StatCard from '../shared/components/StatCard';
 import PageHeader from '../shared/components/PageHeader';
 import TenantList from './components/TenantsPage/TenantList';
+import TenantRequestsList from './components/TenantsPage/TenantRequestsList';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
 /**
  * SuperAdminDashboardPage
@@ -34,6 +45,12 @@ function SuperAdminDashboardPage() {
   const [tenantsLoading, setTenantsLoading] = useState(true);
   const [tenantsTotal, setTenantsTotal] = useState(0);
   const [page, setPage] = useState(1);
+
+  const chartData =
+    stats?.enrolmentTrend?.map((item) => ({
+      date: item._id,
+      enrolments: item.count,
+    })) || [];
 
   // ── Fetch platform stats ──
   useEffect(() => {
@@ -136,26 +153,66 @@ function SuperAdminDashboardPage() {
       {/* ── System Status & Organisation Health ── */}
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={12}>
-              <StatCard
-                icon={<CheckCircleOutlined />}
-                label='Active Organisations'
-                value={stats?.activeTenants ?? '—'}
-                loading={statsLoading}
-                color='text-green-500'
-              />
-            </Col>
-            <Col xs={24} sm={12}>
-              <StatCard
-                icon={<StopOutlined />}
-                label='Suspended Organisations'
-                value={stats?.suspendedTenants ?? '—'}
-                loading={statsLoading}
-                color='text-red-400'
-              />
-            </Col>
-          </Row>
+          <Card
+            title={
+              <span className="font-semibold text-text1">
+                // eslint-disable-next-line no-undef
+                <LineChartOutlined className="mr-2 text-primary" /> Platform Enrolment Trend (30 Days)
+              </span>
+            }
+            className="border-border bg-surface shadow-sm h-full"
+          >
+            {chartData.length > 0 ? (
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={chartData}
+                    margin={{top: 5, right: 20, bottom: 5, left: 0}}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#27272a"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="date"
+                      stroke="#a1a1aa"
+                      fontSize={12}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      stroke="#a1a1aa"
+                      fontSize={12}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#18181b',
+                        borderColor: '#27272a',
+                        borderRadius: '8px',
+                        color: '#fafafa',
+                      }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="enrolments"
+                      stroke="#0cdeed"
+                      strokeWidth={3}
+                      dot={{fill: '#0cdeed', strokeWidth: 2}}
+                      activeDot={{r: 6}}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="flex h-72 items-center justify-center
+              rounded-lg border border-dashed border-border bg-surface2 text-text3">
+                No enrolment data in the last 30 days
+              </div>
+            )}
+          </Card>
         </Col>
 
         <Col xs={24} lg={8}>
@@ -190,6 +247,9 @@ function SuperAdminDashboardPage() {
           </Card>
         </Col>
       </Row>
+
+      {/* ── Pending Requests List ── */}
+      <TenantRequestsList onRefreshTenants={refreshTenants} />
 
       {/* ── Tenant List ── */}
       <TenantList

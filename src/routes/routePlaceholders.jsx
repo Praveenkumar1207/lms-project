@@ -1,9 +1,10 @@
 import {Button, Card, Result, Typography} from 'antd';
-import {useSelector} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import {Navigate, useNavigate} from 'react-router-dom';
 
 import {PUBLIC_ROUTES} from '../constants/routes';
 import {ROLE_DASHBOARD_ROUTES} from '../constants/roles';
+import {clearCredentials} from '../features/auth/authSlice';
 
 function PlaceholderPage({eyebrow, title, description}) {
   return (
@@ -29,12 +30,44 @@ function HomeRedirect() {
 }
 
 function UnauthorizedPage() {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const {user} = useSelector((state) => state.auth);
+
+  const handleBack = () => {
+    if (user?.role) {
+      const dashboardPath = ROLE_DASHBOARD_ROUTES[user.role];
+      navigate(dashboardPath || PUBLIC_ROUTES.LOGIN, {replace: true});
+    } else {
+      navigate(PUBLIC_ROUTES.LOGIN, {replace: true});
+    }
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    dispatch(clearCredentials());
+    navigate(PUBLIC_ROUTES.LOGIN, {replace: true});
+  };
+
   return (
-    <PlaceholderPage
-      eyebrow="403"
-      title="You do not have permission"
-      description="Your account is active, but this page is outside your role."
-    />
+    <Card className="border-border bg-surface">
+      <Result
+        status="403"
+        title="Unauthorized Access"
+        subTitle="Your account is active, but this page is outside your role."
+        extra={
+          <div className="flex justify-center gap-4">
+            <Button type="primary" onClick={handleBack}>
+              Back to Dashboard
+            </Button>
+            <Button onClick={handleSignOut}>
+              Sign Out / Switch Account
+            </Button>
+          </div>
+        }
+      />
+    </Card>
   );
 }
 
