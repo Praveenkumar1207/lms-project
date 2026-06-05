@@ -5,17 +5,7 @@ import {createTenantAdmin} from '../../../../services/userService';
 
 const {Option} = Select;
 
-/**
- * CreateTenantAdminModal
- *
- * SuperAdmin-only modal to create a new TenantAdmin user.
- * Requires the target tenantId to scope the new user.
- *
- * @param {boolean}  open       - Visibility
- * @param {Function} onClose    - Close handler
- * @param {Function} onSuccess  - Called after successful creation
- * @param {Array}    tenants    - Array of { _id, name } for the tenant selector
- */
+// CreateTenantAdminModal
 function CreateTenantAdminModal({open, onClose, onSuccess, tenants = []}) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);

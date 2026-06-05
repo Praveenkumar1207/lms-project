@@ -11,13 +11,7 @@ import {
 
 import {verifyCertificate} from '../../services/certificateService';
 
-/**
- * Public VerifyCertificatePage
- *
- * Accessible without authentication.
- * Looks up a certificate by its verification code and
- * displays whether it is valid along with metadata.
- */
+// Public VerifyCertificatePage
 function VerifyCertificatePage() {
   const {verificationCode} = useParams();
   const [certificate, setCertificate] = useState(null);
@@ -115,7 +109,9 @@ function VerifyCertificatePage() {
   return (
     <div style={styles.wrapper}>
       <div style={styles.card}>
-        {/* Top accent bar */}
+        {
+          // Top accent bar
+        }
         <div style={styles.accentBar} />
 
         {/* Header */}
@@ -131,7 +127,9 @@ function VerifyCertificatePage() {
           </p>
         </div>
 
-        {/* Divider */}
+        {
+          // Divider
+        }
         <div style={styles.divider} />
 
         {/* Certificate details */}
@@ -176,7 +174,9 @@ function VerifyCertificatePage() {
           />
         </div>
 
-        {/* Verification code badge */}
+        {
+          // Verification code badge
+        }
         <div style={styles.verifyBadge}>
           <span style={styles.verifyLabel}>
             Verification Code
@@ -196,9 +196,7 @@ function VerifyCertificatePage() {
   );
 }
 
-/**
- * A single detail row with icon, label, and value.
- */
+// A single detail row with icon, label, and value.
 function DetailRow({icon, label, value}) {
   return (
     <div style={styles.detailRow}>

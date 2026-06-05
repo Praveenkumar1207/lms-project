@@ -199,7 +199,9 @@ function QuizAttemptPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto text-left pb-12">
-      {/* Header Panel */}
+      {
+        // Header Panel
+      }
       <div className={
         'flex flex-col md:flex-row md:items-center justify-between ' +
         'gap-4 bg-surface p-5 rounded-xl border border-border'
@@ -238,13 +240,17 @@ function QuizAttemptPage() {
       </div>
 
       <div className="flex flex-col lg:flex-row gap-5">
-        {/* Left: Active Question Panel */}
+        {
+          // Left: Active Question Panel
+        }
         <div className="flex-1 flex flex-col gap-4">
           <Card
             className="border-border bg-surface shadow-sm rounded-xl min-h-[380px] flex flex-col"
             styles={{body: {display: 'flex', flexDirection: 'column', flex: 1}}}
           >
-            {/* Question Label and Points */}
+            {
+              // Question Label and Points
+            }
             <div className="flex justify-between items-center pb-3 border-b border-border/50">
               <span className="text-xs text-primary font-bold uppercase tracking-wider">
                 Question {activeIdx + 1} of {questions.length}
@@ -254,12 +260,16 @@ function QuizAttemptPage() {
               </Tag>
             </div>
 
-            {/* Question Text */}
+            {
+              // Question Text
+            }
             <div className="my-5 text-sm md:text-base font-medium text-text1 whitespace-pre-wrap">
               {activeQuestion.text}
             </div>
 
-            {/* Answer Controls */}
+            {
+              // Answer Controls
+            }
             <div className="flex-1">
               {activeQuestion.type === 'mcq' && (
                 <Radio.Group
@@ -332,7 +342,9 @@ function QuizAttemptPage() {
               )}
             </div>
 
-            {/* Prev/Next Buttons */}
+            {
+              // Prev/Next Buttons
+            }
             <div className="flex justify-between items-center pt-5 border-t border-border/50 mt-5">
               <Button
                 disabled={activeIdx === 0}
@@ -365,7 +377,9 @@ function QuizAttemptPage() {
           </Card>
         </div>
 
-        {/* Right: Question Navigation Panel */}
+        {
+          // Right: Question Navigation Panel
+        }
         <div className="w-full lg:w-64 flex-shrink-0 flex flex-col gap-4">
           <Card
             title={<span className="text-xs uppercase font-bold tracking-wider text-text3">Navigation</span>}

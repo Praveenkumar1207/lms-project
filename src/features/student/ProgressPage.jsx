@@ -81,7 +81,9 @@ function ProgressPage() {
         subtitle="Track your metrics, watch time, and check your ongoing courses progress."
       />
 
-      {/* ── Stat Cards ── */}
+      {
+        // Stat Cards
+      }
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <StatCard
@@ -122,7 +124,9 @@ function ProgressPage() {
       </Row>
 
       <Row gutter={[16, 16]}>
-        {/* ── Course Progress ── */}
+        {
+          // Course Progress
+        }
         <Col xs={24} lg={16}>
           <Card
             title={
@@ -155,7 +159,9 @@ function ProgressPage() {
           </Card>
         </Col>
 
-        {/* ── Organization Announcements ── */}
+        {
+          // Organization Announcements
+        }
         <Col xs={24} lg={8}>
           <Card
             title={

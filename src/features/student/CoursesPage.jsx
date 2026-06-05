@@ -90,7 +90,9 @@ function CoursesPage() {
         subtitle="Explore and enrol in public or tenant-restricted courses."
       />
 
-      {/* ── Filters Bar ── */}
+      {
+        // Filters Bar
+      }
       <div className="flex flex-wrap items-center gap-4 bg-surface p-4 rounded-xl border border-border shadow-sm">
         <Input
           placeholder="Search courses..."
@@ -137,7 +139,9 @@ function CoursesPage() {
         </Select>
       </div>
 
-      {/* ── Catalogue Courses Grid ── */}
+      {
+        // Catalogue Courses Grid
+      }
       {coursesLoading ? (
         <div className="flex justify-center items-center py-32">
           <Spin size="large" />
@@ -163,7 +167,9 @@ function CoursesPage() {
             ))}
           </Row>
 
-          {/* ── Pagination ── */}
+          {
+            // Pagination
+          }
           {totalCourses > limit && (
             <div className="flex justify-end mt-4">
               <Pagination

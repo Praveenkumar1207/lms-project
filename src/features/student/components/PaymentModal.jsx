@@ -1,8 +1,6 @@
 import React, {useState, useEffect} from 'react';
 
-/* ─────────────────────────────────────────────────────────────
-   Utility helpers
-───────────────────────────────────────────────────────────────*/
+
 const formatCardNumber = (v) =>
   v.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
 
@@ -23,9 +21,7 @@ const detectNetwork = (num) => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/* ─────────────────────────────────────────────────────────────
-   Sub-components
-───────────────────────────────────────────────────────────────*/
+
 function InputField({label, id, error, children, className = ''}) {
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -91,9 +87,7 @@ function SuccessScreen({onClose}) {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Main PaymentModal
-───────────────────────────────────────────────────────────────*/
+
 function PaymentModal({
   open,
   onClose,
@@ -104,7 +98,7 @@ function PaymentModal({
 }) {
   const THEME = '#105bce';
 
-  /* form state */
+  // form state
   const [method, setMethod] = useState('upi'); // 'upi' | 'card'
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -113,12 +107,12 @@ function PaymentModal({
   const [upiId, setUpiId] = useState('');
   const [errors, setErrors] = useState({});
 
-  /* flow state */
+  // flow state
   const [phase, setPhase] = useState('form'); // 'form' | 'processing' | 'success'
 
   const network = detectNetwork(cardNumber);
 
-  /* reset on open */
+  // reset on open
   useEffect(() => {
     if (open) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -133,7 +127,7 @@ function PaymentModal({
     }
   }, [open, userName]);
 
-  /* Escape key to close */
+  // Escape key to close
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape' && open && phase === 'form') onClose();
@@ -144,7 +138,7 @@ function PaymentModal({
 
   if (!open) return null;
 
-  /* ── Validation ── */
+  // Validation
   const validate = () => {
     const errs = {};
     if (method === 'card') {
@@ -167,7 +161,7 @@ function PaymentModal({
     return errs;
   };
 
-  /* ── Submit ── */
+  // Submit
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
     const errs = validate();
@@ -299,7 +293,9 @@ function PaymentModal({
           </div>
         </div>
 
-        {/* ── MIDDLE PANE (Payment Options) ── */}
+        {
+          // MIDDLE PANE (Payment Options)
+        }
         <div className='w-[28%] bg-[#f4f8fb] border-r border-slate-200 flex flex-col relative'>
           <div className='px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white'>
             <p className='text-slate-800 font-bold text-sm'>Payment Options</p>
@@ -335,7 +331,9 @@ function PaymentModal({
           </div>
         </div>
 
-        {/* ── RIGHT PANE (Form Details) ── */}
+        {
+          // RIGHT PANE (Form Details)
+        }
         <div className='w-[40%] bg-white flex flex-col relative'>
           <button
             onClick={onClose}
@@ -348,7 +346,9 @@ function PaymentModal({
             </svg>
           </button>
 
-          {/* DEMO Watermark */}
+          {
+            // DEMO Watermark
+          }
           <div className='absolute bottom-3 right-4 z-50 pointer-events-none select-none'>
             <span className='text-[10px] font-bold text-slate-300 uppercase tracking-widest'>Demo Mode</span>
           </div>

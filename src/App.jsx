@@ -74,35 +74,45 @@ function App() {
 
       <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
 
-      {/* ── Super Admin — uses DashboardLayout ── */}
+      {
+        // Super Admin — uses DashboardLayout
+      }
       <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(superadminRoutes)}
         </Route>
       </Route>
 
-      {/* ── Tenant Admin — uses DashboardLayout ── */}
+      {
+        // Tenant Admin — uses DashboardLayout
+      }
       <Route element={<ProtectedRoute roles={[ROLES.TENANTADMIN]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(tenantAdminRoutes)}
         </Route>
       </Route>
 
-      {/* ── Teacher — uses DashboardLayout ── */}
+      {
+        // Teacher — uses DashboardLayout
+      }
       <Route element={<ProtectedRoute roles={[ROLES.TEACHER]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(teacherRoutes)}
         </Route>
       </Route>
 
-      {/* ── Student — uses DashboardLayout ── */}
+      {
+        // Student — uses DashboardLayout
+      }
       <Route element={<ProtectedRoute roles={[ROLES.STUDENT]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(studentRoutes)}
         </Route>
       </Route>
 
-      {/* ── Shared Routes for All Authenticated Users ── */}
+      {
+        // Shared Routes for All Authenticated Users
+      }
       <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN, ROLES.TENANTADMIN, ROLES.TEACHER, ROLES.STUDENT]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(sharedRoutes)}

@@ -6,13 +6,7 @@ import {listCertificates, downloadCertificatePdf} from '../../services/certifica
 import PageHeader from '../shared/components/PageHeader';
 import CertificateCard from './components/CertificateCard';
 
-/**
- * Student CertificatesPage
- *
- * Lists all certificates earned by the logged-in student.
- * Each card shows course name, issue date, verification code,
- * and a Download PDF action.
- */
+// Student CertificatesPage
 function CertificatesPage() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);

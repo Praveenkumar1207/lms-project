@@ -4,11 +4,7 @@ import {Button, Card, Form, Input, message} from 'antd';
 import {changePassword} from '../../services/authService';
 import PageHeader from './components/PageHeader';
 
-/**
- * ChangePasswordPage (Shared)
- *
- * Allows any authenticated user to change their own password.
- */
+// ChangePasswordPage (Shared)
 function ChangePasswordPage() {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);

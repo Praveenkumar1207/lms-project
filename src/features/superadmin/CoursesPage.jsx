@@ -6,12 +6,7 @@ import {API_PATHS} from '../../constants/api';
 import PageHeader from '../shared/components/PageHeader';
 import CourseTable from './components/CoursesPage/CourseTable';
 
-/**
- * SuperAdmin CoursesPage
- *
- * Platform-wide course overview for the SuperAdmin.
- * Lists all courses across all organisations.
- */
+// SuperAdmin CoursesPage
 function CoursesPage() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);

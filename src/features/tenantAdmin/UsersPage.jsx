@@ -8,11 +8,7 @@ import UserTable from './components/UsersPage/UserTable';
 import CreateUserModal from './components/UsersPage/CreateUserModal';
 import UserDetailDrawer from './components/UsersPage/UserDetailDrawer';
 
-/**
- * TenantAdmin UsersPage
- *
- * Tenant-scoped user management: teachers + students.
- */
+// TenantAdmin UsersPage
 function UsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -9,20 +9,7 @@ import {ROLE_LABELS} from '../../../../constants/roles';
 
 const {Option} = Select;
 
-/**
- * TenantAdmin UserTable
- *
- * Tenant-scoped user list with role filter, status badge, and actions.
- *
- * @param {Array}    users
- * @param {boolean}  loading
- * @param {number}   total
- * @param {number}   page
- * @param {Function} onPageChange
- * @param {Function} onRoleFilter
- * @param {Function} onViewDetail  - (user) => void — open drawer
- * @param {Function} onRefresh
- */
+// TenantAdmin UserTable
 function UserTable({users, loading, total, page, onPageChange, onRoleFilter, onViewDetail, onRefresh}) {
   const [togglingId, setTogglingId] = useState(null);
 

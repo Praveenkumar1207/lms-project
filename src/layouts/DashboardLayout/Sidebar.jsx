@@ -14,7 +14,9 @@ function Sidebar({collapsed}) {
 
   return (
     <aside className={`sidebar-container transition-all duration-300 ${sidebarWidth}`}>
-      {/* Sidebar Header/Logo */}
+      {
+        // Sidebar Header/Logo
+      }
       <div
         className={
           'h-14 border-b border-white/5 flex items-center gap-2.5 px-4 ' +
@@ -36,7 +38,9 @@ function Sidebar({collapsed}) {
         )}
       </div>
 
-      {/* Nav Menu */}
+      {
+        // Nav Menu
+      }
       <nav className="flex-1 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
           // Check active state — highlight parent nav item for nested course subroutes
@@ -70,7 +74,9 @@ function Sidebar({collapsed}) {
         })}
       </nav>
 
-      {/* Footer / Context Info */}
+      {
+        // Footer / Context Info
+      }
       {!collapsed && user?.role !== 'teacher' && (
         <div className="sidebar-footer-card">
           <div className="text-[10px] uppercase tracking-widest text-text3 flex items-center gap-1.5 select-none">

@@ -1,15 +1,7 @@
 import {Button, Typography} from 'antd';
 import {InboxOutlined} from '@ant-design/icons';
 
-/**
- * EmptyState — placeholder shown when a list/table has no data.
- *
- * @param {string}          [title]       - Heading text
- * @param {string}          [description] - Supporting text
- * @param {React.ReactNode} [icon]        - Custom icon (defaults to InboxOutlined)
- * @param {string}          [actionLabel] - CTA button label
- * @param {Function}        [onAction]    - CTA button handler
- */
+// EmptyState — placeholder shown when a list/table has no data.
 function EmptyState({
   title = 'Nothing here yet',
   description = 'Get started by adding your first item.',

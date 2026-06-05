@@ -1,12 +1,6 @@
 import {Typography} from 'antd';
 
-/**
- * PageHeader — standard page title + subtitle + optional action slot.
- *
- * @param {string}          title       - Page heading (h1)
- * @param {string}          [subtitle]  - Subtext below the heading
- * @param {React.ReactNode} [action]    - Button(s) rendered on the right
- */
+// PageHeader — standard page title + subtitle + optional action slot.
 function PageHeader({title, subtitle, action}) {
   return (
     <div className='mb-6 flex items-start justify-between gap-4'>

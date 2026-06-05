@@ -78,7 +78,9 @@ function GradeAttemptModal({open, attempt, questions, onCancel, onSuccess}) {
       ]}
     >
       <div className="flex flex-col gap-4 mt-4 text-left">
-        {/* Student details summary card */}
+        {
+          // Student details summary card
+        }
         <div className="flex justify-between items-center bg-surface2 p-3.5 rounded-lg border border-border">
           <div className="flex flex-col">
             <span className="text-xs text-text3 font-mono uppercase">Student</span>
@@ -96,7 +98,9 @@ function GradeAttemptModal({open, attempt, questions, onCancel, onSuccess}) {
           </div>
         </div>
 
-        {/* Submissions list */}
+        {
+          // Submissions list
+        }
         <div className="flex flex-col gap-4 max-h-[450px] overflow-y-auto pr-1 mt-2">
           {questions.map((q, idx) => {
             const ans = answers.find((a) => a.questionId === q._id);
@@ -120,7 +124,9 @@ function GradeAttemptModal({open, attempt, questions, onCancel, onSuccess}) {
 
                 <Divider className="border-border/40 my-3" />
 
-                {/* Read only correctness for MCQ and True/False */}
+                {
+                  // Read only correctness for MCQ and True/False
+                }
                 {!isShortAnswer ? (
                   <div className="flex items-center gap-2">
                     {ans?.isCorrect ? (

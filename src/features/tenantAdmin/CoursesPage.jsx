@@ -6,12 +6,7 @@ import {API_PATHS} from '../../constants/api';
 import PageHeader from '../shared/components/PageHeader';
 import CourseTable from './components/CoursesPage/CourseTable';
 
-/**
- * TenantAdmin CoursesPage
- *
- * Read-only (for the admin) course overview: list with status filter,
- * publish/archive actions.
- */
+// TenantAdmin CoursesPage
 function CoursesPage() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);

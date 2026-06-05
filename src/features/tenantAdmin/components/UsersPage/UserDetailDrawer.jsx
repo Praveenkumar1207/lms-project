@@ -6,17 +6,7 @@ import {updateTenantUserStatus} from '../../../../services/userService';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import {ROLE_LABELS} from '../../../../constants/roles';
 
-/**
- * TenantAdmin UserDetailDrawer
- *
- * Slide-in drawer showing full user info for a tenant user.
- * Includes activate/deactivate action.
- *
- * @param {Object}   user      - User record
- * @param {boolean}  open      - Visibility
- * @param {Function} onClose   - Close handler
- * @param {Function} onRefresh - Refresh parent list
- */
+// TenantAdmin UserDetailDrawer
 function UserDetailDrawer({user, open, onClose, onRefresh}) {
   const [toggling, setToggling] = useState(false);
 

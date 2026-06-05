@@ -12,11 +12,7 @@ import StatCard from '../shared/components/StatCard';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
 import {TeamOutlined, BookOutlined, SolutionOutlined} from '@ant-design/icons';
 
-/**
- * SuperAdmin TenantDetailPage
- *
- * Detailed view of a single tenant including stats and status management.
- */
+// SuperAdmin TenantDetailPage
 function TenantDetailPage() {
   const {tenantId} = useParams();
   const navigate = useNavigate();

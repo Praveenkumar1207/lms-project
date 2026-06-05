@@ -13,12 +13,7 @@ import DataTable from '../shared/components/DataTable';
 import StatusBadge from '../shared/components/StatusBadge';
 import BulkEnrolModal from './components/EnrolmentsPage/BulkEnrolModal';
 
-/**
- * TenantAdmin EnrolmentsPage
- *
- * Lists all enrolments in the tenant with bulk-enrol
- * and admin-drop capabilities.
- */
+// TenantAdmin EnrolmentsPage
 function EnrolmentsPage() {
   const [enrolments, setEnrolments] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -6,12 +6,7 @@ import {listTenants} from '../../services/superAdminService';
 import PageHeader from '../shared/components/PageHeader';
 import TenantList from './components/TenantsPage/TenantList';
 
-/**
- * SuperAdmin TenantsPage
- *
- * Dedicated tenants management page (separate from the dashboard).
- * Uses the TenantList component in standalone (self-fetching) mode.
- */
+// SuperAdmin TenantsPage
 function TenantsPage() {
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);

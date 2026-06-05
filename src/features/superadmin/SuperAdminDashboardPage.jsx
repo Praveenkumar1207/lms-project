@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
 import {Col, Row, Card, Descriptions, Spin, message} from 'antd';
@@ -6,6 +5,7 @@ import {
   BankOutlined,
   CheckCircleOutlined,
   StopOutlined,
+  LineChartOutlined,
   TeamOutlined,
   DollarOutlined,
   BookOutlined,
@@ -29,11 +29,7 @@ import {
   YAxis,
 } from 'recharts';
 
-/**
- * SuperAdminDashboardPage
- *
- * Real dashboard with live stat cards, system health monitors, and tenant listing.
- */
+// SuperAdminDashboardPage
 function SuperAdminDashboardPage() {
   const {user} = useSelector((state) => state.auth);
 
@@ -150,7 +146,9 @@ function SuperAdminDashboardPage() {
         </Col>
       </Row>
 
-      {/* ── System Status & Organisation Health ── */}
+      {
+        // System Status & Organisation Health
+      }
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
           <Card
@@ -248,7 +246,9 @@ function SuperAdminDashboardPage() {
         </Col>
       </Row>
 
-      {/* ── Pending Requests List ── */}
+      {
+        // Pending Requests List
+      }
       <TenantRequestsList onRefreshTenants={refreshTenants} />
 
       {/* ── Tenant List ── */}

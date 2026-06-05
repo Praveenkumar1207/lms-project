@@ -105,7 +105,9 @@ function CourseNewPage() {
         />
       )}
 
-      {/* Course Form Card */}
+      {
+        // Course Form Card
+      }
       <Card
         className="border-border bg-surface rounded-lg"
         title={

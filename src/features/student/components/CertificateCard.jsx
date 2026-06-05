@@ -5,14 +5,7 @@ import {
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
 
-/**
- * CertificateCard — displays a single earned certificate
- * with course name, issue date, verification code, and
- * download / copy actions.
- *
- * @param {Object}   certificate  - Certificate document
- * @param {Function} onDownload   - Called when download is clicked
- */
+// CertificateCard — displays a single earned certificate
 function CertificateCard({certificate, onDownload}) {
   const issued = certificate.issuedAt ?
     new Date(certificate.issuedAt).toLocaleDateString(
@@ -48,7 +41,9 @@ function CertificateCard({certificate, onDownload}) {
         e.currentTarget.style.boxShadow = 'none';
       }}
     >
-      {/* Accent stripe at top */}
+      {
+        // Accent stripe at top
+      }
       <div
         style={{
           position: 'absolute',
@@ -107,7 +102,9 @@ function CertificateCard({certificate, onDownload}) {
         </div>
       </div>
 
-      {/* Certificate metadata */}
+      {
+        // Certificate metadata
+      }
       <div
         style={{
           display: 'flex',
@@ -130,7 +127,9 @@ function CertificateCard({certificate, onDownload}) {
       </div>
 
 
-      {/* Actions */}
+      {
+        // Actions
+      }
       <div
         style={{
           display: 'flex',

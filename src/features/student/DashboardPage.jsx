@@ -146,7 +146,9 @@ function StudentDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 pb-12 w-full text-left">
-      {/* ── 1. Continue Learning Banner ── */}
+      {
+        // 1. Continue Learning Banner
+      }
       {continueEnrolment ? (
         <Card className="border-border bg-surface shadow-sm">
           <div className="flex flex-col gap-3">
@@ -209,7 +211,9 @@ function StudentDashboardPage() {
         </Card>
       )}
 
-      {/* ── 2. Stats Grid ── */}
+      {
+        // 2. Stats Grid
+      }
       <Row gutter={[16, 16]} className="w-full">
         <Col xs={24} md={8}>
           <Card className="border-border bg-surface shadow-sm" styles={{body: {padding: '16px'}}}>
@@ -243,9 +247,13 @@ function StudentDashboardPage() {
         </Col>
       </Row>
 
-      {/* ── 3. My Courses & Announcements Grid ── */}
+      {
+        // 3. My Courses & Announcements Grid
+      }
       <Row gutter={[20, 20]} className="w-full">
-        {/* Left Column: My Courses */}
+        {
+          // Left Column: My Courses
+        }
         <Col xs={24} md={12}>
           <Card
             title={
@@ -305,7 +313,9 @@ function StudentDashboardPage() {
           </Card>
         </Col>
 
-        {/* Right Column: Announcements */}
+        {
+          // Right Column: Announcements
+        }
         <Col xs={24} md={12}>
           <Card
             title={

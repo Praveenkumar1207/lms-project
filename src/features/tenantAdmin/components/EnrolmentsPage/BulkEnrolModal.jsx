@@ -5,17 +5,7 @@ import {bulkEnrol} from '../../../../services/enrolmentService';
 
 const {Option} = Select;
 
-/**
- * BulkEnrolModal
- *
- * Modal for TenantAdmin to enrol multiple students into a course at once.
- *
- * @param {boolean}  open         - Visibility
- * @param {Function} onClose      - Close handler
- * @param {Function} onSuccess    - Called after successful bulk-enrol
- * @param {Array}    courses      - Array of { _id, title } for dropdown
- * @param {Array}    students     - Array of { _id, name } for dropdown
- */
+// BulkEnrolModal
 function BulkEnrolModal({open, onClose, onSuccess, courses = [], students = []}) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);

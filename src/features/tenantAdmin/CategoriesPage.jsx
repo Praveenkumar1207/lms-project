@@ -12,11 +12,7 @@ import PageHeader from '../shared/components/PageHeader';
 import DataTable from '../shared/components/DataTable';
 import EmptyState from '../shared/components/EmptyState';
 
-/**
- * TenantAdmin CategoriesPage
- *
- * Full CRUD for course categories.
- */
+// TenantAdmin CategoriesPage
 function CategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);

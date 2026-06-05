@@ -71,7 +71,9 @@ function QuizResultPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto text-left pb-12">
-      {/* Header */}
+      {
+        // Header
+      }
       <div className="flex items-center gap-3">
         <Button
           type="text"
@@ -85,7 +87,9 @@ function QuizResultPage() {
         </div>
       </div>
 
-      {/* Score Summary Banner */}
+      {
+        // Score Summary Banner
+      }
       <Card className="border-border bg-surface shadow-sm rounded-xl overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-2">
           <div className="flex items-center gap-4">
@@ -134,7 +138,9 @@ function QuizResultPage() {
         </div>
       </Card>
 
-      {/* Details breakdown */}
+      {
+        // Details breakdown
+      }
       <Card
         title={<span className="text-xs uppercase font-bold tracking-wider text-text3">Review Questions</span>}
         className="border-border bg-surface shadow-sm rounded-xl"
@@ -165,7 +171,9 @@ function QuizResultPage() {
                   </div>
                 </div>
 
-                {/* Option display */}
+                {
+                  // Option display
+                }
                 {q.type === 'mcq' && (
                   <div className="flex flex-col gap-2 pl-6 mt-1">
                     {(q.options || []).map((opt) => {
@@ -203,7 +211,9 @@ function QuizResultPage() {
                   </div>
                 )}
 
-                {/* True/False option display */}
+                {
+                  // True/False option display
+                }
                 {q.type === 'true_false' && (
                   <div className="flex flex-col gap-2 pl-6 mt-1">
                     {[true, false].map((val) => {
@@ -239,7 +249,9 @@ function QuizResultPage() {
                   </div>
                 )}
 
-                {/* Short answer submission details */}
+                {
+                  // Short answer submission details
+                }
                 {q.type === 'short_answer' && (
                   <div className="pl-6 flex flex-col gap-2 mt-1">
                     <div className="border border-border/50 bg-surface2/50 rounded-lg p-3">
@@ -259,7 +271,9 @@ function QuizResultPage() {
                   </div>
                 )}
 
-                {/* Explanations */}
+                {
+                  // Explanations
+                }
                 {q.explanation && (isGraded || correct === false) && (
                   <div className="mt-2.5 pl-6">
                     <div className="bg-primary/5 border border-primary/10 rounded-lg p-3 text-xs text-text2">

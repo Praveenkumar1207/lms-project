@@ -48,7 +48,6 @@
   --r-lg: 14px;
   --sidebar-w: 220px;
 }
-
 @theme inline {
   --font-sans: var(--font);
   --font-mono: var(--mono);

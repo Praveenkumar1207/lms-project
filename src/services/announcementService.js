@@ -1,42 +1,27 @@
 import api from './api';
 import {API_PATHS} from '../constants/api';
 
-/**
- * announcementService.js — org & course announcement CRUD.
- * Ownership: Praveen (Sprint 9). Also used by Chandu for course announcements.
- */
+// announcementService.js — org & course announcement CRUD.
 
 // ── Org-level announcements (TenantAdmin) ──
 
-/**
- * List all org-level announcements.
- */
+// List all org-level announcements.
 export const listOrgAnnouncements = () => {
   return api.get(API_PATHS.ANNOUNCEMENTS.ORG_LIST);
 };
 
-/**
- * Create an org-level announcement.
- * @param {Object} data - { title, body }
- */
+// Create an org-level announcement.
 export const createOrgAnnouncement = (data) => {
   return api.post(API_PATHS.ANNOUNCEMENTS.ORG_LIST, data);
 };
 
-/**
- * Update an org-level announcement.
- * @param {string} announcementId
- * @param {Object} data
- */
+// Update an org-level announcement.
 export const updateOrgAnnouncement = (announcementId, data) => {
   const url = API_PATHS.ANNOUNCEMENTS.ORG_DETAIL.replace(':announcementId', announcementId);
   return api.patch(url, data);
 };
 
-/**
- * Delete an org-level announcement.
- * @param {string} announcementId
- */
+// Delete an org-level announcement.
 export const deleteOrgAnnouncement = (announcementId) => {
   const url = API_PATHS.ANNOUNCEMENTS.ORG_DETAIL.replace(':announcementId', announcementId);
   return api.delete(url);

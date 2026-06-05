@@ -51,7 +51,9 @@ function CourseBuilderPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
-      {/* Page Header */}
+      {
+        // Page Header
+      }
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Button
@@ -83,7 +85,9 @@ function CourseBuilderPage() {
 
       <CourseNavigationTabs courseId={courseId} activeTab="builder" />
 
-      {/* Modules List Container */}
+      {
+        // Modules List Container
+      }
       <div className="flex flex-col gap-4">
         {modules.length === 0 ? (
           <div

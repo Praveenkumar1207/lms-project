@@ -1,16 +1,7 @@
 import {Card, Typography} from 'antd';
 import {ArrowDownOutlined, ArrowUpOutlined} from '@ant-design/icons';
 
-/**
- * StatCard — reusable dashboard stat card.
- *
- * @param {React.ReactNode} icon        - Ant Design icon element
- * @param {string|number}   value       - Main metric value
- * @param {string}          label       - Label below the value
- * @param {string}          [color]     - Tailwind text color class (e.g. 'text-primary')
- * @param {number}          [trend]     - Optional percentage change (positive = up, negative = down)
- * @param {boolean}         [loading]   - Show skeleton while loading
- */
+// StatCard — reusable dashboard stat card.
 function StatCard({icon, value, label, color = 'text-primary', trend, loading = false}) {
   return (
     <Card

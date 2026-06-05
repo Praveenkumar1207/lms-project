@@ -5,7 +5,9 @@ import {PUBLIC_ROUTES} from '../../constants/routes';
 function AuthLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-surface2">
-      {/* Top Navbar */}
+      {
+        // Top Navbar
+      }
       <header className="w-full backdrop-blur-md bg-surface2/80 border-b border-border/50 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to={PUBLIC_ROUTES.HOME} className="flex items-center
@@ -25,7 +27,9 @@ function AuthLayout() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {
+        // Main Content
+      }
       <div className="flex flex-1 items-center justify-center p-4">
         <div className="w-full max-w-md">
           <Outlet />
