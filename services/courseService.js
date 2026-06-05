@@ -415,6 +415,9 @@ const updateCourse = async (tenantId, courseId, data) => {
   if (price !== undefined) updates.price = price;
   if (currency !== undefined) updates.currency = currency;
   if (saleScope !== undefined) updates.saleScope = saleScope;
+  if (data.accessType !== undefined) updates.accessType = data.accessType;
+  if (data.allowedTenants !== undefined) updates.allowedTenants = data.allowedTenants;
+  if (data.freeAccessEmails !== undefined) updates.freeAccessEmails = data.freeAccessEmails;
 
   const course = await Course.findOneAndUpdate(
     {_id: courseId, tenantId, isDeleted: false},
@@ -433,11 +436,19 @@ const updateCourse = async (tenantId, courseId, data) => {
   return course;
 };
 
-const publishCourse = async (tenantId, courseId) => {
+const publishCourse = async (tenantId, courseId, data = {}) => {
+  const {price, accessType, allowedTenants, freeAccessEmails} = data;
+  const updates = {status: 'published', publishedAt: new Date()};
+
+  if (price !== undefined) updates.price = price;
+  if (accessType !== undefined) updates.accessType = accessType;
+  if (allowedTenants !== undefined) updates.allowedTenants = allowedTenants;
+  if (freeAccessEmails !== undefined) updates.freeAccessEmails = freeAccessEmails;
+
   const course = await Course.findOneAndUpdate(
     {_id: courseId, tenantId, isDeleted: false},
-    {status: 'published', publishedAt: new Date()},
-    {new: true},
+    updates,
+    {new: true, runValidators: true},
   );
 
   if (!course) {
@@ -476,6 +487,78 @@ const deleteCourse = async (tenantId, courseId) => {
   return course;
 };
 
+const purchaseCourse = async (tenantId, studentId, courseId, data = {}) => {
+  const {Purchase, Enrolment, User} = require('../models');
+  const enrolmentService = require('./enrolmentService');
+
+  // 1. Fetch student
+  const student = await User.findOne({_id: studentId, role: 'student', isActive: true});
+  if (!student) {
+    throw new ApiError(404, 'Student user account not found or is suspended.');
+  }
+
+  // 2. Fetch course by courseId (cross-tenant access is allowed for purchases)
+  const course = await Course.findOne({_id: courseId, isDeleted: false});
+  if (!course) {
+    throw new ApiError(404, 'Course not found.');
+  }
+
+  if (course.status !== 'published') {
+    throw new ApiError(400, 'Cannot purchase an unpublished course.');
+  }
+
+  // 3. Enforce access restrictions
+  if (course.accessType === 'free_all') {
+    throw new ApiError(400, 'This course is free. No purchase required.');
+  }
+
+  const isBypassed = course.freeAccessEmails && course.freeAccessEmails.includes(student.email);
+  if (!isBypassed) {
+    if (course.accessType === 'paid_tenants') {
+      const isAllowedTenant = course.allowedTenants.some(
+        (tid) => tid.toString() === student.tenantId.toString(),
+      );
+      if (!student.tenantId || !isAllowedTenant) {
+        throw new ApiError(
+          403,
+          'This course is not available for purchase by your organization.',
+        );
+      }
+    }
+  }
+
+  // 4. Check if already purchased
+  let purchase = await Purchase.findOne({studentId, courseId, paymentStatus: 'completed'});
+  if (purchase) {
+    let enrolment = await Enrolment.findOne({studentId, courseId});
+    if (!enrolment || enrolment.status === 'dropped') {
+      enrolment = await enrolmentService.enrol(student.tenantId, studentId, courseId, studentId);
+    }
+    return {purchase, enrolment};
+  }
+
+  const isDemoPayment = !data.paymentId ||
+                       data.paymentId.startsWith('pay_mock_') ||
+                       data.paymentId.startsWith('pay_dummy_');
+
+  // 5. Create Purchase record
+  purchase = await Purchase.create({
+    tenantId: student.tenantId,
+    studentId,
+    courseId,
+    amount: course.price || 0,
+    currency: 'INR',
+    paymentId: data.paymentId || `pay_dummy_${Date.now()}`,
+    paymentStatus: 'completed',
+    isDemo: isDemoPayment,
+  });
+
+  // 6. Enrol the student in the course
+  const enrolment = await enrolmentService.enrol(student.tenantId, studentId, courseId, studentId);
+
+  return {purchase, enrolment};
+};
+
 module.exports = {
   createCategory,
   listCategories,
@@ -488,4 +571,5 @@ module.exports = {
   publishCourse,
   archiveCourse,
   deleteCourse,
+  purchaseCourse,
 };

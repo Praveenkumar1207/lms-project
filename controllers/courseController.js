@@ -53,7 +53,11 @@ const updateCourse = asyncHandler(async (req, res) => {
  * Publish a course (Tenant Admin only)
  */
 const publishCourse = asyncHandler(async (req, res) => {
-  const course = await courseService.publishCourse(req.user.tenantId, req.params.courseId);
+  const course = await courseService.publishCourse(
+    req.user.tenantId,
+    req.params.courseId,
+    req.body,
+  );
   return ApiResponse.success(res, course, 'Course published successfully.');
 });
 
@@ -81,6 +85,19 @@ const getEducators = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, educators, 'Educators list retrieved successfully.');
 });
 
+/**
+ * Purchase a paid course (Student only)
+ */
+const purchaseCourse = asyncHandler(async (req, res) => {
+  const result = await courseService.purchaseCourse(
+    req.user.tenantId,
+    req.user.id,
+    req.params.courseId,
+    req.body,
+  );
+  return ApiResponse.success(res, result, 'Course purchased successfully.', 201);
+});
+
 module.exports = {
   createCourse,
   listCourses,
@@ -90,4 +107,5 @@ module.exports = {
   archiveCourse,
   deleteCourse,
   getEducators,
+  purchaseCourse,
 };

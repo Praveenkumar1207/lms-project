@@ -35,6 +35,20 @@ const courseSchema = new mongoose.Schema(
       default: 'tenant',
       index: true,
     },
+    accessType: {
+      type: String,
+      enum: ['free_all', 'paid_all', 'paid_tenants'],
+      default: 'free_all',
+      index: true,
+    },
+    allowedTenants: {
+      type: [{type: mongoose.Schema.Types.ObjectId, ref: 'Tenant'}],
+      default: [],
+    },
+    freeAccessEmails: {
+      type: [String],
+      default: [],
+    },
     categoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',

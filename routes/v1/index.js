@@ -20,6 +20,15 @@ const auditRoutes = require('./auditRoutes');
 const publicTenantController = require('../../controllers/publicTenantController');
 
 // Mount routes
+// Public tenant endpoints
+router.post('/tenants/register', publicTenantController.registerTenant);
+router.get('/tenants/public', publicTenantController.getPublicTenants);
+
+// Health check endpoint
+router.get('/', (req, res) => {
+  res.json({ok: true, message: 'Multi-Tenant LMS API is active'});
+});
+
 router.use('/auth', authRoutes);
 router.use('/admin', superadminRoutes);
 router.use('/tenant', tenantRoutes);
@@ -39,13 +48,5 @@ router.use('/', announcementRoutes);
 router.use('/media', mediaRoutes);
 router.use('/', statsRoutes);
 router.use('/', auditRoutes);
-// Public tenant endpoints
-router.post('/tenants/register', publicTenantController.registerTenant);
-router.get('/tenants/public', publicTenantController.getPublicTenants);
-
-// Health check endpoint
-router.get('/', (req, res) => {
-  res.json({ok: true, message: 'Multi-Tenant LMS API is active'});
-});
 
 module.exports = router;

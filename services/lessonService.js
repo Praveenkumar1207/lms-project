@@ -1,6 +1,4 @@
-const {Lesson} = require('../models');
-const {Module} = require('../models');
-const {Course} = require('../models');
+const {Lesson, Module, Course, Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
 
 const validateVideoLesson = (type, videoUrl, videoDuration) => {
@@ -67,7 +65,7 @@ const createLesson = async (tenantId, courseId, moduleId, data) => {
   return lesson;
 };
 
-const getLesson = async (tenantId, courseId, moduleId, lessonId, userRole) => {
+const getLesson = async (tenantId, courseId, moduleId, lessonId, userRole, userId) => {
   const query = {
     _id: lessonId,
     moduleId,
@@ -83,6 +81,17 @@ const getLesson = async (tenantId, courseId, moduleId, lessonId, userRole) => {
 
   if (!lesson) {
     throw new ApiError(404, 'Lesson not found.');
+  }
+
+  if (userRole === 'student' && !lesson.isFreePreview) {
+    const isEnrolled = await Enrolment.findOne({
+      studentId: userId,
+      courseId,
+      status: {$in: ['active', 'completed']},
+    });
+    if (!isEnrolled) {
+      throw new ApiError(402, 'Enrolment or payment required to access this lesson.');
+    }
   }
 
   return lesson;
@@ -165,7 +174,7 @@ const reorderLessons = async (tenantId, courseId, moduleId, orderedLessonIds) =>
   return Lesson.find({moduleId, courseId, tenantId, isDeleted: false}).sort({order: 1});
 };
 
-const listLessons = async (tenantId, courseId, moduleId, userRole) => {
+const listLessons = async (tenantId, courseId, moduleId, userRole, userId) => {
   const moduleQuery = {_id: moduleId, courseId, isDeleted: false};
   if (userRole !== 'superadmin') {
     if (userRole !== 'student') {
@@ -183,7 +192,29 @@ const listLessons = async (tenantId, courseId, moduleId, userRole) => {
       lessonQuery.tenantId = tenantId;
     }
   }
-  return Lesson.find(lessonQuery).sort({order: 1});
+  const lessons = await Lesson.find(lessonQuery).sort({order: 1});
+
+  if (userRole === 'student') {
+    const isEnrolled = await Enrolment.findOne({
+      studentId: userId,
+      courseId,
+      status: {$in: ['active', 'completed']},
+    });
+    if (!isEnrolled) {
+      return lessons.map((lesson) => {
+        if (!lesson.isFreePreview) {
+          const lessonObj = lesson.toObject();
+          lessonObj.videoUrl = '';
+          lessonObj.textContent = '';
+          lessonObj.resources = [];
+          return lessonObj;
+        }
+        return lesson;
+      });
+    }
+  }
+
+  return lessons;
 };
 
 module.exports = {

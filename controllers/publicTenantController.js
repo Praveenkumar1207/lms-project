@@ -38,7 +38,7 @@ const registerTenant = asyncHandler(async (req, res) => {
  */
 const getPublicTenants = asyncHandler(async (req, res) => {
   const {Tenant} = require('../models');
-  const tenants = await Tenant.find({status: 'active'}).select('name slug -_id');
+  const tenants = await Tenant.find({status: 'active'}).select('name slug');
   return ApiResponse.success(res, tenants, 'Active tenants retrieved successfully.', 200);
 });
 
