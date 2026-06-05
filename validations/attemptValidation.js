@@ -1,9 +1,7 @@
 const {body} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for submitting a Quiz Attempt
- */
+// Validation rules for submitting a Quiz Attempt
 const validateAttemptSubmit = [
   body('enrolmentId')
     .notEmpty()
@@ -21,9 +19,7 @@ const validateAttemptSubmit = [
   validate,
 ];
 
-/**
- * Validation rules for teacher manual grading of text responses
- */
+// Validation rules for teacher manual grading of text responses
 const validateManualGrade = [
   body('marksAwarded')
     .notEmpty()

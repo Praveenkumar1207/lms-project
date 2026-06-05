@@ -4,9 +4,7 @@ const {User} = require('../../models');
 const ApiResponse = require('../../utils/apiResponse');
 const asyncHandler = require('../../utils/asyncHandler');
 
-/**
- * Handle request to create a Tenant (Super Admin only)
- */
+// Handle request to create a Tenant (Super Admin only)
 const createTenant = asyncHandler(async (req, res) => {
   const newTenant = await tenantService.createTenant(req.body);
 
@@ -32,9 +30,7 @@ const createTenant = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to list all Tenants (Super Admin only)
- */
+// Handle request to list all Tenants (Super Admin only)
 const listTenants = asyncHandler(async (req, res) => {
   const page = parseInt(req.query.page, 10) || 1;
   const limit = parseInt(req.query.limit, 10) || 20;
@@ -47,9 +43,7 @@ const listTenants = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to retrieve a single Tenant by ID (Super Admin only)
- */
+// Handle request to retrieve a single Tenant by ID (Super Admin only)
 const getTenant = asyncHandler(async (req, res) => {
   const tenant = await tenantService.getTenant(req.params.tenantId);
   return ApiResponse.success(
@@ -59,9 +53,7 @@ const getTenant = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to retrieve only tenant status (Super Admin only)
- */
+// Handle request to retrieve only tenant status (Super Admin only)
 const getTenantStatus = asyncHandler(async (req, res) => {
   const statusData = await tenantService.getTenantStatus(req.params.tenantId);
   return ApiResponse.success(
@@ -71,9 +63,7 @@ const getTenantStatus = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to update Tenant metadata (Super Admin only)
- */
+// Handle request to update Tenant metadata (Super Admin only)
 const updateTenant = asyncHandler(async (req, res) => {
   const updatedTenant = await tenantService.updateTenant(req.params.tenantId, req.body);
 
@@ -98,9 +88,7 @@ const updateTenant = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to activate or suspend a Tenant (Super Admin only)
- */
+// Handle request to activate or suspend a Tenant (Super Admin only)
 const setTenantStatus = asyncHandler(async (req, res) => {
   const {status} = req.body;
   const tenant = await tenantService.setTenantStatus(req.params.tenantId, status);
@@ -127,9 +115,7 @@ const setTenantStatus = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Handle request to delete a Tenant (Super Admin only)
- */
+// Handle request to delete a Tenant (Super Admin only)
 const deleteTenant = asyncHandler(async (req, res) => {
   const tenant = await tenantService.getTenant(req.params.tenantId);
   await tenantService.deleteTenant(req.params.tenantId);

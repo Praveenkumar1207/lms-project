@@ -1,10 +1,6 @@
 const ApiError = require('../utils/apiError');
 
-/**
- * Enforces ownership boundary checks.
- * Compares the requesting user's ID with the resource's teacherId/authorId.
- * Super Admins and Tenant Admins (within their own tenant) are allowed to bypass.
- */
+// Enforces ownership boundary checks.
 const requireOwnership = (req, res, next) => {
   if (!req.user) {
     return next(new ApiError(401, 'Authentication required.'));

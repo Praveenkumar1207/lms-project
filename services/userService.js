@@ -2,10 +2,7 @@ const {User} = require('../models');
 const {Tenant} = require('../models');
 const ApiError = require('../utils/apiError');
 
-/**
- * Helper to ensure user email is globally unique
- * @param {string} email
- */
+// Helper to ensure user email is globally unique
 const checkEmailUnique = async (email) => {
   const user = await User.findOne({email, isDeleted: false});
   if (user) {
@@ -14,12 +11,7 @@ const checkEmailUnique = async (email) => {
   }
 };
 
-/**
- * Create a Tenant Admin user (Super Admin operation)
- * @param {string} tenantId - Associated Tenant ID
- * @param {Object} data - Admin details { name, email, password }
- * @returns {Promise<Object>} Created User
- */
+// Create a Tenant Admin user (Super Admin operation)
 const createTenantAdmin = async (tenantId, data) => {
   const {name, email, password} = data;
 
@@ -48,14 +40,7 @@ const createTenantAdmin = async (tenantId, data) => {
   return newAdmin;
 };
 
-/**
- * List all users across the entire platform (Super Admin only, paginated)
- * @param {string} role - Filter by role (optional)
- * @param {boolean} isActive - Filter by active status (optional)
- * @param {number} page
- * @param {number} limit
- * @returns {Promise<Object>} paginated results
- */
+// List all users across the entire platform (Super Admin only, paginated)
 const listPlatformUsers = async (role, isActive, page = 1, limit = 20) => {
   const filter = {};
   if (role) filter.role = role;
@@ -79,13 +64,7 @@ const listPlatformUsers = async (role, isActive, page = 1, limit = 20) => {
   };
 };
 
-/**
- * Reset a user's password globally (Super Admin or Tenant Admin with scope checking)
- * @param {string} userId
- * @param {string} newPassword
- * @param {string} tenantId - Check if tenantId matches (optional, for tenantAdmin scope)
- * @returns {Promise<void>}
- */
+// Reset a user's password globally (Super Admin or Tenant Admin with scope checking)
 const resetUserPassword = async (userId, newPassword, tenantId = null) => {
   const query = {_id: userId};
   if (tenantId) {
@@ -103,12 +82,7 @@ const resetUserPassword = async (userId, newPassword, tenantId = null) => {
   await user.save();
 };
 
-/**
- * Toggle a user's active status globally
- * @param {string} userId
- * @param {string} tenantId - Check if tenantId matches (optional, for tenantAdmin scope)
- * @returns {Promise<Object>} Updated User
- */
+// Toggle a user's active status globally
 const toggleUserStatus = async (userId, tenantId = null) => {
   const query = {_id: userId};
   if (tenantId) {
@@ -126,12 +100,7 @@ const toggleUserStatus = async (userId, tenantId = null) => {
   return user;
 };
 
-/**
- * Get a user's active status globally
- * @param {string} userId
- * @param {string} tenantId - Check if tenantId matches (optional, for tenantAdmin scope)
- * @returns {Promise<Object>} User status payload
- */
+// Get a user's active status globally
 const getUserStatus = async (userId, tenantId = null) => {
   const query = {_id: userId, isDeleted: false};
   if (tenantId) {
@@ -158,12 +127,7 @@ const getUserStatus = async (userId, tenantId = null) => {
 // TENANT ADMIN SPECIFIC SERVICES (B-20 / PHASE 2)
 // ==========================================
 
-/**
- * Create a Teacher account under a Tenant (Tenant Admin operation)
- * @param {string} tenantId
- * @param {Object} data - { name, email, password }
- * @returns {Promise<Object>} Created User
- */
+// Create a Teacher account under a Tenant (Tenant Admin operation)
 const createTeacher = async (tenantId, data) => {
   const {name, email, password} = data;
   await checkEmailUnique(email);
@@ -180,12 +144,7 @@ const createTeacher = async (tenantId, data) => {
   return newTeacher;
 };
 
-/**
- * Create a Student account under a Tenant (Tenant Admin operation)
- * @param {string} tenantId
- * @param {Object} data - { name, email, password }
- * @returns {Promise<Object>} Created User
- */
+// Create a Student account under a Tenant (Tenant Admin operation)
 const createStudent = async (tenantId, data) => {
   const {name, email, password} = data;
   await checkEmailUnique(email);
@@ -202,14 +161,7 @@ const createStudent = async (tenantId, data) => {
   return newStudent;
 };
 
-/**
- * List users belonging to a specific Tenant organization (paginated, role filterable)
- * @param {string} tenantId
- * @param {string} role - 'teacher' or 'student'
- * @param {number} page
- * @param {number} limit
- * @returns {Promise<Object>} paginated results
- */
+// List users belonging to a specific Tenant organization (paginated, role filterable)
 const listTenantUsers = async (tenantId, role, page = 1, limit = 20) => {
   const filter = {tenantId};
   if (role) {
@@ -233,12 +185,7 @@ const listTenantUsers = async (tenantId, role, page = 1, limit = 20) => {
   };
 };
 
-/**
- * Fetch a single user inside a specific Tenant organization
- * @param {string} tenantId
- * @param {string} userId
- * @returns {Promise<Object>} User document
- */
+// Fetch a single user inside a specific Tenant organization
 const getTenantUser = async (tenantId, userId) => {
   const user = await User.findOne({_id: userId, tenantId, isDeleted: false});
   if (!user) {
@@ -247,12 +194,7 @@ const getTenantUser = async (tenantId, userId) => {
   return user;
 };
 
-/**
- * Update any user's profile details and association (Super Admin only)
- * @param {string} userId
- * @param {Object} data - { name, email, role, tenantId }
- * @returns {Promise<Object>} Updated User
- */
+// Update any user's profile details and association (Super Admin only)
 const updateUser = async (userId, data) => {
   const {name, email, role, tenantId} = data;
   const updates = {};
@@ -293,11 +235,7 @@ const updateUser = async (userId, data) => {
   return user;
 };
 
-/**
- * List all users capable of being educators (teachers and tenantadmins) in a tenant
- * @param {string} tenantId
- * @returns {Promise<Array>} List of user documents
- */
+// List all users capable of being educators (teachers and tenantadmins) in a tenant
 const listTenantEducators = async (tenantId) => {
   return User.find({
     tenantId,

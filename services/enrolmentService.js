@@ -71,6 +71,12 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
     enrolment.enrolledBy = enrolledBy;
     enrolment.enrolledAt = new Date();
     await enrolment.save();
+
+    const emailService = require('./emailService');
+    emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
+      console.error(`[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`);
+    });
+
     return enrolment;
   }
 
@@ -81,6 +87,11 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
     studentId,
     enrolledBy,
     status: 'active',
+  });
+
+  const emailService = require('./emailService');
+  emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
+    console.error(`[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`);
   });
 
   return enrolment;
@@ -150,45 +161,71 @@ const bulkEnrol = async (tenantId, courseId, studentIds, enrolledBy) => {
     failed: [],
   };
 
-  for (const studentId of studentIds) {
-    try {
-      // Check if student exists
-      // eslint-disable-next-line
-      const student = await User.findOne({_id: studentId, tenantId, role: 'student', isActive: true});
-      if (!student) {
-        results.failed.push({studentId, reason: 'Invalid or inactive student account'});
-        continue;
-      }
-
-      // Try enroling
-      let enrolment = await Enrolment.findOne({studentId, courseId, tenantId});
-      if (enrolment) {
-        if (enrolment.status === 'active' || enrolment.status === 'completed') {
-          results.skipped.push({studentId, reason: 'Already enrolled'});
-          continue;
-        }
-        enrolment.status = 'active';
-        enrolment.droppedAt = null;
-        enrolment.enrolledBy = enrolledBy;
-        await enrolment.save();
-        results.enrolled.push(enrolment);
-      } else {
-        enrolment = await Enrolment.create({
-          tenantId,
-          courseId,
-          studentId,
-          enrolledBy,
-          status: 'active',
-        });
-        results.enrolled.push(enrolment);
-      }
-    } catch (err) {
-      results.failed.push({studentId, reason: err.message});
+  // Process all students in parallel
+  const tasks = studentIds.map(async (studentId) => {
+    const student = await User.findOne({_id: studentId, tenantId, role: 'student', isActive: true});
+    if (!student) {
+      return {status: 'failed', studentId, reason: 'Invalid or inactive student account'};
     }
-  }
+
+    let enrolment = await Enrolment.findOne({studentId, courseId, tenantId});
+    if (enrolment) {
+      if (enrolment.status === 'active' || enrolment.status === 'completed') {
+        return {status: 'skipped', studentId, reason: 'Already enrolled'};
+      }
+      enrolment.status = 'active';
+      enrolment.droppedAt = null;
+      enrolment.enrolledBy = enrolledBy;
+      await enrolment.save();
+
+      const emailService = require('./emailService');
+      emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
+        console.error(
+          `[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`,
+        );
+      });
+
+      return {status: 'enrolled', enrolment};
+    }
+
+    enrolment = await Enrolment.create({
+      tenantId,
+      courseId,
+      studentId,
+      enrolledBy,
+      status: 'active',
+    });
+
+    const emailService = require('./emailService');
+    emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
+      console.error(
+        `[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`,
+      );
+    });
+
+    return {status: 'enrolled', enrolment};
+  });
+
+  const settled = await Promise.allSettled(tasks);
+
+  settled.forEach((result, i) => {
+    const studentId = studentIds[i];
+    if (result.status === 'rejected') {
+      results.failed.push({studentId, reason: result.reason?.message || 'Unknown error'});
+    } else {
+      const value = result.value;
+      if (value.status === 'enrolled') {
+        results.enrolled.push(value.enrolment);
+      } else if (value.status === 'skipped') {
+        results.skipped.push({studentId: value.studentId,
+          reason: value.reason});
+      } else results.failed.push({studentId: value.studentId, reason: value.reason});
+    }
+  });
 
   return results;
 };
+
 
 const listTenantEnrolments = async (tenantId, page = 1, limit = 20) => {
   const skip = (page - 1) * limit;

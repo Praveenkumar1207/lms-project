@@ -16,6 +16,7 @@ const MediaAsset = require('./mediaAsset');
 const AuditLog = require('./auditLog');
 const Purchase = require('./purchase');
 const TenantRequest = require('./tenantRequest');
+const Counter = require('./counter');
 
 module.exports = {
   Tenant,
@@ -36,4 +37,5 @@ module.exports = {
   AuditLog,
   Purchase,
   TenantRequest,
+  Counter,
 };

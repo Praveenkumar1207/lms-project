@@ -3,8 +3,8 @@ const rateLimit = require('express-rate-limit');
 // Rate limiter for authentication endpoints (login, register)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  // eslint-disable-next-line
-  max: 100, // Limit each IP to 20 requests per `window` (standard is 10, but 20 gives some buffer for dev testing)
+
+  max: 20, // Limit each IP to 20 requests per `window`
   message: {
     success: false,
     message: 'Too many authentication attempts from this IP, please try again after 15 minutes.',

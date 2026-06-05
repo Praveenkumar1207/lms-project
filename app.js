@@ -1,3 +1,4 @@
+// Express application initialization
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');

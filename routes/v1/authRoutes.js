@@ -6,11 +6,17 @@ const {
   validateLogin,
   validateRegister,
   validateChangePassword,
+  validateGoogleLogin,
+  validateForgotPassword,
+  validateResetPassword,
 } = require('../../validations/authValidation');
 
 // Public Auth Endpoints (Rate limited)
 router.post('/register', validateRegister, authController.register);
 router.post('/login', validateLogin, authController.login);
+router.post('/google', validateGoogleLogin, authController.googleLogin);
+router.post('/forgot-password', validateForgotPassword, authController.forgotPassword);
+router.post('/reset-password', validateResetPassword, authController.resetPassword);
 router.post('/refresh', authController.refresh);
 
 // Protected Auth Endpoints (JWT authenticate middleware required)

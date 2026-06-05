@@ -2,9 +2,7 @@
 const {body, param} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for bulk enroling students
- */
+// Validation rules for bulk enroling students
 const validateBulkEnrol = [
   body('courseId')
     .notEmpty()
@@ -20,9 +18,7 @@ const validateBulkEnrol = [
   validate,
 ];
 
-/**
- * Validation rules for submitting lesson watch-time progress
- */
+// Validation rules for submitting lesson watch-time progress
 const validateWatchProgress = [
   body('watchedSeconds')
     .isInt({min: 0})

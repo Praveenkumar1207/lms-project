@@ -14,9 +14,7 @@ const cleanupUploadedFile = async (filePath) => {
   }
 };
 
-/**
- * Handle request to generate a signed upload request to Cloudinary
- */
+// Handle request to generate a signed upload request to Cloudinary
 const signUpload = asyncHandler(async (req, res) => {
   const {folder, resourceType} = req.body;
   const signatureData = await mediaService.generateUploadSignature(folder, resourceType);

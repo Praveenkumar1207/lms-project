@@ -1,9 +1,7 @@
 const {body, param} = require('express-validator');
 const validate = require('../middleware/validateMiddleware');
 
-/**
- * Validation rules for creating a tenant request
- */
+// Validation rules for creating a tenant request
 const validateCreateRequest = [
   body('tenantName')
     .notEmpty()
@@ -29,9 +27,7 @@ const validateCreateRequest = [
   validate,
 ];
 
-/**
- * Validation rules for resolving a tenant request
- */
+// Validation rules for resolving a tenant request
 const validateResolveRequest = [
   param('requestId')
     .isMongoId()

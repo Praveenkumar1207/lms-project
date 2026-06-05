@@ -4,9 +4,7 @@ const ApiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Student mark a lesson as completed
- */
+// Student mark a lesson as completed
 const markComplete = asyncHandler(async (req, res) => {
   const {enrolmentId} = req.body;
   if (!enrolmentId) {
@@ -23,9 +21,7 @@ const markComplete = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, result, 'Lesson marked complete. Course progress updated.');
 });
 
-/**
- * Student log video watch time
- */
+// Student log video watch time
 const watchProgress = asyncHandler(async (req, res) => {
   const {enrolmentId, watchedSeconds} = req.body;
   if (!enrolmentId || watchedSeconds === undefined) {
@@ -43,9 +39,7 @@ const watchProgress = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, progress, 'Watch time progress saved successfully.');
 });
 
-/**
- * Student fetch own progress details for a course
- */
+// Student fetch own progress details for a course
 const getOwnCourseProgress = asyncHandler(async (req, res) => {
   const enrolment = await Enrolment.findOne({
     studentId: req.user.id,
@@ -74,9 +68,7 @@ const getOwnCourseProgress = asyncHandler(async (req, res) => {
   );
 });
 
-/**
- * Teacher or Admin fetch progress details of a student for a course
- */
+// Teacher or Admin fetch progress details of a student for a course
 const getStudentCourseProgress = asyncHandler(async (req, res) => {
   const {courseId, studentId} = req.params;
   const {Course} = require('../models');

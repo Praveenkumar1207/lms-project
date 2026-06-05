@@ -3,9 +3,7 @@ const ApiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 const asyncHandler = require('../utils/asyncHandler');
 
-/**
- * Retrieves dashboard metrics dynamically routed based on user role
- */
+// Retrieves dashboard metrics dynamically routed based on user role
 const getStats = asyncHandler(async (req, res) => {
   const {role, id: userId, tenantId} = req.user;
 

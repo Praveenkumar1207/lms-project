@@ -1,10 +1,6 @@
 const ApiError = require('../utils/apiError');
 
-/**
- * Enforces strict multi-tenant boundary checks.
- * Compares the user's tenantId with the resource's tenantId.
- * Super Admins are allowed platform-wide bypass.
- */
+// Enforces strict multi-tenant boundary checks.
 const requireTenantScope = (req, res, next) => {
   if (!req.user) {
     return next(new ApiError(401, 'Authentication required.'));

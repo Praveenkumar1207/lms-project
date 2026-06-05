@@ -4,11 +4,7 @@ const userService = require('./userService');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
-/**
- * Create a new tenant request
- * @param {Object} data - request details
- * @returns {Promise<Object>} Created request
- */
+// Create a new tenant request
 const createRequest = async (data) => {
   const {tenantName, adminName, adminEmail, adminPassword} = data;
 
@@ -48,20 +44,12 @@ const createRequest = async (data) => {
   return request;
 };
 
-/**
- * List all pending tenant requests
- * @returns {Promise<Array>} List of requests
- */
+// List all pending tenant requests
 const listPendingRequests = async () => {
   return await TenantRequest.find({status: 'pending'}).sort({createdAt: -1});
 };
 
-/**
- * Resolve a tenant request (approve or reject)
- * @param {string} requestId
- * @param {string} status - 'approved' or 'rejected'
- * @returns {Promise<Object>} Resolved request
- */
+// Resolve a tenant request (approve or reject)
 const resolveRequest = async (requestId, status) => {
   const request = await TenantRequest.findById(requestId);
   if (!request) {
