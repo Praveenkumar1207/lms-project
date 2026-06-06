@@ -154,7 +154,6 @@ function SuperAdminDashboardPage() {
           <Card
             title={
               <span className="font-semibold text-text1">
-                // eslint-disable-next-line no-undef
                 <LineChartOutlined className="mr-2 text-primary" /> Platform Enrolment Trend (30 Days)
               </span>
             }
