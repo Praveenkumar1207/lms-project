@@ -1,4 +1,4 @@
-const {Course, Category, Tenant, User, Enrolment} = require('../models');
+const {Course, Category, Tenant, User, Lesson, Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -240,7 +240,6 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
 
   // Compute accurate lesson counts for the returned courses in one batch query
   const courseIds = courses.map((c) => c._id);
-  // eslint-disable-next-line no-undef
   const lessonCounts = await Lesson.aggregate([
     {$match: {courseId: {$in: courseIds}, isDeleted: false}},
     {$group: {_id: '$courseId', count: {$sum: 1}}},
