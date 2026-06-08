@@ -339,7 +339,7 @@ function CourseDetailPage() {
                               Review
                             </Button>
                           )}
-                          {(!attempt || quiz.allowRetake) && (
+                          {(!attempt || quiz.allowRetake || (attempt.status === 'graded' && !attempt.isPassed)) && (
                             <Button
                               type="primary"
                               size="small"

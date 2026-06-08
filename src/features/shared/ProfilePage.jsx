@@ -66,6 +66,12 @@ function ProfilePage() {
             <Input placeholder='you@example.com' />
           </Form.Item>
 
+          {user?.tenantName && (
+            <Form.Item label='Organization'>
+              <Input value={user.tenantName} disabled />
+            </Form.Item>
+          )}
+
           <Button type='primary' htmlType='submit' loading={loading}>
             Save Changes
           </Button>
