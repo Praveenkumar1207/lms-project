@@ -58,7 +58,7 @@ export const superadminRoutes = [
     element: <SuperAdminUsersPage />,
   },
   {
-    path: '/superadmin/users/:userId',
+    path: SUPERADMIN_ROUTES.USER_DETAIL,
     element: <UserDetailPage />,
   },
   {

@@ -16,6 +16,7 @@ export const SUPERADMIN_ROUTES = {
   TENANT_NEW: '/superadmin/tenants/new',
   TENANT_DETAIL: '/superadmin/tenants/:tenantId',
   USERS: '/superadmin/users',
+  USER_DETAIL: '/superadmin/users/:userId',
   COURSES: '/superadmin/courses',
   COURSE_DETAIL: '/superadmin/courses/:courseId',
   PROFILE: '/superadmin/profile',

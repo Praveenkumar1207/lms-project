@@ -10,7 +10,4 @@ export const fieldRules = {
   difficulty: [
     {required: true, message: 'Please select a difficulty level'},
   ],
-  thumbnailUrl: [
-    {type: 'url', message: 'Enter a valid image URL'},
-  ],
 };

@@ -5,6 +5,7 @@ import {
   ArrowLeftOutlined,
   BookOutlined,
   SaveOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 import {createCourse, getCategories, getEducators} from '../../services/courseService';
 import {TEACHER_ROUTES} from '../../constants/routes';
@@ -19,6 +20,13 @@ function CourseNewPage() {
   const [loadingEducators, setLoadingEducators] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setThumbnailFile(e.target.files[0]);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -58,15 +66,22 @@ function CourseNewPage() {
   const handleSubmit = async (values) => {
     setSubmitting(true);
     setError('');
-    const formattedValues = {
-      ...values,
-      tags: values.tags || [],
-      isSequential: !!values.isSequential,
-      educators: values.educators || [],
-      price: 0,
-    };
+    const formData = new FormData();
+    formData.append('title', values.title);
+    formData.append('description', values.description);
+    if (values.categoryId) {
+      formData.append('categoryId', values.categoryId);
+    }
+    formData.append('difficulty', values.difficulty || 'beginner');
+    formData.append('tags', JSON.stringify(values.tags || []));
+    formData.append('educators', JSON.stringify(values.educators || []));
+    formData.append('price', '0');
+    if (thumbnailFile) {
+      formData.append('thumbnail', thumbnailFile);
+    }
+
     try {
-      await createCourse(formattedValues);
+      await createCourse(formData);
       message.success('Course created successfully in draft mode.');
       navigate(TEACHER_ROUTES.COURSES);
     } catch (err) {
@@ -125,7 +140,6 @@ function CourseNewPage() {
           size="large"
           initialValues={{
             difficulty: 'beginner',
-            isSequential: false,
             tags: [],
           }}
         >
@@ -168,9 +182,40 @@ function CourseNewPage() {
             </Form.Item>
           </div>
 
-          <Form.Item label="Thumbnail URL" name="thumbnailUrl" rules={fieldRules.thumbnailUrl}>
-            <Input placeholder="https://example.com/images/course-cover.jpg" className="rounded-md" />
-          </Form.Item>
+          <div className="rounded-lg border border-border bg-surface2/50 my-3 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-border/50 bg-surface3/20">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text3">
+                Course Thumbnail Image
+              </span>
+            </div>
+            <div className="p-4 flex flex-col gap-3">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                id="course-thumbnail-file-input"
+              />
+              <div className="flex items-center gap-3">
+                <Button
+                  icon={<UploadOutlined />}
+                  onClick={() => document.getElementById('course-thumbnail-file-input').click()}
+                  className="flex-shrink-0 bg-surface3 text-text1 border-border hover:border-primary"
+                >
+                  Choose Image
+                </Button>
+                <span className={
+                  'text-[12px] truncate flex-1 ' +
+                  (thumbnailFile ? 'text-primary font-medium' : 'text-text3')
+                }>
+                  {thumbnailFile ? thumbnailFile.name : 'No file chosen'}
+                </span>
+              </div>
+              <p className="text-[10px] text-text3 m-0 leading-relaxed">
+                PNG, JPG, JPEG, WEBP — Max 10 MB. Upload triggers on save.
+              </p>
+            </div>
+          </div>
 
           <Form.Item label="Tags (Press Enter to add)" name="tags">
             <Select
@@ -193,22 +238,6 @@ function CourseNewPage() {
               }))}
               allowClear
             />
-          </Form.Item>
-
-          <Form.Item
-            label={
-              <div>
-                <span className="text-text1">Sequential Progress Enforcement</span>
-                <p className="text-xs text-text3 font-normal mt-0.5 leading-normal">
-                  If enabled, students must complete each lesson in order before unlocking subsequent lessons.
-                </p>
-              </div>
-            }
-            name="isSequential"
-            valuePropName="checked"
-            className="border border-border p-4 rounded-lg bg-surface2"
-          >
-            <Switch strokeColor="#0cdeed" />
           </Form.Item>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-6 border-t border-border">

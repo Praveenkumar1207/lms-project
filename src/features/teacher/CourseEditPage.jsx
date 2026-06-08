@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Form, Input, Select, Switch, Button, Card, Alert, message, Spin} from 'antd';
 import {useNavigate, useParams} from 'react-router-dom';
-import {ArrowLeftOutlined, BookOutlined, SaveOutlined} from '@ant-design/icons';
+import {ArrowLeftOutlined, BookOutlined, SaveOutlined, UploadOutlined} from '@ant-design/icons';
 import {getCourse, updateCourse, getCategories, getEducators} from '../../services/courseService';
 import {TEACHER_ROUTES} from '../../constants/routes';
 import {fieldRules} from './components/courses/CourseFormRules';
@@ -16,6 +16,14 @@ function CourseEditPage() {
   const [loadingEducators, setLoadingEducators] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [existingThumbnailUrl, setExistingThumbnailUrl] = useState('');
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setThumbnailFile(e.target.files[0]);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -35,14 +43,14 @@ function CourseEditPage() {
 
           const coEducatorIds = (courseData.educators || []).map((edu) => edu._id || edu);
 
+          setExistingThumbnailUrl(courseData.thumbnailUrl || '');
+
           form.setFieldsValue({
             title: courseData.title,
             description: courseData.description,
             categoryId: courseData.categoryId?._id || courseData.categoryId || null,
             difficulty: courseData.difficulty,
-            thumbnailUrl: courseData.thumbnailUrl,
             tags: courseData.tags || [],
-            isSequential: !!courseData.isSequential,
             status: courseData.status,
             educators: coEducatorIds,
           });
@@ -65,14 +73,27 @@ function CourseEditPage() {
   const handleSubmit = async (values) => {
     setSubmitting(true);
     setError('');
-    const formattedValues = {
-      ...values,
-      tags: values.tags || [],
-      isSequential: !!values.isSequential,
-      educators: values.educators || [],
-    };
+    const formData = new FormData();
+    formData.append('title', values.title);
+    formData.append('description', values.description);
+    if (values.categoryId) {
+      formData.append('categoryId', values.categoryId);
+    } else {
+      formData.append('categoryId', '');
+    }
+    formData.append('difficulty', values.difficulty || 'beginner');
+    formData.append('status', values.status || 'draft');
+    formData.append('tags', JSON.stringify(values.tags || []));
+    formData.append('educators', JSON.stringify(values.educators || []));
+
+    if (thumbnailFile) {
+      formData.append('thumbnail', thumbnailFile);
+    } else if (existingThumbnailUrl) {
+      formData.append('thumbnailUrl', existingThumbnailUrl);
+    }
+
     try {
-      await updateCourse(courseId, formattedValues);
+      await updateCourse(courseId, formData);
       message.success('Course updated successfully.');
       navigate(TEACHER_ROUTES.COURSES);
     } catch (err) {
@@ -167,9 +188,50 @@ function CourseEditPage() {
             </Form.Item>
           </div>
 
-          <Form.Item label="Thumbnail URL" name="thumbnailUrl" rules={fieldRules.thumbnailUrl}>
-            <Input placeholder="https://example.com/images/course-cover.jpg" className="rounded-md" />
-          </Form.Item>
+          <div className="rounded-lg border border-border bg-surface2/50 my-3 overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-border/50 bg-surface3/20">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-text3">
+                Course Thumbnail Image
+              </span>
+            </div>
+            <div className="p-4 flex flex-col gap-3">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                id="course-thumbnail-file-input"
+              />
+              <div className="flex items-center gap-3">
+                <Button
+                  icon={<UploadOutlined />}
+                  onClick={() => document.getElementById('course-thumbnail-file-input').click()}
+                  className="flex-shrink-0 bg-surface3 text-text1 border-border hover:border-primary"
+                >
+                  Choose Image
+                </Button>
+                <span className={
+                  'text-[12px] truncate flex-1 ' +
+                  (thumbnailFile ? 'text-primary font-medium' : 'text-text3')
+                }>
+                  {thumbnailFile ? thumbnailFile.name : 'No file chosen'}
+                </span>
+              </div>
+              <p className="text-[10px] text-text3 m-0 leading-relaxed">
+                PNG, JPG, JPEG, WEBP — Max 10 MB. Upload triggers on save.
+              </p>
+              {existingThumbnailUrl && !thumbnailFile && (
+                <div className="mt-2 flex items-center gap-4 p-2 rounded-md bg-surface3/30 border border-border w-fit">
+                  <span className="text-[11px] font-semibold text-text3">Current Thumbnail:</span>
+                  <img
+                    src={existingThumbnailUrl}
+                    alt="Current Course Thumbnail"
+                    className="h-16 w-28 object-cover rounded-md border border-border"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
 
           <Form.Item label="Tags (Press Enter to add)" name="tags">
             <Select
@@ -192,16 +254,6 @@ function CourseEditPage() {
               }))}
               allowClear
             />
-          </Form.Item>
-
-          <Form.Item
-            name="isSequential"
-            label="Sequential Progress Enforcement"
-            valuePropName="checked"
-            help="If enabled, students must complete each lesson in order before unlocking subsequent lessons."
-            className="border border-border p-3.5 rounded-lg bg-surface2 mt-2"
-          >
-            <Switch />
           </Form.Item>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-6 border-t border-border">
