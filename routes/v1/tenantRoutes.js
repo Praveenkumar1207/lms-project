@@ -9,17 +9,17 @@ const {validateCreateUser} = require('../../validations/userValidation');
 router.use(authenticate);
 router.use(authorize('tenantadmin'));
 
-// ==========================================
+
 // TENANT PROFILE & SETTINGS
-// ==========================================
+
 router.get('/profile', tenantController.getTenantProfile);
 router.patch('/profile', tenantController.updateTenantProfile);
 router.get('/settings', tenantController.getTenantSettings);
 router.patch('/settings', tenantController.updateTenantSettings);
 
-// ==========================================
+
 // USER MANAGEMENT
-// ==========================================
+
 router.get('/users', tenantController.listTenantUsers);
 router.post('/users/teachers', validateCreateUser, tenantController.createTeacher);
 router.post('/users/students', validateCreateUser, tenantController.createStudent);

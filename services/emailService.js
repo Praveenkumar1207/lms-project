@@ -13,9 +13,7 @@ const getFrontendUrl = () => {
   return isProd ? FRONTEND_URL : 'http://localhost:5173';
 };
 
-/**
- * Sends a transactional email using the Brevo Node SDK.
- */
+// Sends a transactional email using the Brevo Node SDK.
 const sendEmail = async ({toEmail, toName, subject, htmlContent}) => {
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
   if (!isConfigured) {
@@ -51,9 +49,7 @@ const sendEmail = async ({toEmail, toName, subject, htmlContent}) => {
   }
 };
 
-/**
- * Sends a password reset email to the user.
- */
+// Sends a password reset email to the user.
 const sendForgotPasswordEmail = async (user, otp) => {
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
   if (!isConfigured) {
@@ -161,9 +157,7 @@ const sendForgotPasswordEmail = async (user, otp) => {
   });
 };
 
-/**
- * Sends a course enrollment confirmation email to the student.
- */
+// Sends a course enrollment confirmation email to the student.
 const sendCourseEnrollmentEmail = async (student, course) => {
   const courseLink = `${getFrontendUrl()}/learn/courses/${course._id}`;
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
@@ -304,9 +298,7 @@ const sendCourseEnrollmentEmail = async (student, course) => {
   });
 };
 
-/**
- * Sends a congratulations and certificate download link to the student.
- */
+// Sends a congratulations and certificate download link to the student.
 const sendCourseCompletionEmail = async (student, course, certificate) => {
   const downloadLink = certificate.pdfUrl;
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';

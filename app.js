@@ -8,6 +8,7 @@ const errorHandler = require('./middleware/errorMiddleware');
 const router = require('./routes');
 const {authLimiter} = require('./middleware/rateLimiterMiddleware');
 const connectDB = require('./connections/database');
+const logger = require('./utils/logger');
 
 const app = express();
 
@@ -61,12 +62,12 @@ const startServer = async () => {
   await connectDB();
 
   const server = app.listen(PORT, () => {
-    console.log(`[INFO] Server running in ${NODE_ENV} mode on port ${PORT}`);
+    logger.info(`Server running in ${NODE_ENV} mode on port ${PORT}`);
   });
 
   // Handle unhandled promise rejections
   process.on('unhandledRejection', (err) => {
-    console.error(`[CRITICAL] Unhandled Rejection: ${err && err.message ? err.message : err}`);
+    logger.error(`Unhandled Rejection: ${err && err.message ? err.message : err}`);
     server.close(() => process.exit(1));
   });
 };

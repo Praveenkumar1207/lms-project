@@ -6,9 +6,9 @@ const ApiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 const asyncHandler = require('../utils/asyncHandler');
 
-// ==========================================
+
 // TENANT PROFILE & SETTINGS
-// ==========================================
+
 
 // Get own tenant profile
 const getTenantProfile = asyncHandler(async (req, res) => {
@@ -21,7 +21,7 @@ const updateTenantProfile = asyncHandler(async (req, res) => {
   // Restrict what a tenant admin can update
   const {name, primaryContact, logoUrl} = req.body;
   // eslint-disable-next-line
-  const updatedTenant = await tenantService.updateTenant(req.user.tenantId, {name, primaryContact, logoUrl});
+  const updatedTenant = await tenantService.updateTenant(req.user.tenantId, { name, primaryContact, logoUrl });
 
   const caller = await User.findById(req.user.id);
   await auditService.logAction({
@@ -70,9 +70,9 @@ const updateTenantSettings = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, updatedTenant.settings, 'Tenant settings updated successfully.');
 });
 
-// ==========================================
+
 // USER MANAGEMENT
-// ==========================================
+
 
 // List all users in tenant (paginated, with role filter)
 const listTenantUsers = asyncHandler(async (req, res) => {

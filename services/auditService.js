@@ -1,4 +1,5 @@
 const {AuditLog} = require('../models');
+const logger = require('../utils/logger');
 
 // Record a security or administrative action in the system audit logs.
 const logAction = async ({
@@ -35,7 +36,7 @@ const logAction = async ({
       userAgent,
     });
   } catch (err) {
-    console.error(`[AUDIT LOG ERROR] Failed to write audit log: ${err.message}`);
+    logger.error(`Failed to write audit log: ${err.message}`);
   }
 };
 

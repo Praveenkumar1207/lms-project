@@ -7,7 +7,7 @@ const checkEmailUnique = async (email) => {
   const user = await User.findOne({email, isDeleted: false});
   if (user) {
     // eslint-disable-next-line
-    throw new ApiError(499, 'Email address is already in use.', [{field: 'email', message: 'Email address is already in use.'}]);
+    throw new ApiError(499, 'Email address is already in use.', [{ field: 'email', message: 'Email address is already in use.' }]);
   }
 };
 
@@ -123,9 +123,9 @@ const getUserStatus = async (userId, tenantId = null) => {
   };
 };
 
-// ==========================================
+
 // TENANT ADMIN SPECIFIC SERVICES (B-20 / PHASE 2)
-// ==========================================
+
 
 // Create a Teacher account under a Tenant (Tenant Admin operation)
 const createTeacher = async (tenantId, data) => {

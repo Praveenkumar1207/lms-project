@@ -2,6 +2,7 @@ const {Enrolment} = require('../models');
 const {Course} = require('../models');
 const {User} = require('../models');
 const ApiError = require('../utils/apiError');
+const logger = require('../utils/logger');
 
 const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
   // 1. Fetch course by id (we will enforce tenant scoping based on course.saleScope)
@@ -74,7 +75,7 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
 
     const emailService = require('./emailService');
     emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
-      console.error(`[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`);
+      logger.error(`Failed to send enrollment email to ${student.email}: ${err.message}`);
     });
 
     return enrolment;
@@ -91,7 +92,7 @@ const enrol = async (tenantId, studentId, courseId, enrolledBy) => {
 
   const emailService = require('./emailService');
   emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
-    console.error(`[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`);
+    logger.error(`Failed to send enrollment email to ${student.email}: ${err.message}`);
   });
 
   return enrolment;
@@ -180,9 +181,7 @@ const bulkEnrol = async (tenantId, courseId, studentIds, enrolledBy) => {
 
       const emailService = require('./emailService');
       emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
-        console.error(
-          `[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`,
-        );
+        logger.error(`Failed to send enrollment email to ${student.email}: ${err.message}`);
       });
 
       return {status: 'enrolled', enrolment};
@@ -198,9 +197,7 @@ const bulkEnrol = async (tenantId, courseId, studentIds, enrolledBy) => {
 
     const emailService = require('./emailService');
     emailService.sendCourseEnrollmentEmail(student, course).catch((err) => {
-      console.error(
-        `[ERROR] Failed to send enrollment email to ${student.email}: ${err.message}`,
-      );
+      logger.error(`Failed to send enrollment email to ${student.email}: ${err.message}`);
     });
 
     return {status: 'enrolled', enrolment};

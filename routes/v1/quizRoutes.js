@@ -39,17 +39,17 @@ const loadCourseFromQuiz = async (req, res, next) => {
   }
 };
 
-// ==========================================
+
 // COURSE-SCOPED QUIZZES
-// ==========================================
+
 // eslint-disable-next-line
 router.post('/courses/:courseId/quizzes', authenticate, authorize('teacher', 'tenantadmin'), loadCourse, requireOwnership, validateQuiz, quizController.createQuiz);
 // eslint-disable-next-line
 router.get('/courses/:courseId/quizzes', authenticate, authorize('teacher', 'tenantadmin', 'superadmin', 'student'), loadCourse, quizController.listQuizzes);
 
-// ==========================================
+
 // QUIZ-SPECIFIC MANAGEMENT
-// ==========================================
+
 router.get('/quizzes/:quizId', authenticate, quizController.getQuiz);
 // eslint-disable-next-line
 router.patch('/quizzes/:quizId', authenticate, authorize('teacher', 'tenantadmin'), loadCourseFromQuiz, requireOwnership, validateQuiz, quizController.updateQuiz);

@@ -4,6 +4,7 @@ const mediaService = require('../services/mediaService');
 const ApiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 const asyncHandler = require('../utils/asyncHandler');
+const logger = require('../utils/logger');
 
 const cleanupUploadedFile = async (filePath) => {
   if (!filePath) return;
@@ -11,7 +12,7 @@ const cleanupUploadedFile = async (filePath) => {
   try {
     await fs.unlink(filePath);
   } catch (error) {
-    console.warn(`[WARN] Failed to remove temporary upload file: ${error.message}`);
+    logger.warn(`Failed to remove temporary upload file: ${error.message}`);
   }
 };
 

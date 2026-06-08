@@ -1,6 +1,7 @@
 // eslint-disable-next-line
 const mongoose = require('mongoose');
 const connectDB = require('./connections/database');
+const logger = require('./utils/logger');
 
 // Import all models from the centralized models entry point
 const {
@@ -24,7 +25,7 @@ const seedData = async () => {
   try {
     await connectDB();
 
-    console.log('[SEED] Purging existing database collections...');
+    logger.info('[SEED] Purging existing database collections...');
     await Tenant.deleteMany({});
     await User.deleteMany({});
     await RefreshToken.deleteMany({});
@@ -40,7 +41,7 @@ const seedData = async () => {
     await Certificate.deleteMany({});
     await Announcement.deleteMany({});
 
-    console.log('[SEED] Seeding Tenants...');
+    logger.info('[SEED] Seeding Tenants...');
     const tenantAlpha = await Tenant.create({
       name: 'Alpha Academy',
       slug: 'alpha-academy',
@@ -59,7 +60,7 @@ const seedData = async () => {
       settings: {allowSelfEnrolment: true, allowStudentSignup: false},
     });
 
-    console.log('[SEED] Seeding Platform and Tenant Administrators...');
+    logger.info('[SEED] Seeding Platform and Tenant Administrators...');
     // Platform Super Admin
     await User.create({
       name: 'Platform Administrator',
@@ -90,7 +91,7 @@ const seedData = async () => {
       isActive: true,
     });
 
-    console.log('[SEED] Seeding Teachers and Students...');
+    logger.info('[SEED] Seeding Teachers and Students...');
     // Teachers (2 per tenant)
     const teachersAlpha = [];
     const teachersBeta = [];
@@ -155,7 +156,7 @@ const seedData = async () => {
       }));
     }
 
-    console.log('[SEED] Seeding Categories...');
+    logger.info('[SEED] Seeding Categories...');
     // eslint-disable-next-line
     const catDevAlpha = await Category.create({tenantId: tenantAlpha._id, name: 'Development', slug: 'development', description: 'Coding & Tech'});
     // eslint-disable-next-line
@@ -166,7 +167,7 @@ const seedData = async () => {
     // eslint-disable-next-line
     const catBizBeta = await Category.create({tenantId: tenantBeta._id, name: 'Humanities', slug: 'humanities', description: 'Arts & History'});
 
-    console.log('[SEED] Seeding Courses, Modules, and Lessons...');
+    logger.info('[SEED] Seeding Courses, Modules, and Lessons...');
     // Alpha Tenant Course 1: Full-Stack Web Development (Published)
     const courseAlpha1 = await Course.create({
       tenantId: tenantAlpha._id,
@@ -262,7 +263,7 @@ const seedData = async () => {
       textContent: 'Carbon hybridizes to sp3, sp2, and sp states.',
     });
 
-    console.log('[SEED] Seeding Quizzes and Questions...');
+    logger.info('[SEED] Seeding Quizzes and Questions...');
     // Quiz for Alpha Course 1
     const quizAlpha1 = await Quiz.create({
       tenantId: tenantAlpha._id,
@@ -309,7 +310,7 @@ const seedData = async () => {
       explanation: 'Hooks let you use state and other React features without writing a class.',
     });
 
-    console.log('[SEED] Seeding Enrolments, Progress, and Attempts...');
+    logger.info('[SEED] Seeding Enrolments, Progress, and Attempts...');
     // 1. Student 1 Alpha: Completed course (triggers certificate!)
     const enrolAlpha1 = await Enrolment.create({
       tenantId: tenantAlpha._id,
@@ -459,7 +460,7 @@ const seedData = async () => {
       issuedAt: new Date(),
     });
 
-    console.log('[SEED] Seeding Scoped Announcements...');
+    logger.info('[SEED] Seeding Scoped Announcements...');
     await Announcement.create({
       tenantId: tenantAlpha._id,
       scope: 'org',
@@ -477,32 +478,32 @@ const seedData = async () => {
       body: 'Please complete the newly added JSX functional components quiz by Friday.',
     });
 
-    console.log('\n==================================================');
-    console.log('            SANDBOX SEEDING COMPLETED             ');
-    console.log('==================================================');
-    console.log('Credentials Details:');
-    console.log('--------------------------------------------------');
-    console.log('1. Super Admin:');
-    console.log('   - Email:    admin@platform.com');
-    console.log('   - Password: superadmin123');
-    console.log('--------------------------------------------------');
-    console.log('2. Alpha Academy (Tenant ID: ' + tenantAlpha._id + '):');
-    console.log('   - Admin Email:    admin@alpha.com');
-    console.log('   - Teacher Email:  evelyn@alpha.com');
-    console.log('   - Student Email:  student1@alpha.com');
-    console.log('   - Password:       tenantadmin123 / teacher123 / student123');
-    console.log('--------------------------------------------------');
-    console.log('3. Beta School (Tenant ID: ' + tenantBeta._id + '):');
-    console.log('   - Admin Email:    admin@beta.com');
-    console.log('   - Teacher Email:  raymond@beta.com');
-    console.log('   - Student Email:  student1@beta.com');
-    console.log('   - Password:       tenantadmin123 / teacher123 / student123');
-    console.log('==================================================\n');
+    logger.info('\n==================================================');
+    logger.info('            SANDBOX SEEDING COMPLETED             ');
+    logger.info('==================================================');
+    logger.info('Credentials Details:');
+    logger.info('--------------------------------------------------');
+    logger.info('1. Super Admin:');
+    logger.info('   - Email:    admin@platform.com');
+    logger.info('   - Password: superadmin123');
+    logger.info('--------------------------------------------------');
+    logger.info('2. Alpha Academy (Tenant ID: ' + tenantAlpha._id + '):');
+    logger.info('   - Admin Email:    admin@alpha.com');
+    logger.info('   - Teacher Email:  evelyn@alpha.com');
+    logger.info('   - Student Email:  student1@alpha.com');
+    logger.info('   - Password:       tenantadmin123 / teacher123 / student123');
+    logger.info('--------------------------------------------------');
+    logger.info('3. Beta School (Tenant ID: ' + tenantBeta._id + '):');
+    logger.info('   - Admin Email:    admin@beta.com');
+    logger.info('   - Teacher Email:  raymond@beta.com');
+    logger.info('   - Student Email:  student1@beta.com');
+    logger.info('   - Password:       tenantadmin123 / teacher123 / student123');
+    logger.info('==================================================\n');
 
     process.exit(0);
   } catch (error) {
-    console.error(`[SEED ERROR] Seeding database failed: ${error.message}`);
-    if (error.stack) console.error(error.stack);
+    logger.error(`Seeding database failed: ${error.message}`);
+    if (error.stack) logger.error(error.stack);
     process.exit(1);
   }
 };

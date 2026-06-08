@@ -1,5 +1,6 @@
 const dotenv = require('dotenv');
 const path = require('path');
+const logger = require('../utils/logger');
 
 // Load environment variables from .env file
 dotenv.config({path: path.join(__dirname, '../.env')});
@@ -13,7 +14,7 @@ const requiredEnvVars = [
 // Check for required environment variables
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
-    console.error(`[ERROR] Missing required environment variable: ${envVar}`);
+    logger.error(`Missing required environment variable: ${envVar}`);
     process.exit(1);
   }
 }

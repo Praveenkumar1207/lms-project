@@ -9,6 +9,7 @@ const generateVerificationCode = require('../utils/generateVerificationCode');
 const {generateCertificatePDF} = require('../utils/pdfGenerator');
 const cloudinary = require('../utils/cloudinary');
 const {CLOUDINARY_API_SECRET} = require('../config');
+const logger = require('../utils/logger');
 
 const issueCertificate = async (studentId, courseId, tenantId) => {
   // 1. Check for existing certificate
@@ -75,7 +76,7 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
 
       pdfUrl = await uploadPromise();
     } catch (error) {
-      console.warn('[WARN] Cloudinary upload failed, falling back to mock URL:', error.message);
+      logger.warn(`Cloudinary upload failed, falling back to mock URL: ${error.message}`);
     }
   }
 
@@ -96,7 +97,7 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
 
   const emailService = require('./emailService');
   emailService.sendCourseCompletionEmail(student, course, certificate).catch((err) => {
-    console.error(`[ERROR] Failed to send certificate email to ${student.email}: ${err.message}`);
+    logger.error(`Failed to send certificate email to ${student.email}: ${err.message}`);
   });
 
   return certificate;

@@ -5,6 +5,7 @@ const {Lesson} = require('../models');
 const {Quiz} = require('../models');
 const {QuizAttempt} = require('../models');
 const ApiError = require('../utils/apiError');
+const logger = require('../utils/logger');
 
 const markLessonComplete = async (tenantId, studentId, lessonId, enrolmentId) => {
   // 1. Verify enrolment exists
@@ -157,8 +158,10 @@ const checkCourseCompletion = async (tenantId, studentId, courseId, enrolment) =
       await certificateService.issueCertificate(studentId, courseId, tenantId);
       return true;
     } catch (error) {
-      // eslint-disable-next-line
-      console.error(`[ERROR] Failed to issue certificate for student ${studentId} in course ${courseId}: ${error.message}`);
+      logger.error(
+        `Failed to issue certificate for student ${studentId} ` +
+        `in course ${courseId}: ${error.message}`,
+      );
       return false;
     }
   }
