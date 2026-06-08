@@ -86,7 +86,9 @@ const getMe = asyncHandler(async (req, res) => {
     name: user.name,
     email: user.email,
     role: user.role,
-    tenantId: user.tenantId ? user.tenantId.toString() : null,
+    tenantId: user.tenantId ? (user.tenantId._id ? user.tenantId._id.toString() :
+      user.tenantId.toString()) : null,
+    tenantName: user.tenantId && user.tenantId.name ? user.tenantId.name : null,
     avatarUrl: user.avatarUrl,
     createdAt: user.createdAt,
   };
@@ -105,7 +107,10 @@ const updateMe = asyncHandler(async (req, res) => {
     name: updatedUser.name,
     email: updatedUser.email,
     role: updatedUser.role,
-    tenantId: updatedUser.tenantId ? updatedUser.tenantId.toString() : null,
+    tenantId: updatedUser.tenantId ? (updatedUser.tenantId._id ?
+      updatedUser.tenantId._id.toString() : updatedUser.tenantId.toString()) : null,
+    tenantName: updatedUser.tenantId && updatedUser.tenantId.name ?
+      updatedUser.tenantId.name : null,
     avatarUrl: updatedUser.avatarUrl,
   };
   return ApiResponse.success(

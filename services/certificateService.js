@@ -108,11 +108,34 @@ const getCertificate = async (certificateId, studentId) => {
   if (!certificate) {
     throw new ApiError(404, 'Certificate not found or access denied.');
   }
+
+  // Check if enrolment is completed
+  const enrolment = await Enrolment.findOne({
+    courseId: certificate.courseId,
+    studentId,
+    status: 'completed',
+  });
+  if (!enrolment) {
+    throw new ApiError(403, 'Certificate is locked. Complete all lessons and quizzes first.');
+  }
+
   return certificate;
 };
 
 const listStudentCertificates = async (studentId, tenantId) => {
-  return Certificate.find({studentId, tenantId}).sort({issuedAt: -1});
+  const certificates = await Certificate.find({studentId, tenantId}).sort({issuedAt: -1});
+  const filteredCertificates = [];
+  for (const cert of certificates) {
+    const enrolment = await Enrolment.findOne({
+      courseId: cert.courseId,
+      studentId,
+      status: 'completed',
+    });
+    if (enrolment) {
+      filteredCertificates.push(cert);
+    }
+  }
+  return filteredCertificates;
 };
 
 const verifyCertificate = async (verificationCode) => {
@@ -123,6 +146,15 @@ const verifyCertificate = async (verificationCode) => {
 
   if (!certificate) {
     throw new ApiError(404, 'Invalid certificate verification code.');
+  }
+
+  const enrolment = await Enrolment.findOne({
+    courseId: certificate.courseId,
+    studentId: certificate.studentId._id,
+    status: 'completed',
+  });
+  if (!enrolment) {
+    throw new ApiError(403, 'This certificate is currently suspended/invalid.');
   }
 
   return certificate;
