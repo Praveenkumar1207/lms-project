@@ -89,10 +89,6 @@ const courseSchema = new mongoose.Schema(
       enum: ['draft', 'published', 'archived'],
       default: 'draft',
     },
-    isSequential: {
-      type: Boolean,
-      default: false,
-    },
     totalLessons: {
       type: Number,
       default: 0,

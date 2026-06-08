@@ -38,16 +38,11 @@ const validateCourse = [
     .withMessage('Invalid Category ID format'),
   body('thumbnailUrl')
     .optional({nullable: true, checkFalsy: true})
-    .isURL()
-    .withMessage('Thumbnail URL must be a valid URL'),
+    .trim(),
   body('tags')
     .optional({nullable: true, checkFalsy: true})
     .isArray()
     .withMessage('Tags must be an array of strings'),
-  body('isSequential')
-    .optional({nullable: true, checkFalsy: true})
-    .isBoolean()
-    .withMessage('isSequential must be a boolean'),
   body('educators')
     .optional({nullable: true, checkFalsy: true})
     .isArray()

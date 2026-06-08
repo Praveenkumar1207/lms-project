@@ -104,6 +104,19 @@ const listVideoAssets = async (tenantId, page = 1, limit = 20) => {
   };
 };
 
+const uploadImage = async (filePath, folder = 'lms/thumbnails') => {
+  if (!CLOUDINARY_API_SECRET || CLOUDINARY_API_SECRET === 'dev_cloudinary_secret_key') {
+    return {
+      secure_url: 'https://res.cloudinary.com/lms_mock/image/upload/placeholder.png',
+      public_id: 'mock_thumbnail_id',
+    };
+  }
+  return cloudinary.uploader.upload(filePath, {
+    resource_type: 'image',
+    folder,
+  });
+};
+
 module.exports = {
   generateUploadSignature,
   deleteMedia,
@@ -111,4 +124,5 @@ module.exports = {
   saveVideoAsset,
   uploadAndSaveVideo,
   listVideoAssets,
+  uploadImage,
 };
