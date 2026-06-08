@@ -415,7 +415,9 @@ function CourseDetailPage() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* ── Main Details Tabs (Left 2 Columns) ── */}
+        {
+          // ── Main Details Tabs (Left 2 Columns) ──
+        }
         <div className="lg:col-span-2">
           <Card className="border-border bg-surface shadow-sm">
             <Tabs defaultActiveKey="about" items={tabItems} />

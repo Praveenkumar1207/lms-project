@@ -33,9 +33,7 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
             video: videoFile,
           });
         })
-        .catch((info) => {
-          console.log('Validate Failed:', info);
-        });
+        .catch(() => {});
   };
 
   const handleFileChange = (e) => {

@@ -139,7 +139,9 @@ function CoursesPage() {
         handleStatusChange={handleStatusChange}
       />
 
-      {/* Courses List / Results */}
+      {
+        // Courses List / Results
+      }
       {loading ? (
         <div className="flex h-[40vh] w-full items-center justify-center bg-surface2">
           <Spin size="large" tip="Loading courses..." />

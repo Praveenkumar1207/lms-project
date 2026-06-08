@@ -56,7 +56,9 @@ function CertificateCard({certificate, onDownload}) {
         }}
       />
 
-      {/* Icon + Course name */}
+      {
+        // Icon + Course name
+      }
       <div
         style={{display: 'flex', alignItems: 'flex-start', gap: '12px'}}
       >

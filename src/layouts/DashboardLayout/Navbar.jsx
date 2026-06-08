@@ -139,7 +139,9 @@ function Navbar({collapsed, toggleCollapse}) {
             />
 
 
-            {/* Brand logo & name */}
+            {
+              // Brand logo & name
+            }
             <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
               <div
                 className={

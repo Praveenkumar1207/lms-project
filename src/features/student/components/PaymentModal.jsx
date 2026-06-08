@@ -215,7 +215,9 @@ function PaymentModal({
         {phase === 'processing' && <ProcessingScreen />}
         {phase === 'success' && <SuccessScreen onClose={() => onClose()} />}
 
-        {/* ── LEFT PANE (Blue Branding) ── */}
+        {
+          // ── LEFT PANE (Blue Branding) ──
+        }
         <div className='w-[32%] flex flex-col p-6 relative overflow-hidden' style={{backgroundColor: THEME}}>
           <div className='absolute bottom-0 left-0 right-0 h-48 opacity-20 pointer-events-none'>
             <div

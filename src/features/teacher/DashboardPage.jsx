@@ -112,7 +112,9 @@ function DashboardPage() {
       }
       <StatsOverview stats={stats} />
 
-      {/* Course Performance Table */}
+      {
+        // Course Performance Table
+      }
       <Card
         className="border-border bg-surface rounded-lg mt-2"
         title={

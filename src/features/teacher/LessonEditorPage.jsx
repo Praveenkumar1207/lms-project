@@ -82,7 +82,9 @@ function LessonEditorPage() {
       <div className="flex flex-col lg:flex-row gap-5 w-full">
         <LessonEditorSidebar lesson={lesson} />
 
-        {/* Editor Panels */}
+        {
+          // Editor Panels
+        }
         <div className="flex-1 flex flex-col gap-5">
           {
             // Notes / Text Content
@@ -114,7 +116,9 @@ function LessonEditorPage() {
             />
           )}
 
-          {/* Resources Panel */}
+          {
+            // Resources Panel
+          }
           <LessonResourcesPanel
             resources={resources}
             onAdd={handleAddResource}

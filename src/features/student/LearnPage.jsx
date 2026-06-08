@@ -206,7 +206,9 @@ function LearnPage() {
 
   return (
     <div className="flex flex-col h-screen w-full bg-surface2 overflow-hidden text-left">
-      {/* ── Header ── */}
+      {
+        // ── Header ──
+      }
       <header className="h-16 flex items-center justify-between border-b border-border bg-surface px-6 z-10">
         <div className="flex items-center gap-3">
           <Button
@@ -230,7 +232,9 @@ function LearnPage() {
           </div>
         </div>
 
-        {/* Header Progress Tracker */}
+        {
+          // Header Progress Tracker
+        }
         {enrolment && (
           <div className="hidden sm:flex items-center gap-4 flex-1 max-w-sm justify-center">
             <span className="text-xs text-text2 font-semibold flex-shrink-0">
@@ -260,14 +264,20 @@ function LearnPage() {
         </Button>
       </header>
 
-      {/* ── Main Workspace ── */}
+      {
+        // ── Main Workspace ──
+      }
       <div className="flex-1 flex overflow-hidden">
-        {/* Left/Center Study Frame */}
+        {
+          // Left/Center Study Frame
+        }
         <main className="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col justify-between">
           <div className="max-w-4xl w-full mx-auto flex-1 flex flex-col gap-6">
             {activeLesson ? (
               <>
-                {/* Lesson Header Title */}
+                {
+                  // Lesson Header Title
+                }
                 <div>
                   <Tag
                     color="cyan"
@@ -280,7 +290,9 @@ function LearnPage() {
                   </h2>
                 </div>
 
-                {/* Main Content Viewer depending on lesson type */}
+                {
+                  // Main Content Viewer depending on lesson type
+                }
                 <div className="flex-1">
                   {activeLesson.type === 'video' && (
                     <VideoPlayer
@@ -322,7 +334,9 @@ function LearnPage() {
             )}
           </div>
 
-          {/* Bottom Navigation Controls */}
+          {
+            // Bottom Navigation Controls
+          }
           <div
             className={
               'max-w-4xl w-full mx-auto mt-8 pt-4 border-t ' +
@@ -359,7 +373,9 @@ function LearnPage() {
           </div>
         </main>
 
-        {/* Right Sidebar Syllabus accordion */}
+        {
+          // Right Sidebar Syllabus accordion
+        }
         <aside className="hidden lg:block w-80 flex-shrink-0">
           <LessonSidebar
             modules={modules}

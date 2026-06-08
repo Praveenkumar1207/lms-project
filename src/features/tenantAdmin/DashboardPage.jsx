@@ -65,7 +65,9 @@ function TenantAdminDashboardPage() {
         subtitle={`Welcome back, ${user?.name ?? 'Admin'}. Manage your organisation's learning operations.`}
       />
 
-      {/* Top Stats Grid */}
+      {
+        // Top Stats Grid
+      }
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <StatCard

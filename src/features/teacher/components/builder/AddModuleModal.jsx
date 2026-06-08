@@ -22,9 +22,7 @@ function AddModuleModal({open, onCancel, onSubmit, moduleObj, loading}) {
         .then((values) => {
           onSubmit(values);
         })
-        .catch((info) => {
-          console.log('Validate Failed:', info);
-        });
+        .catch(() => {});
   };
 
   return (

@@ -106,7 +106,9 @@ function SuperAdminDashboardPage() {
         subtitle={`Welcome back, ${user?.name ?? 'Admin'}. Platform-wide overview.`}
       />
 
-      {/* ── Primary Stat Cards ── */}
+      {
+        // ── Primary Stat Cards ──
+      }
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} xl={6}>
           <StatCard
@@ -250,7 +252,9 @@ function SuperAdminDashboardPage() {
       }
       <TenantRequestsList onRefreshTenants={refreshTenants} />
 
-      {/* ── Tenant List ── */}
+      {
+        // ── Tenant List ──
+      }
       <TenantList
         tenants={tenants}
         loading={tenantsLoading}

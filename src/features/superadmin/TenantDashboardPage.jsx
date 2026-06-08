@@ -99,7 +99,9 @@ function TenantDashboardPage() {
         </p>
       </div>
 
-      {/* Top Stats Grid */}
+      {
+        // Top Stats Grid
+      }
       <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'>
         <StatCard
           title='Total Students'
@@ -124,7 +126,9 @@ function TenantDashboardPage() {
       </div>
 
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
-        {/* Left Column - Chart */}
+        {
+          // Left Column - Chart
+        }
         <div
           className={
             'rounded-xl border border-border bg-surface p-6 shadow-sm ' +
@@ -194,7 +198,9 @@ function TenantDashboardPage() {
           )}
         </div>
 
-        {/* Right Column - Secondary Metrics */}
+        {
+          // Right Column - Secondary Metrics
+        }
         <div className='flex flex-col gap-6'>
           <div
             className={

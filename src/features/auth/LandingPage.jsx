@@ -118,7 +118,9 @@ function LandingPage() {
         style={{width: `${scrollProgress}%`}}
       />
 
-      {/* Grid Pattern Background */}
+      {
+        // Grid Pattern Background
+      }
       <div className="absolute inset-0 grid-bg grid-mask opacity-70 pointer-events-none z-0" />
       <style>{`
         @keyframes float {

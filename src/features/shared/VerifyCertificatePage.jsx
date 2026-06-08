@@ -114,7 +114,9 @@ function VerifyCertificatePage() {
         }
         <div style={styles.accentBar} />
 
-        {/* Header */}
+        {
+          // Header
+        }
         <div style={styles.header}>
           <div style={styles.iconCircle}>
             <CheckCircleOutlined
@@ -132,7 +134,9 @@ function VerifyCertificatePage() {
         }
         <div style={styles.divider} />
 
-        {/* Certificate details */}
+        {
+          // Certificate details
+        }
         <div style={styles.detailsGrid}>
           <DetailRow
             icon={<SafetyCertificateOutlined />}
