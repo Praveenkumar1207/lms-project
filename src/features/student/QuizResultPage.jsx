@@ -298,7 +298,7 @@ function QuizResultPage() {
         >
           Return to Course Details
         </Button>
-        {quiz?.allowRetake && (
+        {(quiz?.allowRetake || (isGraded && !attempt.isPassed)) && (
           <Button
             type="primary"
             onClick={() => navigate(`/learn/courses/${courseId}/quiz/${quizId}`)}

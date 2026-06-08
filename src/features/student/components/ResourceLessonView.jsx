@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Button, Card, List, Typography} from 'antd';
-import {CheckCircleOutlined, CheckCircleFilled, DownloadOutlined} from '@ant-design/icons';
+import {CheckCircleOutlined, CheckCircleFilled, LinkOutlined} from '@ant-design/icons';
 import {markComplete} from '../../../services/progressService';
 
 function ResourceLessonView({lesson, enrolmentId, isCompleted, onComplete}) {
@@ -13,7 +13,7 @@ function ResourceLessonView({lesson, enrolmentId, isCompleted, onComplete}) {
           if (onComplete) onComplete(lesson._id);
         })
         .catch(() => {
-        // Silent error
+          // Silent error
         })
         .finally(() => {
           setLoading(false);
@@ -55,7 +55,7 @@ function ResourceLessonView({lesson, enrolmentId, isCompleted, onComplete}) {
                     'font-semibold hover:text-primary-hover'
                   }
                 >
-                  <DownloadOutlined /> Download
+                  <LinkOutlined /> Open Resource
                 </Typography.Link>
               </List.Item>
             )}
@@ -63,7 +63,7 @@ function ResourceLessonView({lesson, enrolmentId, isCompleted, onComplete}) {
         ) : (
           <div className="flex-1 flex items-center justify-center py-10">
             <p className="text-text3 italic">
-              No downloadable resources provided for this lesson.
+              No resources provided for this lesson.
             </p>
           </div>
         )}

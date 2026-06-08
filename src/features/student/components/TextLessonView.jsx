@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
-import {Button, Card} from 'antd';
-import {CheckCircleOutlined, CheckCircleFilled} from '@ant-design/icons';
+import {Button, Card, List, Typography} from 'antd';
+import {CheckCircleOutlined, CheckCircleFilled, LinkOutlined} from '@ant-design/icons';
 import {markComplete} from '../../../services/progressService';
 
 function TextLessonView({lesson, enrolmentId, isCompleted, onComplete}) {
@@ -33,6 +33,41 @@ function TextLessonView({lesson, enrolmentId, isCompleted, onComplete}) {
           </p>
         )}
       </div>
+
+      {lesson.resources && lesson.resources.length > 0 && (
+        <div className="mt-8 border-t border-border/50 pt-6">
+          <h4 className="text-sm font-bold text-text1 mb-3">Lesson Resources</h4>
+          <List
+            size="small"
+            bordered
+            dataSource={lesson.resources}
+            className="bg-surface2/30 border-border/50 rounded-lg overflow-hidden"
+            renderItem={(item) => (
+              <List.Item
+                className={
+                  'border-border/30 hover:bg-surface2/50 ' +
+                  'transition-colors px-4 py-3 flex justify-between items-center'
+                }
+              >
+                <span className="text-sm font-semibold text-text1 truncate flex-1 mr-4">
+                  {item.label || 'Resource Attachment'}
+                </span>
+                <Typography.Link
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    'flex items-center gap-1.5 text-xs text-primary ' +
+                    'font-semibold hover:text-primary-hover'
+                  }
+                >
+                  <LinkOutlined /> Open Resource
+                </Typography.Link>
+              </List.Item>
+            )}
+          />
+        </div>
+      )}
 
       <div className="border-t border-border/50 pt-5 mt-6 flex justify-end">
         {isCompleted ? (
