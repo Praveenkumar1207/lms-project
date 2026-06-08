@@ -5,9 +5,9 @@ const {Enrolment} = require('../models');
 const ApiError = require('../utils/apiError');
 
 const submitAttempt = async (tenantId, studentId, quizId, enrolmentId, studentAnswers) => {
-  // 1. Verify enrolment is active
+  // 1. Verify enrolment is active or completed
   // eslint-disable-next-line
-  const enrolment = await Enrolment.findOne({_id: enrolmentId, tenantId, studentId, status: 'active'});
+  const enrolment = await Enrolment.findOne({_id: enrolmentId, tenantId, studentId, status: {$in: ['active', 'completed']}});
   if (!enrolment) {
     throw new ApiError(404, 'Active enrolment not found.');
   }
@@ -18,11 +18,11 @@ const submitAttempt = async (tenantId, studentId, quizId, enrolmentId, studentAn
     throw new ApiError(404, 'Quiz not found or is not published.');
   }
 
-  // 3. Check for existing attempts
-  const existingAttempt = await QuizAttempt.findOne({
-    quizId, studentId, enrolmentId, tenantId: quiz.tenantId,
+  // 3. Check for existing passed attempts
+  const existingPassedAttempt = await QuizAttempt.findOne({
+    quizId, studentId, enrolmentId, tenantId: quiz.tenantId, isPassed: true,
   });
-  if (existingAttempt) {
+  if (existingPassedAttempt) {
     if (!quiz.allowRetake) {
       throw new ApiError(422, 'Retakes are not allowed for this quiz.');
     }
