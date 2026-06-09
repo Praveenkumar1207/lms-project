@@ -16,5 +16,5 @@ export const ROLE_DASHBOARD_ROUTES = {
   [ROLES.SUPERADMIN]: '/superadmin/dashboard',
   [ROLES.TENANTADMIN]: '/admin/dashboard',
   [ROLES.TEACHER]: '/teacher/dashboard',
-  [ROLES.STUDENT]: '/learn/dashboard',
+  [ROLES.STUDENT]: '/learn',
 };

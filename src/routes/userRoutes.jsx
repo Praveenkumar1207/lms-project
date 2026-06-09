@@ -16,6 +16,7 @@ import CourseStudentsPage from '../features/teacher/CourseStudentsPage';
 import CourseAnnouncementsPage from '../features/teacher/CourseAnnouncementsPage';
 import QuizAttemptsPage from '../features/teacher/QuizAttemptsPage';
 import UserPage from '../features/student/DashboardPage';
+import StudentHomePage from '../features/student/HomePage';
 import StudentCoursesPage from '../features/student/CoursesPage';
 import CourseDetailPage from '../features/student/CourseDetailPage';
 import ProgressPage from '../features/student/ProgressPage';
@@ -83,7 +84,7 @@ export const teacherRoutes = [
 export const studentRoutes = [
   {
     path: STUDENT_ROUTES.ROOT,
-    element: <Navigate to={STUDENT_ROUTES.DASHBOARD} replace />,
+    element: <StudentHomePage />,
   },
   {
     path: STUDENT_ROUTES.DASHBOARD,

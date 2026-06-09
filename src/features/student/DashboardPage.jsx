@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {useSelector} from 'react-redux';
 import {Col, Row, Card, Spin, Empty, Button, Progress, Tag, message} from 'antd';
 import {
   BookOutlined,
@@ -6,15 +7,18 @@ import {
   PlayCircleOutlined,
   SafetyCertificateOutlined,
   NotificationOutlined,
+  QuestionCircleOutlined,
 } from '@ant-design/icons';
 import {useNavigate} from 'react-router-dom';
 
 import {getStats} from '../../services/statsService';
 import {getMyEnrolments} from '../../services/enrolmentService';
 import {listOrgAnnouncements} from '../../services/announcementService';
+import StudentOnboardingTour from './components/StudentOnboardingTour';
 
 function StudentDashboardPage() {
   const navigate = useNavigate();
+  const {user} = useSelector((state) => state.auth);
 
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -24,6 +28,12 @@ function StudentDashboardPage() {
 
   const [announcements, setAnnouncements] = useState([]);
   const [announcementsLoading, setAnnouncementsLoading] = useState(true);
+
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  const handleCloseOnboarding = () => {
+    setShowOnboarding(false);
+  };
 
   // Fetch student stats
   useEffect(() => {
@@ -144,8 +154,32 @@ function StudentDashboardPage() {
     );
   }
 
+
+
   return (
     <div className="flex flex-col gap-6 pb-12 w-full text-left">
+      {showOnboarding && <StudentOnboardingTour onClose={handleCloseOnboarding} />}
+
+      {/* Greeting Header */}
+      <div className="flex justify-between items-center gap-4 border-b border-border/10 pb-4">
+        <div>
+          <h1 className="text-xl md:text-2xl font-extrabold text-text1 m-0">
+            Welcome back, {user?.name || 'Learner'}!
+          </h1>
+          <p className="text-xs text-text3 mt-1 m-0">
+            Here's a summary of your learning progress and announcements.
+          </p>
+        </div>
+        <Button
+          type="default"
+          icon={<QuestionCircleOutlined />}
+          onClick={() => setShowOnboarding(true)}
+          className="border-white/10 text-text2 hover:text-primary hover:border-primary/50 text-xs py-1.5 h-auto flex items-center gap-1.5 cursor-pointer"
+        >
+          Quick Tour
+        </Button>
+      </div>
+
       {
         // 1. Continue Learning Banner
       }

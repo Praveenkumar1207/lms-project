@@ -142,7 +142,7 @@ function Navbar({collapsed, toggleCollapse}) {
             {
               // Brand logo & name
             }
-            <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/')}>
+            <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate(isStudent ? '/learn' : '/')}>
               <div
                 className={
                   'sidebar-logo-icon h-7 w-7 rounded-md flex items-center ' +
@@ -166,6 +166,7 @@ function Navbar({collapsed, toggleCollapse}) {
                     location.pathname.startsWith(item.matchPrefix) :
                     item.path !== '/teacher/dashboard' &&
                       item.path !== '/learn/dashboard' &&
+                      item.path !== '/learn' &&
                       location.pathname.startsWith(item.path));
 
                 return (
@@ -277,6 +278,7 @@ function Navbar({collapsed, toggleCollapse}) {
                   location.pathname.startsWith(item.matchPrefix) :
                   item.path !== '/teacher/dashboard' &&
                     item.path !== '/learn/dashboard' &&
+                    item.path !== '/learn' &&
                     location.pathname.startsWith(item.path));
 
               return (
