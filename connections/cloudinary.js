@@ -4,6 +4,7 @@ const {
   CLOUDINARY_API_KEY,
   CLOUDINARY_API_SECRET,
 } = require('../config');
+const logger = require('../utils/logger');
 
 if (CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET) {
   cloudinary.config({
@@ -12,9 +13,9 @@ if (CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET) {
     api_secret: CLOUDINARY_API_SECRET,
     secure: true,
   });
-  console.log('[INFO] Cloudinary configured successfully.');
+  logger.info('Cloudinary configured successfully.');
 } else {
-  console.warn('[WARN] Cloudinary credentials missing. Video uploads will not function.');
+  logger.warn('Cloudinary credentials missing. Video uploads will not function.');
 }
 
 module.exports = cloudinary;

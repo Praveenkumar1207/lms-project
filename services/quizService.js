@@ -4,9 +4,9 @@ const {Course} = require('../models');
 const {QuizAttempt} = require('../models');
 const ApiError = require('../utils/apiError');
 
-// ==========================================
+
 // QUIZ CRUD SERVICES
-// ==========================================
+
 
 const createQuiz = async (tenantId, courseId, data) => {
   const {title, description, passMark, allowRetake, timeLimit, lessonId, moduleId} = data;
@@ -140,9 +140,9 @@ const publishQuiz = async (tenantId, quizId) => {
   return updateQuiz(tenantId, quizId, {isPublished: true});
 };
 
-// ==========================================
+
 // QUESTIONS MANAGEMENT SERVICES
-// ==========================================
+
 
 const addQuestion = async (tenantId, quizId, data) => {
   const {type, text, options, correctOption, correctBool, marks, order, explanation} = data;

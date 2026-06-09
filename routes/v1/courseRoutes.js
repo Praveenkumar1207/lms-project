@@ -6,6 +6,25 @@ const authorize = require('../../middleware/authorizeMiddleware');
 const requireOwnership = require('../../middleware/requireOwnershipMiddleware');
 const {validateCourse, validatePublishCourse} = require('../../validations/courseValidation');
 const courseService = require('../../services/courseService');
+const imageUpload = require('../../middleware/imageUploadMiddleware');
+
+const parseMultipartCourse = (req, res, next) => {
+  if (typeof req.body.tags === 'string') {
+    try {
+      req.body.tags = JSON.parse(req.body.tags);
+    } catch {
+      // Keep as is
+    }
+  }
+  if (typeof req.body.educators === 'string') {
+    try {
+      req.body.educators = JSON.parse(req.body.educators);
+    } catch {
+      // Keep as is
+    }
+  }
+  next();
+};
 
 // All course routes require authenticated session
 router.use(authenticate);
@@ -28,10 +47,10 @@ router.get('/', courseController.listCourses);
 router.get('/educators', authorize('teacher', 'tenantadmin'), courseController.getEducators);
 router.get('/:courseId', loadCourse, courseController.getCourse);
 
-// Teacher-scoped authoring triggers
-router.post('/', authorize('teacher'), validateCourse, courseController.createCourse);
 // eslint-disable-next-line
-router.patch('/:courseId', authorize('teacher', 'tenantadmin'), loadCourse, requireOwnership, validateCourse, courseController.updateCourse);
+router.post('/', authorize('teacher'), imageUpload.single('thumbnail'), parseMultipartCourse, validateCourse, courseController.createCourse);
+// eslint-disable-next-line
+router.patch('/:courseId', authorize('teacher', 'tenantadmin'), loadCourse, requireOwnership, imageUpload.single('thumbnail'), parseMultipartCourse, validateCourse, courseController.updateCourse);
 
 // Admin-scoped publishing and deletion overrides
 router.patch(

@@ -9,6 +9,7 @@ const generateVerificationCode = require('../utils/generateVerificationCode');
 const {generateCertificatePDF} = require('../utils/pdfGenerator');
 const cloudinary = require('../utils/cloudinary');
 const {CLOUDINARY_API_SECRET} = require('../config');
+const logger = require('../utils/logger');
 
 const issueCertificate = async (studentId, courseId, tenantId) => {
   // 1. Check for existing certificate
@@ -75,7 +76,7 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
 
       pdfUrl = await uploadPromise();
     } catch (error) {
-      console.warn('[WARN] Cloudinary upload failed, falling back to mock URL:', error.message);
+      logger.warn(`Cloudinary upload failed, falling back to mock URL: ${error.message}`);
     }
   }
 
@@ -96,7 +97,7 @@ const issueCertificate = async (studentId, courseId, tenantId) => {
 
   const emailService = require('./emailService');
   emailService.sendCourseCompletionEmail(student, course, certificate).catch((err) => {
-    console.error(`[ERROR] Failed to send certificate email to ${student.email}: ${err.message}`);
+    logger.error(`Failed to send certificate email to ${student.email}: ${err.message}`);
   });
 
   return certificate;
@@ -107,11 +108,34 @@ const getCertificate = async (certificateId, studentId) => {
   if (!certificate) {
     throw new ApiError(404, 'Certificate not found or access denied.');
   }
+
+  // Check if enrolment is completed
+  const enrolment = await Enrolment.findOne({
+    courseId: certificate.courseId,
+    studentId,
+    status: 'completed',
+  });
+  if (!enrolment) {
+    throw new ApiError(403, 'Certificate is locked. Complete all lessons and quizzes first.');
+  }
+
   return certificate;
 };
 
 const listStudentCertificates = async (studentId, tenantId) => {
-  return Certificate.find({studentId, tenantId}).sort({issuedAt: -1});
+  const certificates = await Certificate.find({studentId, tenantId}).sort({issuedAt: -1});
+  const filteredCertificates = [];
+  for (const cert of certificates) {
+    const enrolment = await Enrolment.findOne({
+      courseId: cert.courseId,
+      studentId,
+      status: 'completed',
+    });
+    if (enrolment) {
+      filteredCertificates.push(cert);
+    }
+  }
+  return filteredCertificates;
 };
 
 const verifyCertificate = async (verificationCode) => {
@@ -122,6 +146,15 @@ const verifyCertificate = async (verificationCode) => {
 
   if (!certificate) {
     throw new ApiError(404, 'Invalid certificate verification code.');
+  }
+
+  const enrolment = await Enrolment.findOne({
+    courseId: certificate.courseId,
+    studentId: certificate.studentId._id,
+    status: 'completed',
+  });
+  if (!enrolment) {
+    throw new ApiError(403, 'This certificate is currently suspended/invalid.');
   }
 
   return certificate;

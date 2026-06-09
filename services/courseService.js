@@ -2,9 +2,9 @@ const {Course, Category, Tenant, User, Lesson, Enrolment} = require('../models')
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
-// ==========================================
+
 // CATEGORY CRUD SERVICES
-// ==========================================
+
 
 const createCategory = async (tenantId, data) => {
   const {name, description} = data;
@@ -76,12 +76,12 @@ const deleteCategory = async (tenantId, categoryId) => {
   return category;
 };
 
-// ==========================================
+
 // COURSE CRUD SERVICES
-// ==========================================
+
 
 const createCourse = async (tenantId, teacherId, data) => {
-  const {title, description, categoryId, thumbnailUrl, tags, difficulty, isSequential} = data;
+  const {title, description, categoryId, thumbnailUrl, tags, difficulty} = data;
   const {educators, price, currency, saleScope} = data;
   const slug = generateSlug(title);
 
@@ -143,7 +143,6 @@ const createCourse = async (tenantId, teacherId, data) => {
     thumbnailUrl: thumbnailUrl || '',
     tags: tags || [],
     difficulty: difficulty || 'beginner',
-    isSequential: isSequential || false,
     tenantName,
     teacherName,
     educatorNames,
@@ -310,7 +309,6 @@ const updateCourse = async (tenantId, courseId, data) => {
     thumbnailUrl,
     tags,
     difficulty,
-    isSequential,
     educators,
     price,
     currency,
@@ -336,7 +334,6 @@ const updateCourse = async (tenantId, courseId, data) => {
   if (thumbnailUrl !== undefined) updates.thumbnailUrl = thumbnailUrl;
   if (tags !== undefined) updates.tags = tags;
   if (difficulty !== undefined) updates.difficulty = difficulty;
-  if (isSequential !== undefined) updates.isSequential = isSequential;
 
   if (data.teacherId !== undefined) {
     updates.teacherId = data.teacherId;
@@ -525,8 +522,8 @@ const purchaseCourse = async (tenantId, studentId, courseId, data = {}) => {
   }
 
   const isDemoPayment = !data.paymentId ||
-                       data.paymentId.startsWith('pay_mock_') ||
-                       data.paymentId.startsWith('pay_dummy_');
+    data.paymentId.startsWith('pay_mock_') ||
+    data.paymentId.startsWith('pay_dummy_');
 
   // 5. Create Purchase record
   purchase = await Purchase.create({

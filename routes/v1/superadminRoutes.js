@@ -12,16 +12,16 @@ const {validateResolveRequest} = require('../../validations/tenantRequestValidat
 router.use(authenticate);
 router.use(authorize('superadmin'));
 
-// ==========================================
+
 // TENANT REQUESTS
-// ==========================================
+
 router.get('/tenant-requests', tenantRequestController.listPendingRequests);
 router.post('/tenant-requests/:requestId/resolve',
   validateResolveRequest, tenantRequestController.resolveTenantRequest);
 
-// ==========================================
+
 // TENANT MANAGEMENT
-// ==========================================
+
 router.get('/tenants', tenantController.listTenants);
 router.post('/tenants', tenantController.createTenant);
 router.get('/tenants/:tenantId', tenantController.getTenant);
@@ -30,9 +30,9 @@ router.patch('/tenants/:tenantId', tenantController.updateTenant);
 router.patch('/tenants/:tenantId/status', tenantController.setTenantStatus);
 router.delete('/tenants/:tenantId', tenantController.deleteTenant);
 
-// ==========================================
+
 // PLATFORM-WIDE USER MANAGEMENT
-// ==========================================
+
 router.post('/users/tenant-admin', userController.createTenantAdmin);
 router.get('/users', userController.listPlatformUsers);
 router.get('/users/:userId', userController.getUser);
@@ -41,9 +41,9 @@ router.get('/users/:userId/status', userController.getUserStatus);
 router.patch('/users/:userId/status', userController.toggleUserStatus);
 router.post('/users/:userId/reset-password', userController.resetPassword);
 
-// ==========================================
+
 // SYSTEM MONITORING & HEALTH
-// ==========================================
+
 router.get('/health', statsController.getSystemHealth);
 
 module.exports = router;

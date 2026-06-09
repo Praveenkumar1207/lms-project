@@ -13,9 +13,7 @@ const getFrontendUrl = () => {
   return isProd ? FRONTEND_URL : 'http://localhost:5173';
 };
 
-/**
- * Sends a transactional email using the Brevo Node SDK.
- */
+// Sends a transactional email using the Brevo Node SDK.
 const sendEmail = async ({toEmail, toName, subject, htmlContent}) => {
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
   if (!isConfigured) {
@@ -51,9 +49,7 @@ const sendEmail = async ({toEmail, toName, subject, htmlContent}) => {
   }
 };
 
-/**
- * Sends a password reset email to the user.
- */
+// Sends a password reset email to the user.
 const sendForgotPasswordEmail = async (user, otp) => {
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
   if (!isConfigured) {
@@ -161,9 +157,7 @@ const sendForgotPasswordEmail = async (user, otp) => {
   });
 };
 
-/**
- * Sends a course enrollment confirmation email to the student.
- */
+// Sends a course enrollment confirmation email to the student.
 const sendCourseEnrollmentEmail = async (student, course) => {
   const courseLink = `${getFrontendUrl()}/learn/courses/${course._id}`;
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
@@ -304,9 +298,7 @@ const sendCourseEnrollmentEmail = async (student, course) => {
   });
 };
 
-/**
- * Sends a congratulations and certificate download link to the student.
- */
+// Sends a congratulations and certificate download link to the student.
 const sendCourseCompletionEmail = async (student, course, certificate) => {
   const downloadLink = certificate.pdfUrl;
   const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
@@ -455,8 +447,117 @@ const sendCourseCompletionEmail = async (student, course, certificate) => {
   });
 };
 
+// Sends a support message email to the platform administrator.
+const sendSupportEmail = async (name, email, messageText) => {
+  const isConfigured = BREVO_API_KEY && BREVO_API_KEY !== 'your_brevo_api_key';
+  if (!isConfigured) {
+    logger.info(
+      `[DEVELOPMENT ONLY] Suppressed support message from ${email} (${name}): ${messageText}`,
+    );
+  }
+
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>LMS Support Request</title>
+      <style>
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          background-color: #09090b;
+          color: #fafafa;
+          margin: 0;
+          padding: 40px 20px;
+        }
+        .card {
+          max-width: 500px;
+          margin: 0 auto;
+          background-color: #18181b;
+          border: 1px solid #27272a;
+          border-radius: 10px;
+          padding: 32px;
+          box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .logo {
+          font-size: 20px;
+          font-weight: 800;
+          color: #0cdeed;
+          margin-bottom: 24px;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+        }
+        h1 {
+          font-size: 22px;
+          margin-top: 0;
+          color: #fafafa;
+        }
+        p {
+          font-size: 15px;
+          color: #d4d4d8;
+          line-height: 1.6;
+          margin-bottom: 24px;
+        }
+        .details-box {
+          background-color: #09090b;
+          border: 1px solid #27272a;
+          border-radius: 8px;
+          padding: 20px;
+          margin: 24px 0;
+        }
+        .detail-row {
+          margin-bottom: 12px;
+          font-size: 14px;
+        }
+        .detail-label {
+          color: #a1a1aa;
+          font-weight: 700;
+          text-transform: uppercase;
+          font-size: 11px;
+        }
+        .detail-value {
+          color: #fafafa;
+          margin-top: 4px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="logo">LMS Platform</div>
+        <h1>Support Request Submitted</h1>
+        <p>
+          A user has submitted a contact request from the Explore Page support form.
+        </p>
+        <div class="details-box">
+          <div class="detail-row">
+            <div class="detail-label">Name:</div>
+            <div class="detail-value">${name}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Email:</div>
+            <div class="detail-value">${email}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Message:</div>
+            <div class="detail-value">${messageText}</div>
+          </div>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    toEmail: 'praveenkumarv1207@gmail.com',
+    toName: 'Praveen Kumar',
+    subject: `LMS Support Form: Message from ${name}`,
+    htmlContent,
+  });
+};
+
 module.exports = {
   sendForgotPasswordEmail,
   sendCourseEnrollmentEmail,
   sendCourseCompletionEmail,
+  sendSupportEmail,
 };

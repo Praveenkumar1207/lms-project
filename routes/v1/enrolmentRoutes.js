@@ -5,9 +5,9 @@ const authenticate = require('../../middleware/authenticateMiddleware');
 const authorize = require('../../middleware/authorizeMiddleware');
 const {validateBulkEnrol} = require('../../validations/enrolmentValidation');
 
-// ==========================================
+
 // STUDENT SELF-SERVICE
-// ==========================================
+
 // eslint-disable-next-line
 router.get('/enrolments', authenticate, authorize('student'), enrolmentController.listOwnEnrolments);
 // eslint-disable-next-line
@@ -15,9 +15,9 @@ router.post('/courses/:courseId/enrol', authenticate, authorize('student'), enro
 // eslint-disable-next-line
 router.delete('/courses/:courseId/enrol', authenticate, authorize('student'), enrolmentController.dropSelf);
 
-// ==========================================
+
 // ADMINISTRATIVE MANAGEMENT
-// ==========================================
+
 // eslint-disable-next-line
 router.get('/courses/:courseId/students', authenticate, authorize('teacher', 'tenantadmin', 'superadmin'), enrolmentController.listCourseStudents);
 // eslint-disable-next-line

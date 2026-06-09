@@ -9,8 +9,8 @@ const validateAttemptSubmit = [
     .isMongoId()
     .withMessage('Invalid enrolmentId format'),
   body('answers')
-    .isArray({min: 1})
-    .withMessage('answers must be a non-empty array'),
+    .isArray()
+    .withMessage('answers must be an array'),
   body('answers.*.questionId')
     .notEmpty()
     .withMessage('Each answer must contain a questionId')

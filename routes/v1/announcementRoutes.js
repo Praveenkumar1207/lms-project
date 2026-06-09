@@ -19,9 +19,9 @@ const loadCourse = async (req, res, next) => {
   }
 };
 
-// ==========================================
+
 // ORGANIZATION LEVEL ANNOUNCEMENTS
-// ==========================================
+
 router.get('/announcements', authenticate, announcementController.listAnnouncements);
 // eslint-disable-next-line
 router.post('/announcements', authenticate, authorize('tenantadmin'), announcementController.createAnnouncement);
@@ -30,9 +30,9 @@ router.patch('/announcements/:announcementId', authenticate, authorize('tenantad
 // eslint-disable-next-line
 router.delete('/announcements/:announcementId', authenticate, authorize('tenantadmin'), announcementController.deleteAnnouncement);
 
-// ==========================================
+
 // COURSE LEVEL ANNOUNCEMENTS
-// ==========================================
+
 // eslint-disable-next-line
 router.get('/courses/:courseId/announcements', authenticate, announcementController.listAnnouncements);
 // eslint-disable-next-line

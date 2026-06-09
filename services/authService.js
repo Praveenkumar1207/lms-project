@@ -91,6 +91,7 @@ const register = async (data) => {
       email: newStudent.email,
       role: newStudent.role,
       tenantId: newStudent.tenantId.toString(),
+      tenantName: tenant.name,
       avatarUrl: newStudent.avatarUrl,
     },
   };
@@ -109,11 +110,13 @@ const login = async (email, password) => {
   }
 
   // 2. Validate tenant status if not superadmin
+  let tenantName = null;
   if (user.role !== 'superadmin' && user.tenantId) {
     const tenant = await Tenant.findById(user.tenantId);
     if (!tenant || tenant.status === 'suspended') {
       throw new ApiError(403, 'Your organization is suspended. Access denied.');
     }
+    tenantName = tenant.name;
   }
 
   // 3. Verify password
@@ -139,6 +142,7 @@ const login = async (email, password) => {
       email: user.email,
       role: user.role,
       tenantId: user.tenantId ? user.tenantId.toString() : null,
+      tenantName,
       avatarUrl: user.avatarUrl,
     },
   };
@@ -162,7 +166,7 @@ const refresh = async (refreshToken) => {
 
 // Fetch detailed profile of authenticated user
 const getMe = async (userId) => {
-  const user = await User.findOne({_id: userId, isDeleted: false});
+  const user = await User.findOne({_id: userId, isDeleted: false}).populate('tenantId');
   if (!user || !user.isActive) {
     throw new ApiError(404, 'User not found or account is deactivated.');
   }
@@ -180,7 +184,7 @@ const updateProfile = async (userId, data) => {
   const user = await User.findOneAndUpdate({_id: userId, isDeleted: false}, updates, {
     new: true,
     runValidators: true,
-  });
+  }).populate('tenantId');
 
   if (!user) {
     throw new ApiError(404, 'User not found.');
@@ -213,6 +217,7 @@ const googleLogin = async (idToken, tenantSlug) => {
 
   const {email, name, picture, sub} = payload;
 
+  let tenantName = null;
   let user = await User.findOne({email, isDeleted: false});
 
   if (user) {
@@ -225,6 +230,7 @@ const googleLogin = async (idToken, tenantSlug) => {
       if (!tenant || tenant.status === 'suspended') {
         throw new ApiError(403, 'Your organization is suspended. Access denied.');
       }
+      tenantName = tenant.name;
     }
 
     let modified = false;
@@ -260,6 +266,8 @@ const googleLogin = async (idToken, tenantSlug) => {
       throw new ApiError(403, 'Self-registration is disabled for this organization.');
     }
 
+    tenantName = tenant.name;
+
     const randomPassword = crypto.randomBytes(16).toString('hex');
 
     user = await User.create({
@@ -290,6 +298,7 @@ const googleLogin = async (idToken, tenantSlug) => {
       email: user.email,
       role: user.role,
       tenantId: user.tenantId ? user.tenantId.toString() : null,
+      tenantName,
       avatarUrl: user.avatarUrl,
     },
   };

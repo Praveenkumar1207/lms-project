@@ -2,9 +2,33 @@ const courseService = require('../services/courseService');
 const userService = require('../services/userService');
 const ApiResponse = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
+const mediaService = require('../services/mediaService');
+const ApiError = require('../utils/apiError');
+const logger = require('../utils/logger');
+const fs = require('fs/promises');
+
+const cleanupUploadedFile = async (filePath) => {
+  if (!filePath) return;
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    logger.warn(`Failed to remove temporary upload file: ${error.message}`);
+  }
+};
 
 // Create a new course (Teacher only)
 const createCourse = asyncHandler(async (req, res) => {
+  if (req.file) {
+    try {
+      const uploadResult = await mediaService.uploadImage(req.file.path, 'lms/thumbnails');
+      req.body.thumbnailUrl = uploadResult.secure_url;
+    } catch (error) {
+      throw new ApiError(500, `Thumbnail upload failed: ${error.message}`);
+    } finally {
+      await cleanupUploadedFile(req.file.path);
+    }
+  }
+
   const course = await courseService.createCourse(req.user.tenantId, req.user.id, req.body);
   return ApiResponse.success(res, course, 'Course created successfully in draft mode.', 201);
 });
@@ -37,6 +61,17 @@ const getCourse = asyncHandler(async (req, res) => {
 
 // Update course details (Teacher owner or Tenant Admin)
 const updateCourse = asyncHandler(async (req, res) => {
+  if (req.file) {
+    try {
+      const uploadResult = await mediaService.uploadImage(req.file.path, 'lms/thumbnails');
+      req.body.thumbnailUrl = uploadResult.secure_url;
+    } catch (error) {
+      throw new ApiError(500, `Thumbnail upload failed: ${error.message}`);
+    } finally {
+      await cleanupUploadedFile(req.file.path);
+    }
+  }
+
   const course = await courseService.updateCourse(req.user.tenantId, req.params.courseId, req.body);
   return ApiResponse.success(res, course, 'Course details updated successfully.');
 });

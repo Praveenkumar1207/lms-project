@@ -1,6 +1,7 @@
 const ApiError = require('../utils/apiError');
 const ApiResponse = require('../utils/apiResponse');
 const {NODE_ENV} = require('../config');
+const logger = require('../utils/logger');
 
 const errorHandler = (err, req, res, next) => {
   let error = {...err};
@@ -8,9 +9,9 @@ const errorHandler = (err, req, res, next) => {
 
   // Log error for developers
   if (NODE_ENV !== 'test') {
-    console.error(`[ERROR LOG] ${err.name || 'Error'}: ${err.message}`);
+    logger.error(`${err.name || 'Error'}: ${err.message}`);
     if (err.stack && NODE_ENV === 'development') {
-      console.error(err.stack);
+      logger.error(err.stack);
     }
   }
 

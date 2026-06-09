@@ -4,14 +4,14 @@ const certificateController = require('../../controllers/certificateController')
 const authenticate = require('../../middleware/authenticateMiddleware');
 const authorize = require('../../middleware/authorizeMiddleware');
 
-// ==========================================
+
 // PUBLIC ENDPOINTS (No Auth Required)
-// ==========================================
+
 router.get('/verify/:verificationCode', certificateController.verifyCertificate);
 
-// ==========================================
+
 // STUDENT PROTECTED ENDPOINTS
-// ==========================================
+
 // eslint-disable-next-line
 router.get('/certificates', authenticate, authorize('student'), certificateController.listOwnCertificates);
 // eslint-disable-next-line

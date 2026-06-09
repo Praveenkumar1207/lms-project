@@ -5,6 +5,7 @@ const {Lesson} = require('../models');
 const {Quiz} = require('../models');
 const {QuizAttempt} = require('../models');
 const ApiError = require('../utils/apiError');
+const logger = require('../utils/logger');
 
 const markLessonComplete = async (tenantId, studentId, lessonId, enrolmentId) => {
   // 1. Verify enrolment exists
@@ -89,9 +90,18 @@ const recalculateCourseProgress = async (tenantId, studentId, courseId) => {
     course.totalLessons = totalLessons;
   }
 
-  if (totalLessons === 0) {
+  // Query all published quizzes for the course
+  const publishedQuizzes = await Quiz.find({courseId, isPublished: true});
+  const totalQuizzes = publishedQuizzes.length;
+  const totalItems = totalLessons + totalQuizzes;
+
+  if (totalItems === 0) {
     enrolment.progressPercent = 100;
     enrolment.completedLessons = 0;
+    if (enrolment.status !== 'completed') {
+      enrolment.status = 'completed';
+      enrolment.completedAt = new Date();
+    }
     await enrolment.save();
     await checkCourseCompletion(tenantId, studentId, courseId, enrolment);
     return {enrolment};
@@ -103,14 +113,35 @@ const recalculateCourseProgress = async (tenantId, studentId, courseId) => {
     isCompleted: true,
   });
 
+  // Count passed quizzes based on the most recent attempt for each quiz
+  let passedQuizzesCount = 0;
+  for (const quiz of publishedQuizzes) {
+    const latestAttempt = await QuizAttempt.findOne({
+      quizId: quiz._id,
+      studentId,
+      enrolmentId: enrolment._id,
+    }).sort({submittedAt: -1});
+    if (latestAttempt && latestAttempt.isPassed) {
+      passedQuizzesCount++;
+    }
+  }
+
+  const completedItems = completedLessonsCount + passedQuizzesCount;
+
   // Calculate percentage
   const progressPercent = Math.min(
-    Math.round((completedLessonsCount / totalLessons) * 100),
+    Math.round((completedItems / totalItems) * 100),
     100,
   );
 
   enrolment.progressPercent = progressPercent;
   enrolment.completedLessons = completedLessonsCount;
+
+  if (progressPercent < 100 && enrolment.status === 'completed') {
+    enrolment.status = 'active';
+    enrolment.completedAt = null;
+  }
+
   await enrolment.save();
 
   // Check if course is now fully complete (which triggers certificates if all quizzes are passed)
@@ -132,15 +163,26 @@ const checkCourseCompletion = async (tenantId, studentId, courseId, enrolment) =
   const publishedQuizzes = await Quiz.find({courseId, isPublished: true});
   if (publishedQuizzes.length > 0) {
     // Check if the student has passed attempts for all published quizzes
-    // (no courseId or tenantId is required as quizId + studentId uniquely specifies the attempt)
-    const passedAttemptsCount = await QuizAttempt.countDocuments({
-      studentId,
-      isPassed: true,
-      quizId: {$in: publishedQuizzes.map((q) => q._id)},
-    });
+    // based on their latest attempts
+    let passedQuizzesCount = 0;
+    for (const quiz of publishedQuizzes) {
+      const latestAttempt = await QuizAttempt.findOne({
+        quizId: quiz._id,
+        studentId,
+        enrolmentId: enrolment._id,
+      }).sort({submittedAt: -1});
+      if (latestAttempt && latestAttempt.isPassed) {
+        passedQuizzesCount++;
+      }
+    }
 
-    if (passedAttemptsCount < publishedQuizzes.length) {
-      // Not all quizzes have been passed yet
+    if (passedQuizzesCount < publishedQuizzes.length) {
+      // Revert status to active if it was completed somehow
+      if (enrolment.status === 'completed') {
+        enrolment.status = 'active';
+        enrolment.completedAt = null;
+        await enrolment.save();
+      }
       return false;
     }
   }
@@ -157,8 +199,10 @@ const checkCourseCompletion = async (tenantId, studentId, courseId, enrolment) =
       await certificateService.issueCertificate(studentId, courseId, tenantId);
       return true;
     } catch (error) {
-      // eslint-disable-next-line
-      console.error(`[ERROR] Failed to issue certificate for student ${studentId} in course ${courseId}: ${error.message}`);
+      logger.error(
+        `Failed to issue certificate for student ${studentId} ` +
+        `in course ${courseId}: ${error.message}`,
+      );
       return false;
     }
   }
