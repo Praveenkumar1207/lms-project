@@ -8,6 +8,7 @@ import {store} from './config/store';
 import 'antd/dist/reset.css';
 import './index.css';
 import App from './App.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 const theme = {
   algorithm: antTheme.darkAlgorithm,
@@ -41,7 +42,9 @@ createRoot(document.getElementById('root')).render(
       <Provider store={store}>
         <ConfigProvider theme={theme}>
           <BrowserRouter future={{v7_startTransition: true, v7_relativeSplatPath: true}}>
-            <App />
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
           </BrowserRouter>
         </ConfigProvider>
       </Provider>
