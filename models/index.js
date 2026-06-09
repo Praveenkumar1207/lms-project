@@ -17,6 +17,7 @@ const AuditLog = require('./auditLog');
 const Purchase = require('./purchase');
 const TenantRequest = require('./tenantRequest');
 const Counter = require('./counter');
+const SupportRequest = require('./supportRequest');
 
 module.exports = {
   Tenant,
@@ -38,4 +39,5 @@ module.exports = {
   Purchase,
   TenantRequest,
   Counter,
+  SupportRequest,
 };
