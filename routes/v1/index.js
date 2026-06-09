@@ -17,6 +17,7 @@ const announcementRoutes = require('./announcementRoutes');
 const mediaRoutes = require('./mediaRoutes');
 const statsRoutes = require('./statsRoutes');
 const auditRoutes = require('./auditRoutes');
+const supportRoutes = require('./supportRoutes');
 const publicTenantController = require('../../controllers/publicTenantController');
 const tenantRequestController = require('../../controllers/tenantRequestController');
 const {validateCreateRequest} = require('../../validations/tenantRequestValidation');
@@ -51,5 +52,6 @@ router.use('/', announcementRoutes);
 router.use('/media', mediaRoutes);
 router.use('/', statsRoutes);
 router.use('/', auditRoutes);
+router.use('/support', supportRoutes);
 
 module.exports = router;
