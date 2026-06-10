@@ -38,7 +38,7 @@ function CreateUserModal({open, onClose, onSuccess}) {
       footer={null}
       destroyOnClose
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout='vertical'
         onFinish={handleSubmit}

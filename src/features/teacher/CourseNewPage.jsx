@@ -132,7 +132,7 @@ function CourseNewPage() {
           </span>
         }
       >
-        <Form
+        <Form scrollToFirstError
           form={form}
           layout="vertical"
           requiredMark={false}

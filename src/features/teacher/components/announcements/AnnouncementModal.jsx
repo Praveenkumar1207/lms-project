@@ -41,7 +41,7 @@ function AnnouncementModal({open, onCancel, onSubmit, editing, loading}) {
       confirmLoading={loading}
       width={540}
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         requiredMark={false}

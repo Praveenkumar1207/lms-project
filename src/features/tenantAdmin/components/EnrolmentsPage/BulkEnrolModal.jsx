@@ -38,7 +38,7 @@ function BulkEnrolModal({open, onClose, onSuccess, courses = [], students = []})
       destroyOnClose
       width={520}
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout='vertical'
         onFinish={handleSubmit}

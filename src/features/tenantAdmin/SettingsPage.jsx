@@ -56,7 +56,7 @@ function SettingsPage() {
         className='max-w-lg border-border bg-surface shadow-sm'
       >
         {!initialLoading && (
-          <Form form={form} layout='vertical' onFinish={handleSubmit}>
+          <Form scrollToFirstError form={form} layout='vertical' onFinish={handleSubmit}>
             <Form.Item
               name='name'
               label='Organisation Name'

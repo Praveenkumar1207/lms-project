@@ -57,7 +57,7 @@ function QuizQuestionModal({open, onCancel, onSubmit, editing, loading}) {
       className="dark-theme-modal"
       width={560}
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         requiredMark={false}

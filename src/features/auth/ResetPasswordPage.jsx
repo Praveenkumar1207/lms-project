@@ -82,7 +82,7 @@ function ResetPasswordPage() {
         />
       )}
 
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         requiredMark={false}

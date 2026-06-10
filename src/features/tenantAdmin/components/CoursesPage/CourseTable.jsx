@@ -216,7 +216,7 @@ function CourseTable({courses, loading, total, page, onPageChange, onStatusFilte
         confirmLoading={updatingId === publishCourseId}
         destroyOnClose
       >
-        <Form
+        <Form scrollToFirstError
           form={form}
           layout='vertical'
           initialValues={{accessType: 'free_all', price: 0}}

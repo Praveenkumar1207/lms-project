@@ -33,7 +33,7 @@ function ChangePasswordPage() {
       />
 
       <Card className='max-w-lg border-border bg-surface shadow-sm'>
-        <Form
+        <Form scrollToFirstError
           form={form}
           layout='vertical'
           onFinish={handleSubmit}

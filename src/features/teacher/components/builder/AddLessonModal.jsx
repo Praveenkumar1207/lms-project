@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Modal, Form, Input, Select, Button} from 'antd';
+import {Modal, Form, Input, Select, Button, message} from 'antd';
 import {UploadOutlined} from '@ant-design/icons';
 
 function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
@@ -38,7 +38,14 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
-      setVideoFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const isLt100M = file.size / 1024 / 1024 <= 100;
+      if (!isLt100M) {
+        message.error('Video file must be smaller than 100MB!');
+        e.target.value = ''; // Reset the file input
+        return;
+      }
+      setVideoFile(file);
     }
   };
 
@@ -53,7 +60,7 @@ function AddLessonModal({open, onCancel, onSubmit, lessonObj, loading}) {
       confirmLoading={loading}
       className="dark-theme-modal"
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         name="lessonForm"

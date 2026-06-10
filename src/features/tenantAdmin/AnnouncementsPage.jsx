@@ -117,7 +117,7 @@ function AnnouncementsPage() {
         footer={null}
         destroyOnClose
       >
-        <Form form={form} layout='vertical' onFinish={handleCreate} className='mt-4'>
+        <Form scrollToFirstError form={form} layout='vertical' onFinish={handleCreate} className='mt-4'>
           <Form.Item
             name='title'
             label='Title'

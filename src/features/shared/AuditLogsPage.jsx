@@ -148,7 +148,7 @@ function AuditLogsPage() {
       />
 
       <Card className='border-border bg-surface shadow-sm'>
-        <Form
+        <Form scrollToFirstError
           form={form}
           layout='inline'
           onFinish={handleFilterSubmit}
