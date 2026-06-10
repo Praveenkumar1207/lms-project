@@ -1,8 +1,9 @@
 import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
 import {Link, useNavigate} from 'react-router-dom';
-import {Form, Input, Button, message} from 'antd';
+import {Form, Input, Button, message, Modal} from 'antd';
 import {requestTenant} from '../../services/authService';
+import {verifyCertificate} from '../../services/certificateService';
 import {
   SafetyOutlined,
   BookOutlined,
@@ -21,6 +22,10 @@ function LandingPage() {
   const navigate = useNavigate();
   const [scrollProgress, setScrollProgress] = useState(0);
   const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [verifyingCertificate, setVerifyingCertificate] = useState(false);
+  const [verificationResult, setVerificationResult] = useState(null);
+  const [verificationError, setVerificationError] = useState('');
 
   const handleRequestSubmit = async (values) => {
     setSubmittingRequest(true);
@@ -31,6 +36,20 @@ function LandingPage() {
       message.error(err?.message || 'Failed to submit request.');
     } finally {
       setSubmittingRequest(false);
+    }
+  };
+
+  const handleVerifyCertificate = async (values) => {
+    setVerifyingCertificate(true);
+    setVerificationResult(null);
+    setVerificationError('');
+    try {
+      const res = await verifyCertificate(values.certificateId.trim());
+      setVerificationResult(res.data ?? res);
+    } catch (err) {
+      setVerificationError(err?.message || 'Invalid certificate ID or certificate not found.');
+    } finally {
+      setVerifyingCertificate(false);
     }
   };
 
@@ -181,6 +200,13 @@ function LandingPage() {
           </div>
 
           <div className="flex items-center gap-4">
+            <Button
+              type="link"
+              onClick={() => setIsVerifyModalOpen(true)}
+              className="text-sm font-semibold text-text2 hover:text-primary transition-colors px-3 py-1.5 hidden sm:inline-flex"
+            >
+              Verify Certificate
+            </Button>
             <Link
               to={PUBLIC_ROUTES.LOGIN}
               className={
@@ -489,7 +515,7 @@ function LandingPage() {
             </p>
           </div>
           <div className="bg-surface/60 border border-white/10 rounded-xl p-6 md:p-8 backdrop-blur-md shadow-2xl">
-            <Form
+            <Form scrollToFirstError
               layout="vertical"
               requiredMark={false}
               onFinish={handleRequestSubmit}
@@ -570,6 +596,98 @@ function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {
+        // Verify Certificate Modal
+      }
+      <Modal
+        open={isVerifyModalOpen}
+        title={
+          <div className="flex items-center gap-2">
+            <SafetyOutlined className="text-primary" />
+            <span>Verify a Certificate</span>
+          </div>
+        }
+        onCancel={() => {
+          setIsVerifyModalOpen(false);
+          setVerificationResult(null);
+          setVerificationError('');
+        }}
+        footer={null}
+        destroyOnClose
+        className="dark-theme-modal"
+      >
+        <p className="text-text2 text-sm mb-6 mt-2">
+          Enter the unique Certificate ID to verify its authenticity and view the details of the achievement.
+        </p>
+        <Form scrollToFirstError
+          layout="vertical"
+          onFinish={handleVerifyCertificate}
+          size="large"
+        >
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Form.Item
+              name="certificateId"
+              rules={[{required: true, message: 'Please enter a Certificate ID'}]}
+              className="flex-1 mb-0"
+            >
+              <Input 
+                placeholder="e.g. LMS-2026-00042" 
+                className="rounded-md" 
+                prefix={<TrophyOutlined className="text-text3 mr-2" />}
+              />
+            </Form.Item>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={verifyingCertificate}
+              className="rounded-md sm:w-32"
+            >
+              Verify
+            </Button>
+          </div>
+        </Form>
+
+        {verificationResult && (
+          <div className="mt-6 p-4 rounded-lg border border-success/30 bg-success/10 animate-fade-in">
+            <div className="flex items-start gap-3">
+              <SafetyOutlined className="text-2xl text-success mt-0.5" />
+              <div>
+                <h3 className="text-base font-bold text-success mb-1">Authentic Certificate</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 mt-3 text-sm">
+                  <div>
+                    <span className="text-text3 text-[10px] font-bold block uppercase">Student</span>
+                    <span className="text-text1 font-semibold">{verificationResult.studentName}</span>
+                  </div>
+                  <div>
+                    <span className="text-text3 text-[10px] font-bold block uppercase">Course</span>
+                    <span className="text-text1 font-semibold">{verificationResult.courseTitle}</span>
+                  </div>
+                  <div>
+                    <span className="text-text3 text-[10px] font-bold block uppercase">Issue Date</span>
+                    <span className="text-text1 font-medium">{new Date(verificationResult.issuedAt).toLocaleDateString()}</span>
+                  </div>
+                  <div>
+                    <span className="text-text3 text-[10px] font-bold block uppercase">Certificate ID</span>
+                    <span className="text-text1 font-mono text-xs">{verificationResult.verificationCode}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {verificationError && (
+          <div className="mt-6 p-4 rounded-lg border border-danger/30 bg-danger/10 animate-fade-in flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-danger/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-danger font-bold text-lg">!</span>
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-danger">Verification Failed</h3>
+              <p className="text-xs text-danger/80 m-0 mt-0.5">{verificationError}</p>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
