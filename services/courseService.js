@@ -1,4 +1,4 @@
-const {Course, Category, Tenant, User, Lesson, Enrolment} = require('../models');
+const {Course, Category, Tenant, User, Lesson, Enrolment, Module} = require('../models');
 const ApiError = require('../utils/apiError');
 const generateSlug = require('../utils/generateSlug');
 
@@ -248,6 +248,16 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
     countMap[lc._id.toString()] = lc.count;
   });
 
+  // Compute accurate module counts for the returned courses in one batch query
+  const moduleCounts = await Module.aggregate([
+    {$match: {courseId: {$in: courseIds}, isDeleted: false}},
+    {$group: {_id: '$courseId', count: {$sum: 1}}},
+  ]);
+  const moduleCountMap = {};
+  moduleCounts.forEach((mc) => {
+    moduleCountMap[mc._id.toString()] = mc.count;
+  });
+
   // Compute accurate enrolment counts for the returned courses (cross-tenant)
   const enrolCounts = await Enrolment.aggregate([
     {$match: {courseId: {$in: courseIds}, status: {$ne: 'dropped'}}},
@@ -263,6 +273,7 @@ const listCourses = async (tenantId, filters, page = 1, limit = 20, userRole, us
     const courseObj = c.toObject();
     courseObj.totalLessons = countMap[c._id.toString()] ?? 0;
     courseObj.enrolledCount = enrolMap[c._id.toString()] ?? 0;
+    courseObj.moduleCount = moduleCountMap[c._id.toString()] ?? 0;
     return courseObj;
   });
 
@@ -297,6 +308,12 @@ const getCourse = async (tenantId, courseId, userRole) => {
     status: {$ne: 'dropped'},
   });
   courseObj.enrolledCount = enrolledCount;
+
+  const moduleCount = await Module.countDocuments({
+    courseId: course._id,
+    isDeleted: false,
+  });
+  courseObj.moduleCount = moduleCount;
 
   return courseObj;
 };
@@ -417,7 +434,20 @@ const updateCourse = async (tenantId, courseId, data) => {
     throw new ApiError(404, 'Course not found.');
   }
 
-  return course;
+  const courseObj = course.toObject();
+  const enrolledCount = await Enrolment.countDocuments({
+    courseId: course._id,
+    status: {$ne: 'dropped'},
+  });
+  courseObj.enrolledCount = enrolledCount;
+
+  const moduleCount = await Module.countDocuments({
+    courseId: course._id,
+    isDeleted: false,
+  });
+  courseObj.moduleCount = moduleCount;
+
+  return courseObj;
 };
 
 const publishCourse = async (tenantId, courseId, data = {}) => {
