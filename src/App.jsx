@@ -36,10 +36,6 @@ function App() {
   const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
-    // Razorpay will be loaded dynamically in CourseDetailPage
-  }, []);
-
-  useEffect(() => {
     const initAuth = async () => {
       if (accessToken && !user) {
         try {
@@ -74,9 +70,7 @@ function App() {
 
       <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
 
-      {
-        // Super Admin — uses DashboardLayout
-      }
+      {/* Super Admin — uses DashboardLayout */}
       <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN]} />}>
         <Route element={<DashboardLayout />}>
           {renderRoutes(superadminRoutes)}

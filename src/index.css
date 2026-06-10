@@ -528,3 +528,30 @@ select {
   background-color: var(--surface3) !important;
 }
 
+/* Ensure cursor pointer for all interactive elements */
+button,
+[role="button"],
+.ant-btn,
+.ant-select,
+.ant-select-selector,
+.ant-select-item,
+.ant-select-item-option,
+.ant-dropdown-menu-item,
+.ant-pagination-item,
+.ant-pagination-prev,
+.ant-pagination-next,
+.ant-tabs-tab,
+.ant-checkbox-wrapper,
+.ant-radio-wrapper,
+.ant-switch,
+.ant-table-column-sorters,
+.ant-picker,
+.ant-modal-close,
+.ant-drawer-close,
+.ant-collapse-header,
+.ant-tag-close-icon,
+.ant-tag-checkable,
+.cursor-pointer,
+a {
+  cursor: pointer !important;
+}
