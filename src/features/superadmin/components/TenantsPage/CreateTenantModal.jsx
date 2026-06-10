@@ -39,7 +39,7 @@ function CreateTenantModal({isOpen, onClose, onSuccess}) {
       okText="Create"
       cancelText="Cancel"
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         onFinish={handleCreate}

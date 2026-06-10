@@ -50,7 +50,7 @@ function EditTenantModal({isOpen, onClose, onSuccess, initialData}) {
       okText="Save Changes"
       cancelText="Cancel"
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         onFinish={handleUpdate}

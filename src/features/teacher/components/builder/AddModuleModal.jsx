@@ -36,7 +36,7 @@ function AddModuleModal({open, onCancel, onSubmit, moduleObj, loading}) {
       confirmLoading={loading}
       className="dark-theme-modal"
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout="vertical"
         name="moduleForm"

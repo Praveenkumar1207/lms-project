@@ -140,7 +140,7 @@ function CourseEditPage() {
           </span>
         }
       >
-        <Form form={form} layout="vertical" requiredMark={false} onFinish={handleSubmit} size="large">
+        <Form scrollToFirstError form={form} layout="vertical" requiredMark={false} onFinish={handleSubmit} size="large">
           <Form.Item label="Course Title" name="title" rules={fieldRules.title}>
             <Input placeholder="e.g. Introduction to Modern Javascript" className="rounded-md" />
           </Form.Item>

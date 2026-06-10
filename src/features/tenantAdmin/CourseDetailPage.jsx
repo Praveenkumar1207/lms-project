@@ -706,7 +706,7 @@ function CourseDetailPage() {
         confirmLoading={updatingAccess}
         destroyOnClose
       >
-        <Form
+        <Form scrollToFirstError
           form={accessForm}
           layout='vertical'
           onFinish={handleAccessSubmit}

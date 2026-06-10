@@ -37,7 +37,7 @@ function CreateTenantAdminModal({open, onClose, onSuccess, tenants = []}) {
       footer={null}
       destroyOnClose
     >
-      <Form
+      <Form scrollToFirstError
         form={form}
         layout='vertical'
         onFinish={handleSubmit}

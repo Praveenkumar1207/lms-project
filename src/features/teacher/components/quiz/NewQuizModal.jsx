@@ -26,7 +26,7 @@ function NewQuizModal({open, loading, onSubmit, onCancel}) {
       onCancel={handleCancel}
       confirmLoading={loading}
     >
-      <Form form={form} layout="vertical" className="mt-4">
+      <Form scrollToFirstError form={form} layout="vertical" className="mt-4">
         <Form.Item
           name="title"
           label="Quiz Title"
