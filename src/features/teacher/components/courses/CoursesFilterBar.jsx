@@ -16,20 +16,53 @@ function CoursesFilterBar({
 
   return (
     <div className={filtersBarClass}>
-      <div className="flex flex-col sm:flex-row gap-3 flex-1 max-w-2xl">
+      <style>{`
+        .custom-search-container {
+          background-color: #1a1a1f;
+          border: 1px solid #27272a;
+          border-radius: 0.75rem;
+          padding: 0.25rem;
+        }
+        .custom-search-input.ant-input-affix-wrapper {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+        .custom-search-input input {
+          background-color: transparent !important;
+          color: white !important;
+        }
+        .custom-dark-select .ant-select-selector {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          color: white !important;
+        }
+        .custom-dark-select .ant-select-selection-placeholder {
+          color: #a1a1aa !important;
+        }
+        .custom-dark-select .ant-select-arrow,
+        .custom-dark-select .ant-select-clear {
+          color: #a1a1aa !important;
+        }
+      `}</style>
+      <div className="custom-search-container flex flex-col md:flex-row items-center gap-1 flex-1 max-w-2xl">
         <Input
           placeholder="Search courses..."
-          prefix={<SearchOutlined className="text-text3" />}
+          size="large"
+          prefix={<SearchOutlined className="text-text3 mr-1" />}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="rounded-md flex-1 bg-surface2 h-10"
+          className="flex-1 custom-search-input text-text1 h-10"
           allowClear
         />
+        <div className="hidden md:block w-px h-6 bg-white/10 mx-1"></div>
         <Select
+          size="large"
           placeholder="Filter by category"
-          className="rounded-md w-full sm:w-48 h-10 select-category-height"
+          className="w-full md:w-48 custom-dark-select"
           onChange={handleCategoryChange}
-          value={categoryId}
+          value={categoryId || undefined}
           allowClear
           options={categories.map((c) => ({
             value: c._id,

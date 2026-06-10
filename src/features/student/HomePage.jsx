@@ -1,7 +1,7 @@
 import React, {useEffect, useState, useCallback} from 'react';
 import {useSelector} from 'react-redux';
 import {useNavigate} from 'react-router-dom';
-import {Col, Row, Input, Tabs, Spin, Empty, Button, Tag, Rate, message} from 'antd';
+import {Col, Row, Input, Tabs, Spin, Empty, Button, Tag, Rate, message, Select} from 'antd';
 import {
   SearchOutlined,
   GlobalOutlined,
@@ -54,6 +54,7 @@ function StudentHomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSearch, setActiveSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState('');
   const [modalConfig, setModalConfig] = useState(null);
 
   // Fetch initial helper data (categories & student enrolments)
@@ -94,6 +95,9 @@ function StudentHomePage() {
       if (activeSearch) {
         params.search = activeSearch;
       }
+      if (selectedLevel && selectedLevel !== 'all') {
+        params.difficulty = selectedLevel;
+      }
       const res = await getCourses(params);
       const data = res.data ?? res;
       setCourses(data.courses ?? data ?? []);
@@ -102,22 +106,28 @@ function StudentHomePage() {
     } finally {
       setCoursesLoading(false);
     }
-  }, [selectedCategory, categories, activeSearch]);
+  }, [selectedCategory, selectedLevel, categories, activeSearch]);
 
   useEffect(() => {
     fetchCourses();
   }, [fetchCourses]);
 
-  // Reset search filter if the search input is cleared
+  // Live search with debounce
   useEffect(() => {
-    if (!searchQuery) {
-      setActiveSearch('');
-    }
+    const handler = setTimeout(() => {
+      setActiveSearch(searchQuery.trim());
+    }, 300);
+
+    return () => {
+      clearTimeout(handler);
+    };
   }, [searchQuery]);
 
   const handleSearchSubmit = (value) => {
     setActiveSearch(value.trim());
   };
+
+  const isFiltering = activeSearch || selectedCategory || selectedLevel;
 
   const handleTopicClick = (topic) => {
     setSearchQuery(topic);
@@ -403,6 +413,36 @@ function StudentHomePage() {
 
   return (
     <div className="flex flex-col w-full text-left bg-surface2 min-h-screen">
+      <style>{`
+        .custom-search-container {
+          background-color: #1a1a1f;
+          border: 1px solid #27272a;
+          border-radius: 0.75rem;
+          padding: 0.25rem;
+        }
+        .custom-search-input.ant-input-affix-wrapper {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+        .custom-search-input input {
+          background-color: transparent !important;
+          color: white !important;
+        }
+        .custom-dark-select .ant-select-selector {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          color: white !important;
+        }
+        .custom-dark-select .ant-select-selection-placeholder {
+          color: #a1a1aa !important;
+        }
+        .custom-dark-select .ant-select-arrow,
+        .custom-dark-select .ant-select-clear {
+          color: #a1a1aa !important;
+        }
+      `}</style>
       {/* Category Navigation Bar */}
       <div className="w-full border-b border-border/40 bg-surface/30 overflow-x-auto whitespace-nowrap py-3 px-6 flex justify-start items-center gap-6">
         {CATEGORIES.map((cat) => (
@@ -436,25 +476,44 @@ function StudentHomePage() {
               What do you want to learn today? Search courses, explore topics, and build career-boosting skills in tech and business.
             </p>
             
-            {/* Search Input */}
-            <div className="max-w-md mt-6">
+            {/* Search and Filters */}
+            <div className="custom-search-container flex flex-col md:flex-row items-center gap-1 mt-6 w-full max-w-2xl">
               <Input
-                placeholder="Search for anything..."
+                placeholder="Search courses..."
                 size="large"
                 prefix={<SearchOutlined className="text-text3 mr-1" />}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onPressEnter={() => handleSearchSubmit(searchQuery)}
-                className="bg-black/50 border-border hover:border-primary focus:border-primary text-text1 rounded-lg"
-                suffix={
-                  <Button 
-                    type="link" 
-                    onClick={() => handleSearchSubmit(searchQuery)}
-                    className="p-0 text-primary hover:text-primary-hover font-semibold"
-                  >
-                    Search
-                  </Button>
-                }
+                className="flex-1 custom-search-input text-text1"
+              />
+              <div className="hidden md:block w-px h-6 bg-white/10 mx-1"></div>
+              <Select
+                size="large"
+                placeholder="Category"
+                allowClear
+                value={selectedCategory || undefined}
+                onChange={(val) => {
+                  setSelectedCategory(val || '');
+                }}
+                className="w-full md:w-40 custom-dark-select"
+                options={CATEGORIES.map(c => ({ label: c, value: c }))}
+              />
+              <div className="hidden md:block w-px h-6 bg-white/10 mx-1"></div>
+              <Select
+                size="large"
+                placeholder="Level"
+                allowClear
+                value={selectedLevel || undefined}
+                onChange={(val) => {
+                  setSelectedLevel(val || '');
+                }}
+                className="w-full md:w-32 custom-dark-select"
+                options={[
+                  { label: 'Beginner', value: 'beginner' },
+                  { label: 'Intermediate', value: 'intermediate' },
+                  { label: 'Advanced', value: 'advanced' },
+                ]}
               />
             </div>
           </div>
@@ -477,10 +536,55 @@ function StudentHomePage() {
           </div>
         </div>
 
-        {/* Section: What to learn next */}
-        <div className="flex flex-col gap-4">
-          <div>
-            <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
+        {isFiltering ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex justify-between items-end mb-2">
+              <div>
+                <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
+                  Search Results
+                </h2>
+                <p className="text-xs text-text3 mt-1 m-0">
+                  Showing results for your filters
+                </p>
+              </div>
+              <Button type="link" onClick={() => {
+                setActiveSearch('');
+                setSearchQuery('');
+                setSelectedCategory('');
+                setSelectedLevel('');
+              }} className="text-text3 hover:text-primary">Clear Filters</Button>
+            </div>
+            
+            {coursesLoading ? (
+              <div className="flex justify-center items-center py-20">
+                <Spin size="large" />
+              </div>
+            ) : courses.length === 0 ? (
+              <div className="bg-surface/50 py-16 border border-border rounded-2xl flex items-center justify-center">
+                <Empty description="No courses found matching your criteria." image={Empty.PRESENTED_IMAGE_SIMPLE} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+                {courses.map((course) => (
+                  <FeaturedCard 
+                    key={course._id} 
+                    course={course} 
+                    navigate={navigate} 
+                    getRating={getRating} 
+                    getReviewCount={getReviewCount} 
+                    getOriginalPrice={getOriginalPrice} 
+                    isEnrolled={isEnrolled(course._id)} 
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Section: What to learn next */}
+            <div className="flex flex-col gap-4">
+              <div>
+                <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
               What to learn next
             </h2>
             <p className="text-xs text-text3 mt-1 m-0">
@@ -654,6 +758,8 @@ function StudentHomePage() {
             ))}
           </div>
         </div>
+        </>
+        )}
 
       </div>
 

@@ -85,35 +85,65 @@ function CoursesPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <style>{`
+        .custom-search-container {
+          background-color: #1a1a1f;
+          border: 1px solid #27272a;
+          border-radius: 0.75rem;
+          padding: 0.25rem;
+        }
+        .custom-search-input.ant-input-affix-wrapper {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+        .custom-search-input input {
+          background-color: transparent !important;
+          color: white !important;
+        }
+        .custom-dark-select .ant-select-selector {
+          background-color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          color: white !important;
+        }
+        .custom-dark-select .ant-select-selection-placeholder {
+          color: #a1a1aa !important;
+        }
+        .custom-dark-select .ant-select-arrow,
+        .custom-dark-select .ant-select-clear {
+          color: #a1a1aa !important;
+        }
+      `}</style>
       <PageHeader
         title="Course Catalogue"
         subtitle="Explore and enrol in public or tenant-restricted courses."
       />
 
-      {
-        // Filters Bar
-      }
-      <div className="flex flex-wrap items-center gap-4 bg-surface p-4 rounded-xl border border-border shadow-sm">
+      {/* Filters Bar */}
+      <div className="custom-search-container flex flex-col md:flex-row items-center gap-1 w-full max-w-3xl">
         <Input
           placeholder="Search courses..."
-          prefix={<SearchOutlined className="text-text3" />}
+          size="large"
+          prefix={<SearchOutlined className="text-text3 mr-1" />}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="max-w-xs"
+          className="flex-1 custom-search-input text-text1"
           allowClear
         />
-
+        <div className="hidden md:block w-px h-6 bg-white/10 mx-1"></div>
         <Select
+          size="large"
           placeholder="All Categories"
-          value={categoryFilter}
+          value={categoryFilter || undefined}
           onChange={(val) => {
             setCategoryFilter(val);
             setPage(1);
           }}
-          className="w-48"
+          className="w-full md:w-48 custom-dark-select"
           allowClear
         >
           {categories.map((c) => (
@@ -122,15 +152,16 @@ function CoursesPage() {
             </Select.Option>
           ))}
         </Select>
-
+        <div className="hidden md:block w-px h-6 bg-white/10 mx-1"></div>
         <Select
+          size="large"
           placeholder="All Levels"
-          value={difficultyFilter}
+          value={difficultyFilter || undefined}
           onChange={(val) => {
             setDifficultyFilter(val);
             setPage(1);
           }}
-          className="w-40"
+          className="w-full md:w-40 custom-dark-select"
           allowClear
         >
           <Select.Option value="beginner">Beginner</Select.Option>
