@@ -3,7 +3,7 @@ import {Empty, Spin, message} from 'antd';
 import {SafetyCertificateOutlined} from '@ant-design/icons';
 
 import {listCertificates, downloadCertificatePdf} from '../../services/certificateService';
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 import CertificateCard from './components/CertificateCard';
 
 // Student CertificatesPage

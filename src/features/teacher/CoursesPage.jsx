@@ -41,7 +41,6 @@ function CoursesPage() {
         const response = await getCategories();
         setCategories(response?.data ?? response ?? []);
       } catch (err) {
-        console.error('Failed to load categories', err);
       }
     };
     loadCategories();
@@ -74,7 +73,6 @@ function CoursesPage() {
           setLoading(false);
         }
       } catch (err) {
-        console.error(err);
         if (active) {
           setError(err?.message ?? 'Failed to load courses.');
           setLoading(false);

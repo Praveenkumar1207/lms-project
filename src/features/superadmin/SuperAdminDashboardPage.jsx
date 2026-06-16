@@ -15,8 +15,8 @@ import {
 
 import {getSuperAdminStats, getSystemHealth} from '../../services/statsService';
 import {listTenants} from '../../services/superAdminService';
-import StatCard from '../shared/components/StatCard';
-import PageHeader from '../shared/components/PageHeader';
+import StatCard from '../../components/common/StatCard';
+import PageHeader from '../../components/common/PageHeader';
 import TenantList from './components/TenantsPage/TenantList';
 import TenantRequestsList from './components/TenantsPage/TenantRequestsList';
 import {

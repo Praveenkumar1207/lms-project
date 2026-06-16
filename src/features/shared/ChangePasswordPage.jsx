@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {Button, Card, Form, Input, message} from 'antd';
 
 import {changePassword} from '../../services/authService';
-import PageHeader from './components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 
 // ChangePasswordPage (Shared)
 function ChangePasswordPage() {

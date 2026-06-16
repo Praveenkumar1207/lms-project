@@ -20,8 +20,8 @@ import {
 } from 'recharts';
 
 import {getTenantStats} from '../../services/statsService';
-import StatCard from '../shared/components/StatCard';
-import PageHeader from '../shared/components/PageHeader';
+import StatCard from '../../components/common/StatCard';
+import PageHeader from '../../components/common/PageHeader';
 
 function TenantAdminDashboardPage() {
   const {user} = useSelector((state) => state.auth);

@@ -6,7 +6,7 @@ import {
   updateLesson,
   deleteLesson,
   reorderLessons,
-} from '../../../services/lessonService';
+} from '../services/lessonService';
 
 export function useModuleLessons(courseId, moduleId, expanded) {
   const [lessons, setLessons] = useState([]);
@@ -21,7 +21,6 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       const response = await getLessons(courseId, moduleId);
       setLessons(response?.data ?? response ?? []);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load lessons.');
     } finally {
       setLoading(false);
@@ -84,7 +83,6 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       }
       setModalOpen(false);
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to save lesson.');
     } finally {
       setSubmitting(false);
@@ -97,7 +95,6 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       setLessons((prev) => prev.filter((l) => l._id !== lessonId));
       message.success('Lesson deleted successfully.');
     } catch (err) {
-      console.error(err);
       message.error('Failed to delete lesson.');
     }
   };
@@ -113,7 +110,6 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       const order = list.map((l) => l._id);
       await reorderLessons(courseId, moduleId, order);
     } catch (err) {
-      console.error(err);
       message.error('Failed to save new lesson order.');
       fetchLessons();
     }

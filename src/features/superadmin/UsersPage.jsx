@@ -4,7 +4,7 @@ import {PlusOutlined} from '@ant-design/icons';
 
 import {listAllUsers} from '../../services/userService';
 import {listTenants} from '../../services/superAdminService';
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 import UserTable from './components/UsersPage/UserTable';
 import CreateTenantAdminModal from './components/UsersPage/CreateTenantAdminModal';
 

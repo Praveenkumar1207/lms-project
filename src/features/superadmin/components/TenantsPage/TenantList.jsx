@@ -13,8 +13,8 @@ import {
   deleteTenant,
   updateTenantStatus,
 } from '../../../../services/superAdminService';
-import DataTable from '../../../shared/components/DataTable';
-import StatusBadge from '../../../shared/components/StatusBadge';
+import DataTable from '../../../../components/common/DataTable';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import CreateTenantModal from './CreateTenantModal';
 import EditTenantModal from './EditTenantModal';
 

@@ -3,8 +3,8 @@ import {useSelector} from 'react-redux';
 import {Card, Form, Input, Select, Button, Modal, Tag, Tooltip, Space} from 'antd';
 import {SearchOutlined, ReloadOutlined, InfoCircleOutlined} from '@ant-design/icons';
 
-import PageHeader from './components/PageHeader';
-import DataTable from './components/DataTable';
+import PageHeader from '../../components/common/PageHeader';
+import DataTable from '../../components/common/DataTable';
 import {getSuperAdminAuditLogs, getTenantAdminAuditLogs} from '../../services/auditService';
 
 function AuditLogsPage() {
@@ -41,7 +41,6 @@ function AuditLogsPage() {
         setPage(pageNum);
       }
     } catch (err) {
-      console.error('Failed to fetch audit logs:', err);
     } finally {
       setLoading(false);
     }

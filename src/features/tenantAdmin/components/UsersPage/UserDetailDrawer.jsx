@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {CheckCircleOutlined, StopOutlined} from '@ant-design/icons';
 
 import {updateTenantUserStatus} from '../../../../services/userService';
-import StatusBadge from '../../../shared/components/StatusBadge';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import {ROLE_LABELS} from '../../../../constants/roles';
 
 // TenantAdmin UserDetailDrawer

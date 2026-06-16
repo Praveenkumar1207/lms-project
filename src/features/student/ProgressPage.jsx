@@ -12,8 +12,8 @@ import {getStats} from '../../services/statsService';
 import {getMyEnrolments} from '../../services/enrolmentService';
 import {listOrgAnnouncements} from '../../services/announcementService';
 
-import StatCard from '../shared/components/StatCard';
-import PageHeader from '../shared/components/PageHeader';
+import StatCard from '../../components/common/StatCard';
+import PageHeader from '../../components/common/PageHeader';
 import EnrolledCourseCard from './components/EnrolledCourseCard';
 
 function ProgressPage() {

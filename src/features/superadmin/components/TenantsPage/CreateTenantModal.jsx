@@ -15,7 +15,6 @@ function CreateTenantModal({isOpen, onClose, onSuccess}) {
       form.resetFields();
       onSuccess();
     } catch (error) {
-      console.error(error);
       const errorMessage =
         error.response?.data?.message || 'Failed to create organization';
       message.error(errorMessage);

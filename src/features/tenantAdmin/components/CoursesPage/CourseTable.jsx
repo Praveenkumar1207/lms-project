@@ -5,8 +5,8 @@ import {useNavigate} from 'react-router-dom';
 
 import api from '../../../../services/api';
 import {API_PATHS} from '../../../../constants/api';
-import DataTable from '../../../shared/components/DataTable';
-import StatusBadge from '../../../shared/components/StatusBadge';
+import DataTable from '../../../../components/common/DataTable';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import {TENANT_ADMIN_ROUTES} from '../../../../constants/routes';
 
 const {Option} = Select;
@@ -27,7 +27,6 @@ function CourseTable({courses, loading, total, page, onPageChange, onStatusFilte
         const res = await api.get(API_PATHS.PUBLIC_TENANTS);
         setTenants(res.data?.data ?? res.data ?? res ?? []);
       } catch (err) {
-        console.error('Failed to load tenants', err);
       }
     };
     fetchTenants();

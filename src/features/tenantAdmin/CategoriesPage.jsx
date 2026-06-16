@@ -8,9 +8,9 @@ import {
   listCategories,
   updateCategory,
 } from '../../services/categoryService';
-import PageHeader from '../shared/components/PageHeader';
-import DataTable from '../shared/components/DataTable';
-import EmptyState from '../shared/components/EmptyState';
+import PageHeader from '../../components/common/PageHeader';
+import DataTable from '../../components/common/DataTable';
+import EmptyState from '../../components/common/EmptyState';
 
 // TenantAdmin CategoriesPage
 function CategoriesPage() {

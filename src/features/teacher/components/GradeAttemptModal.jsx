@@ -48,7 +48,6 @@ function GradeAttemptModal({open, attempt, questions, onCancel, onSuccess}) {
       message.success('Quiz attempt graded successfully!');
       onSuccess();
     } catch (err) {
-      console.error(err);
       message.error(err?.response?.data?.message ?? 'Failed to save manual grades.');
     } finally {
       setSubmitting(false);

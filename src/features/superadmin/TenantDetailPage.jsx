@@ -6,9 +6,9 @@ import {ArrowLeftOutlined, CheckCircleOutlined, StopOutlined} from '@ant-design/
 import {updateTenantStatus} from '../../services/superAdminService';
 import api from '../../services/api';
 import {API_PATHS} from '../../constants/api';
-import PageHeader from '../shared/components/PageHeader';
-import StatusBadge from '../shared/components/StatusBadge';
-import StatCard from '../shared/components/StatCard';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
+import StatCard from '../../components/common/StatCard';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
 import {TeamOutlined, BookOutlined, SolutionOutlined} from '@ant-design/icons';
 

@@ -3,7 +3,7 @@ import {Button, Card, message} from 'antd';
 import {PlusOutlined} from '@ant-design/icons';
 
 import {listTenants} from '../../services/superAdminService';
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 import TenantList from './components/TenantsPage/TenantList';
 
 // SuperAdmin TenantsPage

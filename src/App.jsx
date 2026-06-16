@@ -42,7 +42,6 @@ function App() {
           const response = await getMe();
           dispatch(setCredentials({user: response.data}));
         } catch (err) {
-          console.error(err);
           dispatch(clearCredentials());
         }
       }

@@ -60,7 +60,6 @@ function TenantDashboardPage() {
         const response = await getTenantStats();
         setStats(response?.data ?? response);
       } catch (err) {
-        console.error(err);
         setError('Failed to load dashboard metrics.');
       } finally {
         setLoading(false);

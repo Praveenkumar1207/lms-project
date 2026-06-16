@@ -9,7 +9,7 @@ import {
   updateQuestion,
   deleteQuestion,
   getQuiz,
-} from '../../../services/quizService';
+} from '../services/quizService';
 
 export function useQuizBuilder(courseId) {
   const [quizzes, setQuizzes] = useState([]);
@@ -25,7 +25,6 @@ export function useQuizBuilder(courseId) {
       const res = await getQuizzes(courseId);
       setQuizzes(res?.data ?? res ?? []);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load quizzes.');
     } finally {
       setLoading(false);
@@ -47,7 +46,6 @@ export function useQuizBuilder(courseId) {
       setActiveQuiz(data.quiz || data);
       setActiveQuestions(data.questions || []);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load quiz details.');
     }
   };
@@ -69,7 +67,6 @@ export function useQuizBuilder(courseId) {
       message.success('Quiz created successfully.');
       await loadQuizDetails(created);
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to create quiz.');
     } finally {
       setSubmitting(false);
@@ -85,7 +82,6 @@ export function useQuizBuilder(courseId) {
         {...updated, totalQuestions: q.totalQuestions || 0} : q));
       message.success('Quiz published successfully!');
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to publish quiz.');
     }
   };
@@ -100,7 +96,6 @@ export function useQuizBuilder(courseId) {
       }
       message.success('Quiz deleted.');
     } catch (err) {
-      console.error(err);
       message.error('Failed to delete quiz.');
     }
   };
@@ -125,7 +120,6 @@ export function useQuizBuilder(courseId) {
       }
       setQuestionModal({open: false, editing: null});
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to save question.');
     } finally {
       setSubmitting(false);
@@ -142,7 +136,6 @@ export function useQuizBuilder(courseId) {
         q));
       message.success('Question deleted.');
     } catch (err) {
-      console.error(err);
       message.error('Failed to delete question.');
     }
   };

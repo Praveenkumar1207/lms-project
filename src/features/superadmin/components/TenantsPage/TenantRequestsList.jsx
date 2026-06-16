@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Button, Card, Space, Popconfirm, message} from 'antd';
 import {CheckOutlined, CloseOutlined} from '@ant-design/icons';
 import {listTenantRequests, resolveTenantRequest} from '../../../../services/superAdminService';
-import DataTable from '../../../shared/components/DataTable';
+import DataTable from '../../../../components/common/DataTable';
 
 function TenantRequestsList({onRefreshTenants}) {
   const [requests, setRequests] = useState([]);

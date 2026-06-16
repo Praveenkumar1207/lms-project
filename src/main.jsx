@@ -4,7 +4,7 @@ import {Provider} from 'react-redux';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router-dom';
 
-import {store} from './config/store';
+import {store} from './store/store';
 import 'antd/dist/reset.css';
 import './index.css';
 import App from './App.jsx';

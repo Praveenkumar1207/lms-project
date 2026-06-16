@@ -47,7 +47,6 @@ function RegisterPage() {
         const response = await authService.getPublicTenants();
         setTenants(response?.data ?? response ?? []);
       } catch (err) {
-        console.error('Failed to load organizations', err);
       } finally {
         setLoadingTenants(false);
       }

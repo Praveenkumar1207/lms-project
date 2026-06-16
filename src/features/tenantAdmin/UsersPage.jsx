@@ -3,7 +3,7 @@ import {Button, Card, message} from 'antd';
 import {PlusOutlined} from '@ant-design/icons';
 
 import {listTenantUsers} from '../../services/userService';
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 import UserTable from './components/UsersPage/UserTable';
 import CreateUserModal from './components/UsersPage/CreateUserModal';
 import UserDetailDrawer from './components/UsersPage/UserDetailDrawer';

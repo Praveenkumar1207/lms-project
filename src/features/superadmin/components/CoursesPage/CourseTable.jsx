@@ -2,8 +2,8 @@ import {Button, Select, Space, Tag} from 'antd';
 import {EyeOutlined} from '@ant-design/icons';
 import {useNavigate} from 'react-router-dom';
 
-import DataTable from '../../../shared/components/DataTable';
-import StatusBadge from '../../../shared/components/StatusBadge';
+import DataTable from '../../../../components/common/DataTable';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import {SUPERADMIN_ROUTES} from '../../../../constants/routes';
 
 const {Option} = Select;

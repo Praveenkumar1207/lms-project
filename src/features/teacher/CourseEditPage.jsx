@@ -57,7 +57,6 @@ function CourseEditPage() {
           setLoading(false);
         }
       } catch (err) {
-        console.error(err);
         if (active) {
           setError('Failed to load course details.');
           setLoading(false);
@@ -97,7 +96,6 @@ function CourseEditPage() {
       message.success('Course updated successfully.');
       navigate(TEACHER_ROUTES.COURSES);
     } catch (err) {
-      console.error(err);
       setError(err?.message ?? 'Failed to update course.');
     } finally {
       setSubmitting(false);

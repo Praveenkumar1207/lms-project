@@ -32,7 +32,6 @@ function QuizAttemptsPage() {
       const attemptsData = attemptsRes?.data ?? attemptsRes ?? [];
       setAttempts(attemptsData);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load quiz attempts.');
     } finally {
       setLoading(false);

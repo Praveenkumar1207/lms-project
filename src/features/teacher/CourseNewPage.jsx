@@ -37,7 +37,6 @@ function CourseNewPage() {
           setCategories(response?.data ?? response ?? []);
         }
       } catch (err) {
-        console.error('Failed to load categories', err);
         message.error('Failed to load categories list.');
       } finally {
         if (active) setLoadingCategories(false);
@@ -50,7 +49,6 @@ function CourseNewPage() {
           setEducators(response?.data ?? response ?? []);
         }
       } catch (err) {
-        console.error('Failed to load educators', err);
         message.error('Failed to load educators list.');
       } finally {
         if (active) setLoadingEducators(false);
@@ -85,7 +83,6 @@ function CourseNewPage() {
       message.success('Course created successfully in draft mode.');
       navigate(TEACHER_ROUTES.COURSES);
     } catch (err) {
-      console.error(err);
       setError(err?.message ?? 'Failed to create course. Please verify your inputs.');
     } finally {
       setSubmitting(false);

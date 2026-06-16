@@ -5,7 +5,7 @@ import {SearchOutlined, BookOutlined} from '@ant-design/icons';
 import {getCourses, getCategories} from '../../services/courseService';
 import {getMyEnrolments} from '../../services/enrolmentService';
 
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 import CatalogCourseCard from './components/CatalogCourseCard';
 
 function CoursesPage() {
@@ -74,8 +74,9 @@ function CoursesPage() {
     try {
       const enrolRes = await getMyEnrolments();
       setEnrolments(enrolRes.data ?? enrolRes ?? []);
-    } catch {
-      // Silent error
+    // eslint-disable-next-line no-unused-vars
+    } catch (error) {
+      message.error('Successfully enrolled, but failed to refresh the enrolments list.');
     }
   };
 

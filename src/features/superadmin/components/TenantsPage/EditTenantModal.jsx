@@ -26,7 +26,6 @@ function EditTenantModal({isOpen, onClose, onSuccess, initialData}) {
       form.resetFields();
       onSuccess();
     } catch (error) {
-      console.error(error);
       const errorMessage =
         error.response?.data?.message || 'Failed to update organization';
       message.error(errorMessage);

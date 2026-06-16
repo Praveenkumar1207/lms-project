@@ -8,9 +8,9 @@ import {
 } from '../../services/enrolmentService';
 import {getCourses} from '../../services/courseService';
 import {listTenantUsers} from '../../services/userService';
-import PageHeader from '../shared/components/PageHeader';
-import DataTable from '../shared/components/DataTable';
-import StatusBadge from '../shared/components/StatusBadge';
+import PageHeader from '../../components/common/PageHeader';
+import DataTable from '../../components/common/DataTable';
+import StatusBadge from '../../components/common/StatusBadge';
 import BulkEnrolModal from './components/EnrolmentsPage/BulkEnrolModal';
 
 // TenantAdmin EnrolmentsPage

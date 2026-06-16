@@ -4,7 +4,7 @@ import {useSelector} from 'react-redux';
 import {Button, Spin} from 'antd';
 import {ArrowLeftOutlined, PlusOutlined, NotificationOutlined} from '@ant-design/icons';
 import {TEACHER_ROUTES} from '../../constants/routes';
-import {useAnnouncements} from './hooks/useAnnouncements';
+import {useAnnouncements} from '../../hooks/useAnnouncements';
 import AnnouncementCard from './components/announcements/AnnouncementCard';
 import AnnouncementModal from './components/announcements/AnnouncementModal';
 import CourseNavigationTabs from './components/builder/CourseNavigationTabs';

@@ -10,7 +10,7 @@ import {
   TrophyOutlined,
 } from '@ant-design/icons';
 import {TEACHER_ROUTES} from '../../constants/routes';
-import {useQuizBuilder} from './hooks/useQuizBuilder';
+import {useQuizBuilder} from '../../hooks/useQuizBuilder';
 import QuizCard from './components/quiz/QuizCard';
 import QuizQuestionModal from './components/quiz/QuizQuestionModal';
 import NewQuizModal from './components/quiz/NewQuizModal';

@@ -16,8 +16,8 @@ import {
 
 import api from '../../services/api';
 import {API_PATHS} from '../../constants/api';
-import PageHeader from '../shared/components/PageHeader';
-import StatusBadge from '../shared/components/StatusBadge';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
 import {TENANT_ADMIN_ROUTES} from '../../constants/routes';
 
 const {Panel} = Collapse;
@@ -83,7 +83,6 @@ function CourseDetailPage() {
           const res = await api.get(API_PATHS.PUBLIC_TENANTS);
           setTenants(res.data?.data ?? res.data ?? res ?? []);
         } catch (err) {
-          console.error('Failed to load tenants', err);
         }
       };
       fetchTenants();

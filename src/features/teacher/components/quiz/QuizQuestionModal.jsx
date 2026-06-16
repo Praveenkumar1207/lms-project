@@ -42,7 +42,7 @@ function QuizQuestionModal({open, onCancel, onSubmit, editing, loading}) {
         marks: values.points,
         type: 'mcq',
       });
-    }).catch(console.error);
+    }).catch(() => {});
   };
 
   return (

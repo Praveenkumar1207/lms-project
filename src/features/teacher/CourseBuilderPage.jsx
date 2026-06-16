@@ -6,7 +6,7 @@ import ModuleItem from './components/builder/ModuleItem';
 import AddModuleModal from './components/builder/AddModuleModal';
 import CourseNavigationTabs from './components/builder/CourseNavigationTabs';
 import {TEACHER_ROUTES} from '../../constants/routes';
-import {useCourseBuilder} from './hooks/useCourseBuilder';
+import {useCourseBuilder} from '../../hooks/useCourseBuilder';
 
 function CourseBuilderPage() {
   const {courseId} = useParams();

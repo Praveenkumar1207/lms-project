@@ -4,7 +4,7 @@ import {Button, Card, Form, Input, message} from 'antd';
 
 import api from '../../services/api';
 import {API_PATHS} from '../../constants/api';
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 
 // TenantAdmin SettingsPage
 function SettingsPage() {

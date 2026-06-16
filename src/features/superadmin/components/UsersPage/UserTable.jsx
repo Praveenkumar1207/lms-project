@@ -8,8 +8,8 @@ import {
 import {useNavigate} from 'react-router-dom';
 
 import {updateUserStatus} from '../../../../services/userService';
-import DataTable from '../../../shared/components/DataTable';
-import StatusBadge from '../../../shared/components/StatusBadge';
+import DataTable from '../../../../components/common/DataTable';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import {ROLE_LABELS} from '../../../../constants/roles';
 import {SUPERADMIN_ROUTES} from '../../../../constants/routes';
 

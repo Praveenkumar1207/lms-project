@@ -4,8 +4,8 @@ import {Button, Card, Descriptions, Tag, message} from 'antd';
 import {ArrowLeftOutlined, CheckCircleOutlined, StopOutlined} from '@ant-design/icons';
 
 import {getUserDetail, updateUserStatus} from '../../services/userService';
-import PageHeader from '../shared/components/PageHeader';
-import StatusBadge from '../shared/components/StatusBadge';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
 import {ROLE_LABELS} from '../../constants/roles';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
 

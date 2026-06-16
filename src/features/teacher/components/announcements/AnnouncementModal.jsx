@@ -24,7 +24,7 @@ function AnnouncementModal({open, onCancel, onSubmit, editing, loading}) {
   const handleOk = () => {
     form.validateFields().then((values) => {
       onSubmit(values);
-    }).catch(console.error);
+    }).catch(() => {});
   };
 
   return (

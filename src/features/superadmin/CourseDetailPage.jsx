@@ -14,8 +14,8 @@ import {
 
 import api from '../../services/api';
 import {API_PATHS} from '../../constants/api';
-import PageHeader from '../shared/components/PageHeader';
-import StatusBadge from '../shared/components/StatusBadge';
+import PageHeader from '../../components/common/PageHeader';
+import StatusBadge from '../../components/common/StatusBadge';
 import {SUPERADMIN_ROUTES} from '../../constants/routes';
 
 function CourseDetailPage() {

@@ -3,8 +3,8 @@ import {useState} from 'react';
 import {EyeOutlined, CheckCircleOutlined, StopOutlined} from '@ant-design/icons';
 
 import {updateTenantUserStatus} from '../../../../services/userService';
-import DataTable from '../../../shared/components/DataTable';
-import StatusBadge from '../../../shared/components/StatusBadge';
+import DataTable from '../../../../components/common/DataTable';
+import StatusBadge from '../../../../components/common/StatusBadge';
 import {ROLE_LABELS} from '../../../../constants/roles';
 
 const {Option} = Select;

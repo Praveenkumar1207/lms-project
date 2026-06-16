@@ -26,7 +26,6 @@ function DashboardPage() {
       const data = await getStats();
       setStats(data?.data ?? data);
     } catch (err) {
-      console.error(err);
       setError(err?.message ?? 'Failed to load dashboard metrics.');
     } finally {
       setLoading(false);
@@ -43,7 +42,6 @@ function DashboardPage() {
           setLoading(false);
         }
       } catch (err) {
-        console.error(err);
         if (active) {
           setError(err?.message ?? 'Failed to load dashboard metrics.');
           setLoading(false);

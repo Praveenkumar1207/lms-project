@@ -2,7 +2,7 @@ import React from 'react';
 import {Button, Spin} from 'antd';
 import {useParams, useNavigate} from 'react-router-dom';
 import {ArrowLeftOutlined, SaveOutlined} from '@ant-design/icons';
-import {useLessonEditor} from './hooks/useLessonEditor';
+import {useLessonEditor} from '../../hooks/useLessonEditor';
 import LessonEditorSidebar from './components/editor/LessonEditorSidebar';
 import LessonVideoPanel from './components/editor/LessonVideoPanel';
 import LessonResourcesPanel from './components/editor/LessonResourcesPanel';

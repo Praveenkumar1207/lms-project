@@ -20,7 +20,7 @@ import {getQuizzes, getOwnQuizAttempt} from '../../services/quizService';
 import {getMyEnrolments, enrolInCourse, dropSelf} from '../../services/enrolmentService';
 import {getOwnCourseProgress} from '../../services/progressService';
 
-import PageHeader from '../shared/components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 import PaymentModal from './components/PaymentModal';
 
 const DIFFICULTY_COLORS = {

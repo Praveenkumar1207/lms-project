@@ -1,6 +1,6 @@
 import {useState, useEffect, useCallback} from 'react';
 import {message} from 'antd';
-import {getLesson, updateLesson} from '../../../services/lessonService';
+import {getLesson, updateLesson} from '../services/lessonService';
 
 export function useLessonEditor(courseId, moduleId, lessonId) {
   const [lesson, setLesson] = useState(null);
@@ -19,7 +19,6 @@ export function useLessonEditor(courseId, moduleId, lessonId) {
       setTextContent(data.textContent || '');
       setResources(data.resources || []);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load lesson details.');
     } finally {
       setLoading(false);
@@ -62,7 +61,6 @@ export function useLessonEditor(courseId, moduleId, lessonId) {
       setVideoFile(null);
       message.success('Lesson content saved successfully.');
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to save lesson content.');
     } finally {
       setSaving(false);

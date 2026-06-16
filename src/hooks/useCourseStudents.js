@@ -1,7 +1,7 @@
 import {useState, useEffect, useCallback} from 'react';
 import {message} from 'antd';
-import api from '../../../services/api';
-import {API_PATHS} from '../../../constants/api';
+import api from '../services/api';
+import {API_PATHS} from '../constants/api';
 
 export function useCourseStudents(courseId) {
   const [students, setStudents] = useState([]);
@@ -35,7 +35,6 @@ export function useCourseStudents(courseId) {
       });
       setStudents(mapped);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load enrolled students.');
     } finally {
       setLoading(false);
@@ -64,7 +63,6 @@ export function useCourseStudents(courseId) {
       const res = await api.get(path);
       setProgressData(res?.data ?? res);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load student progress details.');
     } finally {
       setProgressLoading(false);

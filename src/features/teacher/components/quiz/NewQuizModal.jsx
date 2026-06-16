@@ -8,7 +8,7 @@ function NewQuizModal({open, loading, onSubmit, onCancel}) {
     form.validateFields().then((values) => {
       onSubmit(values);
       form.resetFields();
-    }).catch(console.error);
+    }).catch(() => {});
   };
 
   const handleCancel = () => {

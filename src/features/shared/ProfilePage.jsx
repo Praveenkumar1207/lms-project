@@ -5,7 +5,7 @@ import {Button, Card, Form, Input, message} from 'antd';
 import api from '../../services/api';
 import {API_PATHS} from '../../constants/api';
 import {setCredentials} from '../auth/authSlice';
-import PageHeader from './components/PageHeader';
+import PageHeader from '../../components/common/PageHeader';
 
 // ProfilePage (Shared)
 function ProfilePage() {

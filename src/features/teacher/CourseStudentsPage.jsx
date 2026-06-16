@@ -3,7 +3,7 @@ import {useParams, useNavigate} from 'react-router-dom';
 import {Button, Spin, Table, Tag, Progress, Avatar} from 'antd';
 import {ArrowLeftOutlined, TeamOutlined, EyeOutlined} from '@ant-design/icons';
 import {TEACHER_ROUTES} from '../../constants/routes';
-import {useCourseStudents} from './hooks/useCourseStudents';
+import {useCourseStudents} from '../../hooks/useCourseStudents';
 import StudentProgressDrawer from './components/students/StudentProgressDrawer';
 import CourseNavigationTabs from './components/builder/CourseNavigationTabs';
 

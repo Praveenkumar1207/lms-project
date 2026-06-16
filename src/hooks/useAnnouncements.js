@@ -5,7 +5,7 @@ import {
   createCourseAnnouncement,
   updateAnnouncement,
   deleteAnnouncement,
-} from '../../../services/announcementService';
+} from '../services/announcementService';
 
 export function useAnnouncements(courseId) {
   const [announcements, setAnnouncements] = useState([]);
@@ -20,7 +20,6 @@ export function useAnnouncements(courseId) {
       const data = res?.data ?? res ?? [];
       setAnnouncements(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error(err);
       message.error('Failed to load announcements.');
     } finally {
       setLoading(false);
@@ -58,7 +57,6 @@ export function useAnnouncements(courseId) {
       }
       setModal({open: false, editing: null});
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to save announcement.');
     } finally {
       setSubmitting(false);
@@ -71,7 +69,6 @@ export function useAnnouncements(courseId) {
       setAnnouncements((prev) => prev.filter((a) => a._id !== id));
       message.success('Announcement deleted.');
     } catch (err) {
-      console.error(err);
       message.error('Failed to delete announcement.');
     }
   };

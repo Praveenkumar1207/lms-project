@@ -1,13 +1,13 @@
 import {useState, useEffect, useCallback} from 'react';
 import {message} from 'antd';
-import {getCourse} from '../../../services/courseService';
+import {getCourse} from '../services/courseService';
 import {
   getModules,
   createModule,
   updateModule,
   deleteModule,
   reorderModules,
-} from '../../../services/moduleService';
+} from '../services/moduleService';
 
 export function useCourseBuilder(courseId) {
   const [course, setCourse] = useState(null);
@@ -31,7 +31,6 @@ export function useCourseBuilder(courseId) {
       setCourse(courseRes?.data ?? courseRes);
       setModules(modulesRes?.data ?? modulesRes ?? []);
     } catch (err) {
-      console.error(err);
       setError(err?.message ?? 'Failed to load course builder data.');
     } finally {
       setLoading(false);
@@ -53,7 +52,6 @@ export function useCourseBuilder(courseId) {
           setLoading(false);
         }
       } catch (err) {
-        console.error(err);
         if (active) {
           setError(err?.message ?? 'Failed to load course builder data.');
           setLoading(false);
@@ -98,7 +96,6 @@ export function useCourseBuilder(courseId) {
       }
       setModalOpen(false);
     } catch (err) {
-      console.error(err);
       message.error(err?.message ?? 'Failed to save module.');
     } finally {
       setSubmitting(false);
@@ -111,7 +108,6 @@ export function useCourseBuilder(courseId) {
       setModules((prev) => prev.filter((m) => m._id !== moduleId));
       message.success('Module deleted successfully.');
     } catch (err) {
-      console.error(err);
       message.error('Failed to delete module.');
     }
   };
@@ -127,7 +123,6 @@ export function useCourseBuilder(courseId) {
       const order = list.map((m) => m._id);
       await reorderModules(courseId, order);
     } catch (err) {
-      console.error(err);
       message.error('Failed to save new module order.');
       fetchBuilderData();
     }

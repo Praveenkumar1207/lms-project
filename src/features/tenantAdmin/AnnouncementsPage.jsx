@@ -7,8 +7,8 @@ import {
   deleteOrgAnnouncement,
   listOrgAnnouncements,
 } from '../../services/announcementService';
-import PageHeader from '../shared/components/PageHeader';
-import EmptyState from '../shared/components/EmptyState';
+import PageHeader from '../../components/common/PageHeader';
+import EmptyState from '../../components/common/EmptyState';
 
 // TenantAdmin AnnouncementsPage
 function AnnouncementsPage() {
