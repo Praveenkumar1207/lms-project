@@ -1,7 +1,7 @@
 import React from 'react';
 import {useSelector} from 'react-redux';
 import {NavLink, useLocation} from 'react-router-dom';
-import {getNavItems} from '../../config/navigation';
+import {getNavItems} from '../../constants/navigation';
 
 function Sidebar({collapsed}) {
   const {user} = useSelector((state) => state.auth);

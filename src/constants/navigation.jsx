@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   DashboardOutlined,
   BookOutlined,
@@ -27,27 +26,27 @@ export const getNavItems = (role) => {
         {
           label: 'Dashboard',
           path: SUPERADMIN_ROUTES.DASHBOARD,
-          icon: <DashboardOutlined />,
+          icon: <DashboardOutlined/>,
         },
         {
           label: 'Tenants',
           path: SUPERADMIN_ROUTES.TENANTS,
-          icon: <BankOutlined />,
+          icon: <BankOutlined/>,
         },
         {
           label: 'Users',
           path: SUPERADMIN_ROUTES.USERS,
-          icon: <TeamOutlined />,
+          icon: <TeamOutlined/>,
         },
         {
           label: 'Courses',
           path: SUPERADMIN_ROUTES.COURSES,
-          icon: <BookOutlined />,
+          icon: <BookOutlined/>,
         },
         {
           label: 'Audit Logs',
           path: SUPERADMIN_ROUTES.AUDIT_LOGS,
-          icon: <AuditOutlined />,
+          icon: <AuditOutlined/>,
         },
       ];
     case ROLES.TEACHER:
@@ -55,13 +54,13 @@ export const getNavItems = (role) => {
         {
           label: 'Dashboard',
           path: TEACHER_ROUTES.DASHBOARD,
-          icon: <DashboardOutlined />,
+          icon: <DashboardOutlined/>,
         },
         {
           label: 'My Courses',
           path: TEACHER_ROUTES.COURSES,
           matchPrefix: '/teacher/courses',
-          icon: <BookOutlined />,
+          icon: <BookOutlined/>,
         },
       ];
     case ROLES.STUDENT:
@@ -69,22 +68,22 @@ export const getNavItems = (role) => {
         {
           label: 'Dashboard',
           path: STUDENT_ROUTES.DASHBOARD,
-          icon: <DashboardOutlined />,
+          icon: <DashboardOutlined/>,
         },
         {
           label: 'Course Catalogue',
           path: STUDENT_ROUTES.COURSES,
-          icon: <BookOutlined />,
+          icon: <BookOutlined/>,
         },
         {
           label: 'Progress',
           path: STUDENT_ROUTES.PROGRESS,
-          icon: <LineChartOutlined />,
+          icon: <LineChartOutlined/>,
         },
         {
           label: 'Certificates',
           path: STUDENT_ROUTES.CERTIFICATES,
-          icon: <TrophyOutlined />,
+          icon: <TrophyOutlined/>,
         },
       ];
     case ROLES.TENANTADMIN:
@@ -92,42 +91,42 @@ export const getNavItems = (role) => {
         {
           label: 'Dashboard',
           path: TENANT_ADMIN_ROUTES.DASHBOARD,
-          icon: <DashboardOutlined />,
+          icon: <DashboardOutlined/>,
         },
         {
           label: 'Users',
           path: TENANT_ADMIN_ROUTES.USERS,
-          icon: <TeamOutlined />,
+          icon: <TeamOutlined/>,
         },
         {
           label: 'Courses',
           path: TENANT_ADMIN_ROUTES.COURSES,
-          icon: <BookOutlined />,
+          icon: <BookOutlined/>,
         },
         {
           label: 'Enrolments',
           path: TENANT_ADMIN_ROUTES.ENROLMENTS,
-          icon: <SolutionOutlined />,
+          icon: <SolutionOutlined/>,
         },
         {
           label: 'Categories',
           path: TENANT_ADMIN_ROUTES.CATEGORIES,
-          icon: <FolderOutlined />,
+          icon: <FolderOutlined/>,
         },
         {
           label: 'Announcements',
           path: TENANT_ADMIN_ROUTES.ANNOUNCEMENTS,
-          icon: <NotificationOutlined />,
+          icon: <NotificationOutlined/>,
         },
         {
           label: 'Settings',
           path: TENANT_ADMIN_ROUTES.SETTINGS,
-          icon: <SettingOutlined />,
+          icon: <SettingOutlined/>,
         },
         {
           label: 'Audit Logs',
           path: TENANT_ADMIN_ROUTES.AUDIT_LOGS,
-          icon: <AuditOutlined />,
+          icon: <AuditOutlined/>,
         },
       ];
     default:

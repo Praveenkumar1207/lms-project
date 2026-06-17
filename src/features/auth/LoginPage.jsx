@@ -7,6 +7,7 @@ import {setAuthError, setAuthStatus, setCredentials} from './authSlice';
 import {PUBLIC_ROUTES} from '../../constants/routes';
 import {ROLE_DASHBOARD_ROUTES} from '../../constants/roles';
 import * as authService from '../../services/authService';
+import {env} from '../../config/index.js';
 
 const getPayload = (responseData) => responseData?.data ?? responseData;
 
@@ -34,7 +35,7 @@ function LoginPage() {
   const [form] = Form.useForm();
   const isLoading = status === 'loading';
 
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const clientId = env.GOOGLE_CLIENT_ID;
   const useMockGoogle = !clientId || clientId === 'your_google_client_id' || clientId.includes('mock');
 
   const isPathAllowedForRole = (path, role) => {

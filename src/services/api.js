@@ -1,8 +1,9 @@
 import axios from 'axios';
+import {env} from '../config/index.js';
 
 // Create a custom axios instance
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseURL: env.API_URL || env.API_BASE_URL || '/api/v1',
 });
 
 // Request Interceptor: Attach access token and set Content-Type dynamically

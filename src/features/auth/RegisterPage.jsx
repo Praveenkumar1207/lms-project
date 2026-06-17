@@ -8,6 +8,7 @@ import {PUBLIC_ROUTES} from '../../constants/routes';
 import {ROLE_DASHBOARD_ROUTES} from '../../constants/roles';
 import {setCredentials} from './authSlice';
 import * as authService from '../../services/authService';
+import {env} from '../../config/index.js';
 
 const getErrorMessage = (error) =>
   error?.message ?? 'Unable to register';
@@ -39,7 +40,7 @@ function RegisterPage() {
   const [step, setStep] = useState(0);
   const [selectedGoogleTenant, setSelectedGoogleTenant] = useState('');
 
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const clientId = env.GOOGLE_CLIENT_ID;
   const useMockGoogle = !clientId || clientId === 'your_google_client_id' || clientId.includes('mock');
 
   useEffect(() => {

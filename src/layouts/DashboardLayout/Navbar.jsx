@@ -14,7 +14,7 @@ import {clearCredentials} from '../../features/auth/authSlice';
 import {logout as logoutApi} from '../../services/authService';
 import {ROLE_LABELS} from '../../constants/roles';
 import {PUBLIC_ROUTES, SHARED_ROUTES} from '../../constants/routes';
-import {getNavItems} from '../../config/navigation';
+import {getNavItems} from '../../constants/navigation';
 
 function Navbar({collapsed, toggleCollapse}) {
   const dispatch = useDispatch();
