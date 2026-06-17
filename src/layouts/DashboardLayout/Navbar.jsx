@@ -142,7 +142,10 @@ function Navbar({collapsed, toggleCollapse}) {
             {
               // Brand logo & name
             }
-            <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate(isStudent ? '/learn' : '/')}>
+            <div
+              className="flex items-center gap-2.5 cursor-pointer"
+              onClick={() => navigate(isStudent ? '/learn' : '/')}
+            >
               <div
                 className={
                   'sidebar-logo-icon h-7 w-7 rounded-md flex items-center ' +

@@ -37,6 +37,7 @@ function CourseNewPage() {
           setCategories(response?.data ?? response ?? []);
         }
       } catch (err) {
+        console.error(err);
         message.error('Failed to load categories list.');
       } finally {
         if (active) setLoadingCategories(false);
@@ -49,6 +50,7 @@ function CourseNewPage() {
           setEducators(response?.data ?? response ?? []);
         }
       } catch (err) {
+        console.error(err);
         message.error('Failed to load educators list.');
       } finally {
         if (active) setLoadingEducators(false);

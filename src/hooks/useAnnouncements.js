@@ -20,7 +20,7 @@ export function useAnnouncements(courseId) {
       const data = res?.data ?? res ?? [];
       setAnnouncements(Array.isArray(data) ? data : []);
     } catch (err) {
-      message.error('Failed to load announcements.');
+      message.error(err?.message ?? 'Failed to load announcements.');
     } finally {
       setLoading(false);
     }
@@ -69,7 +69,7 @@ export function useAnnouncements(courseId) {
       setAnnouncements((prev) => prev.filter((a) => a._id !== id));
       message.success('Announcement deleted.');
     } catch (err) {
-      message.error('Failed to delete announcement.');
+      message.error(err?.message ?? 'Failed to delete announcement.');
     }
   };
 

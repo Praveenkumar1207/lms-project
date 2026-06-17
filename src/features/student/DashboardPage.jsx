@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import React, {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
 import {Col, Row, Card, Spin, Empty, Button, Progress, Tag, message} from 'antd';
@@ -153,7 +154,6 @@ function StudentDashboardPage() {
       </div>
     );
   }
-
 
 
   return (

@@ -19,7 +19,7 @@ export function useLessonEditor(courseId, moduleId, lessonId) {
       setTextContent(data.textContent || '');
       setResources(data.resources || []);
     } catch (err) {
-      message.error('Failed to load lesson details.');
+      message.error(err?.message ?? 'Failed to load lesson details.');
     } finally {
       setLoading(false);
     }

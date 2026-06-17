@@ -108,7 +108,7 @@ export function useCourseBuilder(courseId) {
       setModules((prev) => prev.filter((m) => m._id !== moduleId));
       message.success('Module deleted successfully.');
     } catch (err) {
-      message.error('Failed to delete module.');
+      message.error(err?.message ?? 'Failed to delete module.');
     }
   };
 
@@ -123,7 +123,7 @@ export function useCourseBuilder(courseId) {
       const order = list.map((m) => m._id);
       await reorderModules(courseId, order);
     } catch (err) {
-      message.error('Failed to save new module order.');
+      message.error(err?.message ?? 'Failed to save new module order.');
       fetchBuilderData();
     }
   };

@@ -55,6 +55,7 @@ function QuizAttemptPage() {
         setTimeLeft(timeLimitMin * 60);
       }
     } catch (err) {
+      console.error(err);
       message.error('Failed to load quiz details.');
       navigate(`/learn/courses/${courseId}`);
     } finally {

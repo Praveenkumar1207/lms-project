@@ -1,23 +1,24 @@
-import { Button } from 'antd';
-import { DownloadOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
-import { useSelector } from 'react-redux';
+/* eslint-disable max-len */
+import {Button} from 'antd';
+import {DownloadOutlined, SafetyCertificateOutlined} from '@ant-design/icons';
+import {useSelector} from 'react-redux';
 
 // CertificateCard — displays a single earned certificate
-function CertificateCard({ certificate, onDownload }) {
-  const { user } = useSelector((state) => state.auth);
+function CertificateCard({certificate, onDownload}) {
+  const {user} = useSelector((state) => state.auth);
   const studentName = certificate.studentName || user?.name || 'Student Name';
   const verificationCode = certificate.verificationCode || certificate.certificateNumber || 'LMS-XXXX-XXXX';
 
   return (
     <div className="flex flex-col gap-4 h-full">
       {/* Certificate Visual */}
-      <div 
+      <div
         className="relative flex flex-col justify-between p-6 rounded-xl overflow-hidden"
         style={{
           background: '#0a0a0a',
           border: '1px solid rgba(249, 115, 22, 0.3)',
           boxShadow: '0 4px 30px rgba(249, 115, 22, 0.05)',
-          minHeight: '280px'
+          minHeight: '280px',
         }}
       >
         {/* Subtle orange glow in background */}
@@ -34,7 +35,7 @@ function CertificateCard({ certificate, onDownload }) {
             </div>
           </div>
           <div className="flex items-center justify-center w-10 h-10">
-             <SafetyCertificateOutlined className="text-white text-[28px]" />
+            <SafetyCertificateOutlined className="text-white text-[28px]" />
           </div>
         </div>
 
@@ -47,11 +48,11 @@ function CertificateCard({ certificate, onDownload }) {
             {studentName}
           </div>
           <div className="h-px w-[90%] max-w-[280px] bg-[#27272a] mt-2 mb-4"></div>
-          
+
           {certificate.courseName && (
-             <div className="text-[#a1a1aa] text-[11px] font-medium tracking-wider mt-2 px-4">
+            <div className="text-[#a1a1aa] text-[11px] font-medium tracking-wider mt-2 px-4">
                For completing: <span className="text-[#e4e4e7]">{certificate.courseName}</span>
-             </div>
+            </div>
           )}
         </div>
 
@@ -65,7 +66,9 @@ function CertificateCard({ certificate, onDownload }) {
               {verificationCode}
             </div>
           </div>
-          <div className="w-8 h-8 rounded-md bg-[#18181b] border border-[#27272a] flex flex-wrap gap-[2px] p-[5px] justify-center content-center opacity-80">
+          <div
+            className="w-8 h-8 rounded-md bg-[#18181b] border border-[#27272a] flex flex-wrap gap-[2px] p-[5px] justify-center content-center opacity-80"
+          >
             {/* Grid icon representation */}
             <div className="w-[6px] h-[6px] bg-white rounded-[1px]"></div>
             <div className="w-[6px] h-[6px] bg-white rounded-[1px]"></div>

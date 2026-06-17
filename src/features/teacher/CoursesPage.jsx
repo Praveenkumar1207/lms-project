@@ -41,6 +41,7 @@ function CoursesPage() {
         const response = await getCategories();
         setCategories(response?.data ?? response ?? []);
       } catch (err) {
+        console.error(err);
       }
     };
     loadCategories();

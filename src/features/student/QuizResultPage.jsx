@@ -33,6 +33,7 @@ function QuizResultPage() {
       const attemptData = attemptRes?.data ?? attemptRes;
       setAttempt(attemptData);
     } catch (err) {
+      console.error(err);
       // Attempt might not exist if they haven't finished yet
       setAttempt(null);
     } finally {

@@ -83,6 +83,7 @@ function CourseDetailPage() {
           const res = await api.get(API_PATHS.PUBLIC_TENANTS);
           setTenants(res.data?.data ?? res.data ?? res ?? []);
         } catch (err) {
+          console.error(err);
         }
       };
       fetchTenants();

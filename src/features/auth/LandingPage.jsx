@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
 import {Link, useNavigate} from 'react-router-dom';
@@ -631,9 +632,9 @@ function LandingPage() {
               rules={[{required: true, message: 'Please enter a Certificate ID'}]}
               className="flex-1 mb-0"
             >
-              <Input 
-                placeholder="e.g. LMS-2026-00042" 
-                className="rounded-md" 
+              <Input
+                placeholder="e.g. LMS-2026-00042"
+                className="rounded-md"
                 prefix={<TrophyOutlined className="text-text3 mr-2" />}
               />
             </Form.Item>

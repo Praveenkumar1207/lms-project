@@ -25,7 +25,7 @@ export function useQuizBuilder(courseId) {
       const res = await getQuizzes(courseId);
       setQuizzes(res?.data ?? res ?? []);
     } catch (err) {
-      message.error('Failed to load quizzes.');
+      message.error(err?.message ?? 'Failed to load quizzes.');
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ export function useQuizBuilder(courseId) {
       setActiveQuiz(data.quiz || data);
       setActiveQuestions(data.questions || []);
     } catch (err) {
-      message.error('Failed to load quiz details.');
+      message.error(err?.message ?? 'Failed to load quiz details.');
     }
   };
 
@@ -96,7 +96,7 @@ export function useQuizBuilder(courseId) {
       }
       message.success('Quiz deleted.');
     } catch (err) {
-      message.error('Failed to delete quiz.');
+      message.error(err?.message ?? 'Failed to delete quiz.');
     }
   };
 
@@ -136,7 +136,7 @@ export function useQuizBuilder(courseId) {
         q));
       message.success('Question deleted.');
     } catch (err) {
-      message.error('Failed to delete question.');
+      message.error(err?.message ?? 'Failed to delete question.');
     }
   };
 

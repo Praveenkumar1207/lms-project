@@ -35,7 +35,7 @@ export function useCourseStudents(courseId) {
       });
       setStudents(mapped);
     } catch (err) {
-      message.error('Failed to load enrolled students.');
+      message.error(err?.message ?? 'Failed to load enrolled students.');
     } finally {
       setLoading(false);
     }
@@ -63,7 +63,7 @@ export function useCourseStudents(courseId) {
       const res = await api.get(path);
       setProgressData(res?.data ?? res);
     } catch (err) {
-      message.error('Failed to load student progress details.');
+      message.error(err?.message ?? 'Failed to load student progress details.');
     } finally {
       setProgressLoading(false);
     }

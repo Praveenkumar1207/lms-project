@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import {Alert, Button, Form, Input, Select} from 'antd';
 import {useEffect, useState} from 'react';
 import {useDispatch} from 'react-redux';
@@ -47,6 +48,7 @@ function RegisterPage() {
         const response = await authService.getPublicTenants();
         setTenants(response?.data ?? response ?? []);
       } catch (err) {
+        console.error('Failed to fetch tenants:', err);
       } finally {
         setLoadingTenants(false);
       }
@@ -87,8 +89,8 @@ function RegisterPage() {
             callback: handleGoogleRegister,
           });
           window.google.accounts.id.renderButton(
-            btnElem,
-            {theme: 'outline', size: 'large', width: 334},
+              btnElem,
+              {theme: 'outline', size: 'large', width: 334},
           );
         }
       }, 50);

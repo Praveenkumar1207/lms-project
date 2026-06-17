@@ -1,3 +1,4 @@
+/* eslint-disable max-len, react-hooks/set-state-in-effect */
 import React, {useEffect, useState, useCallback} from 'react';
 import {useSelector} from 'react-redux';
 import {useNavigate} from 'react-router-dom';
@@ -462,7 +463,7 @@ function StudentHomePage() {
 
       {/* Main Container */}
       <div className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 flex flex-col gap-10">
-        
+
         {/* Welcome Hero Banner */}
         <div className="relative w-full rounded-2xl overflow-hidden border border-border bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950 p-6 md:p-12 shadow-2xl flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full filter blur-[100px] pointer-events-none" />
@@ -475,7 +476,7 @@ function StudentHomePage() {
             <p className="text-sm md:text-base text-text2 mt-2 max-w-lg m-0">
               What do you want to learn today? Search courses, explore topics, and build career-boosting skills in tech and business.
             </p>
-            
+
             {/* Search and Filters */}
             <div className="custom-search-container flex flex-col md:flex-row items-center gap-1 mt-6 w-full max-w-2xl">
               <Input
@@ -497,7 +498,7 @@ function StudentHomePage() {
                   setSelectedCategory(val || '');
                 }}
                 className="w-full md:w-40 custom-dark-select"
-                options={CATEGORIES.map(c => ({ label: c, value: c }))}
+                options={CATEGORIES.map((c) => ({label: c, value: c}))}
               />
               <div className="hidden md:block w-px h-6 bg-white/10 mx-1"></div>
               <Select
@@ -510,9 +511,9 @@ function StudentHomePage() {
                 }}
                 className="w-full md:w-32 custom-dark-select"
                 options={[
-                  { label: 'Beginner', value: 'beginner' },
-                  { label: 'Intermediate', value: 'intermediate' },
-                  { label: 'Advanced', value: 'advanced' },
+                  {label: 'Beginner', value: 'beginner'},
+                  {label: 'Intermediate', value: 'intermediate'},
+                  {label: 'Advanced', value: 'advanced'},
                 ]}
               />
             </div>
@@ -554,7 +555,7 @@ function StudentHomePage() {
                 setSelectedLevel('');
               }} className="text-text3 hover:text-primary">Clear Filters</Button>
             </div>
-            
+
             {coursesLoading ? (
               <div className="flex justify-center items-center py-20">
                 <Spin size="large" />
@@ -566,14 +567,14 @@ function StudentHomePage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
                 {courses.map((course) => (
-                  <FeaturedCard 
-                    key={course._id} 
-                    course={course} 
-                    navigate={navigate} 
-                    getRating={getRating} 
-                    getReviewCount={getReviewCount} 
-                    getOriginalPrice={getOriginalPrice} 
-                    isEnrolled={isEnrolled(course._id)} 
+                  <FeaturedCard
+                    key={course._id}
+                    course={course}
+                    navigate={navigate}
+                    getRating={getRating}
+                    getReviewCount={getReviewCount}
+                    getOriginalPrice={getOriginalPrice}
+                    isEnrolled={isEnrolled(course._id)}
                   />
                 ))}
               </div>
@@ -586,13 +587,13 @@ function StudentHomePage() {
               <div>
                 <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
               What to learn next
-            </h2>
-            <p className="text-xs text-text3 mt-1 m-0">
+                </h2>
+                <p className="text-xs text-text3 mt-1 m-0">
               Because you viewed "<span className="text-primary font-semibold">Generative AI for Beginners</span>"
-            </p>
-          </div>
+                </p>
+              </div>
 
-          {coursesLoading ? (
+              {coursesLoading ? (
             <div className="flex justify-center items-center py-20">
               <Spin size="large" />
             </div>
@@ -628,7 +629,7 @@ function StudentHomePage() {
                           Premium
                         </span>
                       </div>
-                      
+
                       {/* Course text details */}
                       <div className="p-4 flex flex-col gap-1 text-left">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -640,16 +641,16 @@ function StudentHomePage() {
                         <span className="text-[11px] text-text3">
                           {course.teacherId?.name || 'Platform Educator'}
                         </span>
-                        
+
                         {/* Rating block */}
                         <div className="flex items-center gap-1.5 mt-1">
                           <span className="text-xs font-bold text-amber-500 font-mono">
                             {getRating(course._id)}
                           </span>
-                          <Rate 
-                            disabled 
-                            allowHalf 
-                            defaultValue={parseFloat(getRating(course._id))} 
+                          <Rate
+                            disabled
+                            allowHalf
+                            defaultValue={parseFloat(getRating(course._id))}
                             className="text-[9px] text-amber-500 flex items-center gap-0.5"
                           />
                           <span className="text-[10px] text-text3">
@@ -680,35 +681,35 @@ function StudentHomePage() {
               })}
             </div>
           )}
-        </div>
+            </div>
 
-        {/* Section: Featured Courses Tabs */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
+            {/* Section: Featured Courses Tabs */}
+            <div className="flex flex-col gap-4">
+              <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
             Featured courses
-          </h2>
+              </h2>
 
-          <Tabs
-            defaultActiveKey="all"
-            className="explore-tabs"
-            items={[
-              {
-                key: 'all',
-                label: 'Most popular',
-                children: (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
-                    {getFilterCoursesByLevel('all').slice(0, 4).map((course) => (
-                      <FeaturedCard key={course._id} course={course} navigate={navigate} getRating={getRating} getReviewCount={getReviewCount} getOriginalPrice={getOriginalPrice} isEnrolled={isEnrolled(course._id)} />
-                    ))}
-                  </div>
-                ),
-              },
-              {
-                key: 'beginner',
-                label: 'Beginner',
-                children: (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
-                    {getFilterCoursesByLevel('beginner').length === 0 ? (
+              <Tabs
+                defaultActiveKey="all"
+                className="explore-tabs"
+                items={[
+                  {
+                    key: 'all',
+                    label: 'Most popular',
+                    children: (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
+                        {getFilterCoursesByLevel('all').slice(0, 4).map((course) => (
+                          <FeaturedCard key={course._id} course={course} navigate={navigate} getRating={getRating} getReviewCount={getReviewCount} getOriginalPrice={getOriginalPrice} isEnrolled={isEnrolled(course._id)} />
+                        ))}
+                      </div>
+                    ),
+                  },
+                  {
+                    key: 'beginner',
+                    label: 'Beginner',
+                    children: (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
+                        {getFilterCoursesByLevel('beginner').length === 0 ? (
                       <div className="col-span-full py-10 text-center text-text3 text-xs">
                         No beginner level courses available currently.
                       </div>
@@ -717,15 +718,15 @@ function StudentHomePage() {
                         <FeaturedCard key={course._id} course={course} navigate={navigate} getRating={getRating} getReviewCount={getReviewCount} getOriginalPrice={getOriginalPrice} isEnrolled={isEnrolled(course._id)} />
                       ))
                     )}
-                  </div>
-                ),
-              },
-              {
-                key: 'intermediate',
-                label: 'Intermediate & advanced',
-                children: (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
-                    {getFilterCoursesByLevel('intermediate').concat(getFilterCoursesByLevel('advanced')).length === 0 ? (
+                      </div>
+                    ),
+                  },
+                  {
+                    key: 'intermediate',
+                    label: 'Intermediate & advanced',
+                    children: (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-2">
+                        {getFilterCoursesByLevel('intermediate').concat(getFilterCoursesByLevel('advanced')).length === 0 ? (
                       <div className="col-span-full py-10 text-center text-text3 text-xs">
                         No intermediate or advanced courses available currently.
                       </div>
@@ -734,31 +735,31 @@ function StudentHomePage() {
                         <FeaturedCard key={course._id} course={course} navigate={navigate} getRating={getRating} getReviewCount={getReviewCount} getOriginalPrice={getOriginalPrice} isEnrolled={isEnrolled(course._id)} />
                       ))
                     )}
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </div>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            </div>
 
-        {/* Section: Topics Recommended for You */}
-        <div className="flex flex-col gap-4 text-left">
-          <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
+            {/* Section: Topics Recommended for You */}
+            <div className="flex flex-col gap-4 text-left">
+              <h2 className="text-xl md:text-2xl font-extrabold text-text1 tracking-tight m-0">
             Topics recommended for you
-          </h2>
-          <div className="flex flex-wrap gap-2.5 mt-1">
-            {TOPICS.map((topic) => (
-              <button
-                key={topic}
-                onClick={() => handleTopicClick(topic)}
-                className="bg-surface border border-border hover:border-primary/50 text-text2 hover:text-primary transition-all px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-              >
-                {topic}
-              </button>
-            ))}
-          </div>
-        </div>
-        </>
+              </h2>
+              <div className="flex flex-wrap gap-2.5 mt-1">
+                {TOPICS.map((topic) => (
+                  <button
+                    key={topic}
+                    onClick={() => handleTopicClick(topic)}
+                    className="bg-surface border border-border hover:border-primary/50 text-text2 hover:text-primary transition-all px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
         )}
 
       </div>
@@ -786,7 +787,7 @@ function StudentHomePage() {
         </div>
 
         {/* Row 2: Top companies trust banner */}
-        <div 
+        <div
           onClick={() => openModal('corporate_business')}
           className="border-b border-border/40 py-6 px-6 md:px-12 flex flex-col md:flex-row items-center gap-6 justify-between cursor-pointer hover:bg-white/5 transition-colors"
         >
@@ -895,10 +896,10 @@ function FeaturedCard({course, navigate, getRating, getReviewCount, getOriginalP
             <span className="text-xs font-bold text-amber-500 font-mono">
               {getRating(course._id)}
             </span>
-            <Rate 
-              disabled 
-              allowHalf 
-              defaultValue={parseFloat(getRating(course._id))} 
+            <Rate
+              disabled
+              allowHalf
+              defaultValue={parseFloat(getRating(course._id))}
               className="text-[9px] text-amber-500 flex items-center gap-0.5"
             />
             <span className="text-[10px] text-text3">
@@ -965,9 +966,9 @@ function ContactForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 text-left">
       <div className="flex flex-col gap-1">
         <label className="text-[10px] uppercase font-bold text-text3">Your Name</label>
-        <input 
-          required 
-          type="text" 
+        <input
+          required
+          type="text"
           value={formData.name}
           onChange={(e) => setFormData({...formData, name: e.target.value})}
           className="bg-black/40 border border-border rounded px-3 py-1.5 text-xs text-text1 focus:border-primary focus:outline-none"
@@ -982,16 +983,16 @@ function ContactForm() {
       </div>
       <div className="flex flex-col gap-1">
         <label className="text-[10px] uppercase font-bold text-text3">Message</label>
-        <textarea 
-          required 
-          rows={3} 
+        <textarea
+          required
+          rows={3}
           value={formData.message}
           onChange={(e) => setFormData({...formData, message: e.target.value})}
           className="bg-black/40 border border-border rounded px-3 py-1.5 text-xs text-text1 focus:border-primary focus:outline-none resize-none"
           placeholder="How can we help you?"
         />
       </div>
-      <Button 
+      <Button
         htmlType="submit"
         type="primary"
         loading={loading}
@@ -1012,42 +1013,42 @@ function SitemapLinks({navigate, onClose}) {
 
   return (
     <div className="grid grid-cols-2 gap-3 text-left">
-      <button 
+      <button
         onClick={() => handleNavigate('/learn')}
         className="border border-white/5 bg-white/5 p-3 rounded text-left hover:border-primary/40 text-xs text-text1 cursor-pointer transition-colors block w-full"
       >
         <span className="font-bold text-primary block">Explore Home</span>
         <span className="text-[10px] text-text3">Explore recommended topics</span>
       </button>
-      <button 
+      <button
         onClick={() => handleNavigate('/learn/dashboard')}
         className="border border-white/5 bg-white/5 p-3 rounded text-left hover:border-primary/40 text-xs text-text1 cursor-pointer transition-colors block w-full"
       >
         <span className="font-bold text-primary block">Dashboard</span>
         <span className="text-[10px] text-text3">View stats & announcements</span>
       </button>
-      <button 
+      <button
         onClick={() => handleNavigate('/learn/courses')}
         className="border border-white/5 bg-white/5 p-3 rounded text-left hover:border-primary/40 text-xs text-text1 cursor-pointer transition-colors block w-full"
       >
         <span className="font-bold text-primary block">Course Catalogue</span>
         <span className="text-[10px] text-text3">Enrol or buy classes</span>
       </button>
-      <button 
+      <button
         onClick={() => handleNavigate('/learn/progress')}
         className="border border-white/5 bg-white/5 p-3 rounded text-left hover:border-primary/40 text-xs text-text1 cursor-pointer transition-colors block w-full"
       >
         <span className="font-bold text-primary block">Your Progress</span>
         <span className="text-[10px] text-text3">Track lessons completed</span>
       </button>
-      <button 
+      <button
         onClick={() => handleNavigate('/learn/certificates')}
         className="border border-white/5 bg-white/5 p-3 rounded text-left hover:border-primary/40 text-xs text-text1 cursor-pointer transition-colors block w-full"
       >
         <span className="font-bold text-primary block">Certificates</span>
         <span className="text-[10px] text-text3">Download earned awards</span>
       </button>
-      <button 
+      <button
         onClick={() => handleNavigate('/profile')}
         className="border border-white/5 bg-white/5 p-3 rounded text-left hover:border-primary/40 text-xs text-text1 cursor-pointer transition-colors block w-full"
       >
@@ -1063,11 +1064,11 @@ function FooterModal({config, onClose}) {
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center px-4 bg-black/75 backdrop-blur-md animate-fadeIn transition-opacity duration-300">
       <div className="relative w-full max-w-md bg-surface border border-white/10 rounded-2xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] overflow-hidden animate-scaleUp">
-        
+
         {/* Header */}
         <div className="px-5 py-4 border-b border-white/5 flex justify-between items-center bg-surface2/40">
           <span className="font-bold text-sm text-text1">{config.title}</span>
-          <button 
+          <button
             onClick={onClose}
             className="text-text3 hover:text-text1 hover:bg-white/5 rounded h-6 w-6 flex items-center justify-center border-0 cursor-pointer bg-transparent transition-colors"
           >

@@ -57,6 +57,7 @@ function CourseEditPage() {
           setLoading(false);
         }
       } catch (err) {
+        console.error(err);
         if (active) {
           setError('Failed to load course details.');
           setLoading(false);
@@ -138,7 +139,14 @@ function CourseEditPage() {
           </span>
         }
       >
-        <Form scrollToFirstError form={form} layout="vertical" requiredMark={false} onFinish={handleSubmit} size="large">
+        <Form
+          scrollToFirstError
+          form={form}
+          layout="vertical"
+          requiredMark={false}
+          onFinish={handleSubmit}
+          size="large"
+        >
           <Form.Item label="Course Title" name="title" rules={fieldRules.title}>
             <Input placeholder="e.g. Introduction to Modern Javascript" className="rounded-md" />
           </Form.Item>

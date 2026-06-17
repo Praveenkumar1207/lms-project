@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import React, {useState, useEffect} from 'react';
 import {useSelector} from 'react-redux';
 import {Button, Progress, Card} from 'antd';
@@ -233,7 +234,7 @@ function StudentOnboardingTour({onClose}) {
               <div className="relative aspect-video bg-black flex items-center justify-center group overflow-hidden">
                 {/* Visual player background overlay */}
                 <div className={`absolute inset-0 bg-gradient-to-tr from-cyan-950/40 to-slate-900 transition-opacity duration-300 ${videoPlaying ? 'opacity-90' : 'opacity-70'}`}/>
-                
+
                 {/* Mini animated waves if playing */}
                 {videoPlaying && (
                   <div className="absolute inset-0 flex items-center justify-center opacity-10">
@@ -262,7 +263,7 @@ function StudentOnboardingTour({onClose}) {
                 <span className="text-[10px] font-mono font-bold text-primary block">Module 1 · Lesson 2</span>
                 <span className="text-xs font-bold text-text1 block mt-0.5 truncate">Introductory concepts to the platform</span>
                 <div className="w-full bg-white/5 h-1 rounded-full overflow-hidden mt-3">
-                  <div 
+                  <div
                     className="bg-primary h-full transition-all duration-300"
                     style={{width: `${(videoTime / 150) * 100}%`}}
                   />
@@ -296,7 +297,7 @@ function StudentOnboardingTour({onClose}) {
                 <QuestionCircleOutlined className="text-primary"/>
                 <span className="font-semibold text-text2">Mock Quiz question</span>
               </div>
-              
+
               <div className="text-xs text-text1 font-bold text-left leading-normal min-h-[36px]">
                 Which of the following describes the most efficient study practice?
               </div>
@@ -306,9 +307,9 @@ function StudentOnboardingTour({onClose}) {
                   onClick={() => setSelectedOption('A')}
                   className={
                     `w-full text-left p-3 rounded-lg border text-xs transition-all duration-200 cursor-pointer ${
-                      selectedOption === 'A'
-                        ? 'border-red-500 bg-red-950/10 text-red-400'
-                        : 'border-white/5 bg-surface/50 hover:border-white/20 text-text2'
+                      selectedOption === 'A' ?
+                        'border-red-500 bg-red-950/10 text-red-400' :
+                        'border-white/5 bg-surface/50 hover:border-white/20 text-text2'
                     }`
                   }
                 >
@@ -322,9 +323,9 @@ function StudentOnboardingTour({onClose}) {
                   onClick={() => setSelectedOption('B')}
                   className={
                     `w-full text-left p-3 rounded-lg border text-xs transition-all duration-200 cursor-pointer ${
-                      selectedOption === 'B'
-                        ? 'border-emerald-500 bg-emerald-950/10 text-emerald-400 font-semibold shadow-lg shadow-emerald-500/5'
-                        : 'border-white/5 bg-surface/50 hover:border-white/20 text-text2'
+                      selectedOption === 'B' ?
+                        'border-emerald-500 bg-emerald-950/10 text-emerald-400 font-semibold shadow-lg shadow-emerald-500/5' :
+                        'border-white/5 bg-surface/50 hover:border-white/20 text-text2'
                     }`
                   }
                 >
@@ -496,7 +497,7 @@ function StudentOnboardingTour({onClose}) {
                 Back
               </Button>
             )}
-            
+
             <Button
               type="text"
               onClick={onClose}

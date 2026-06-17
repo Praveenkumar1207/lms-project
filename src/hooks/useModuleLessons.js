@@ -21,7 +21,7 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       const response = await getLessons(courseId, moduleId);
       setLessons(response?.data ?? response ?? []);
     } catch (err) {
-      message.error('Failed to load lessons.');
+      message.error(err?.message ?? 'Failed to load lessons.');
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       setLessons((prev) => prev.filter((l) => l._id !== lessonId));
       message.success('Lesson deleted successfully.');
     } catch (err) {
-      message.error('Failed to delete lesson.');
+      message.error(err?.message ?? 'Failed to delete lesson.');
     }
   };
 
@@ -110,7 +110,7 @@ export function useModuleLessons(courseId, moduleId, expanded) {
       const order = list.map((l) => l._id);
       await reorderLessons(courseId, moduleId, order);
     } catch (err) {
-      message.error('Failed to save new lesson order.');
+      message.error(err?.message ?? 'Failed to save new lesson order.');
       fetchLessons();
     }
   };

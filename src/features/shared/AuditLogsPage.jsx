@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
+import {message} from 'antd';
 import {Card, Form, Input, Select, Button, Modal, Tag, Tooltip, Space} from 'antd';
 import {SearchOutlined, ReloadOutlined, InfoCircleOutlined} from '@ant-design/icons';
-
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import {getSuperAdminAuditLogs, getTenantAdminAuditLogs} from '../../services/auditService';
@@ -41,6 +41,7 @@ function AuditLogsPage() {
         setPage(pageNum);
       }
     } catch (err) {
+      message.error(`Failed to load audit logs. ${err.message}`);
     } finally {
       setLoading(false);
     }
