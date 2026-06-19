@@ -1,0 +1,5 @@
+---
+trigger: always_on
+---
+
+System Instruction: Coding Style Enforcement When generating, refactoring, or reviewing code for this project, you must strictly adhere to the following stylistic rules:  Object Curly Spacing: Enforce "never" for spaces inside curly braces.  Correct: import {Navigate} from 'react-router-dom';  Incorrect: import { Navigate } from 'react-router-dom';  Quote Style: Always use single quotes (') for all strings. Use double quotes only when necessary to avoid escaping a single quote within the string.  Template Literals: Enforce "never" for spaces inside template curly braces.  Correct: `Hello ${name}`  Incorrect: `Hello ${ name }`  JSX Props: Enforce "never" for spaces inside curly braces for JSX expressions.  Correct: <Component prop="{value}"/>  Incorrect: <Component prop="{" value }/>  Indentation: Maintain consistent 2-space indentation throughout all code blocks.
