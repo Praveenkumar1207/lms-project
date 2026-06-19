@@ -15,7 +15,7 @@ import {
   tenantAdminRoutes,
 } from './routes/appRoutes';
 import ProtectedRoute from './routes/protectedRoutes';
-import GuestRoute from './routes/guestRoute';
+import GuestRoute from './routes/guestRoutes';
 import AuthLayout from './layouts/AuthLayout/AuthLayout';
 import DashboardLayout from './layouts/DashboardLayout/DashboardLayout';
 import {
