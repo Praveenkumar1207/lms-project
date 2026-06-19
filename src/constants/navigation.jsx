@@ -29,7 +29,7 @@ export const getNavItems = (role) => {
           icon: <DashboardOutlined/>,
         },
         {
-          label: 'Tenants',
+          label: 'Organizations',
           path: SUPERADMIN_ROUTES.TENANTS,
           icon: <BankOutlined/>,
         },

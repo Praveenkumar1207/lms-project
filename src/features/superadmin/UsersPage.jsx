@@ -68,7 +68,7 @@ function UsersPage() {
             icon={<PlusOutlined />}
             onClick={() => setCreateModalOpen(true)}
           >
-            Create Tenant Admin
+            Create Organization Admin
           </Button>
         }
       />

@@ -7,7 +7,7 @@ export const ROLES = {
 
 export const ROLE_LABELS = {
   [ROLES.SUPERADMIN]: 'Super Admin',
-  [ROLES.TENANTADMIN]: 'Tenant Admin',
+  [ROLES.TENANTADMIN]: 'Organization Admin',
   [ROLES.TEACHER]: 'Educator',
   [ROLES.STUDENT]: 'Student',
 };

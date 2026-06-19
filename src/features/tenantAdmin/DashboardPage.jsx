@@ -61,7 +61,7 @@ function TenantAdminDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Tenant Admin Dashboard"
+        title="Organization Admin Dashboard"
         subtitle={`Welcome back, ${user?.name ?? 'Admin'}. Manage your organisation's learning operations.`}
       />
 

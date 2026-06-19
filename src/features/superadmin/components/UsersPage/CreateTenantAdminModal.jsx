@@ -14,7 +14,7 @@ function CreateTenantAdminModal({open, onClose, onSuccess, tenants = []}) {
     setLoading(true);
     try {
       await createTenantAdmin(values);
-      message.success('Tenant admin created successfully.');
+      message.success('Organization admin created successfully.');
       form.resetFields();
       onSuccess?.();
     } catch (err) {
@@ -33,7 +33,7 @@ function CreateTenantAdminModal({open, onClose, onSuccess, tenants = []}) {
     <Modal
       open={open}
       onCancel={handleClose}
-      title='Create Tenant Admin'
+      title='Create Organization Admin'
       footer={null}
       destroyOnClose
     >

@@ -349,7 +349,7 @@ function CourseDetailPage() {
                 <span className='font-medium text-text1'>
                   {course.accessType === 'free_all' ? 'Free for All Users' :
                    course.accessType === 'paid_all' ? 'Paid for All Users' :
-                   course.accessType === 'paid_tenants' ? 'Paid for Users of Selected Tenant(s)' :
+                   course.accessType === 'paid_tenants' ? 'Paid for Users of Selected Organization(s)' :
                    'Free for All Users'}
                 </span>
               </Descriptions.Item>
@@ -722,7 +722,7 @@ function CourseDetailPage() {
             <Select>
               <Option value='free_all'>Free for All Users</Option>
               <Option value='paid_all'>Paid for All Users</Option>
-              <Option value='paid_tenants'>Paid for Users of Selected Tenant(s)</Option>
+              <Option value='paid_tenants'>Paid for Users of Selected Organization(s)</Option>
             </Select>
           </Form.Item>
 
@@ -739,7 +739,7 @@ function CourseDetailPage() {
           {accessType === 'paid_tenants' && (
             <Form.Item
               name='allowedTenants'
-              label='Allowed Tenant(s)'
+              label='Allowed Organization(s)'
               rules={[{required: true, message: 'Please select at least one organization'}]}
             >
               <Select mode='multiple' placeholder='Select organizations'>

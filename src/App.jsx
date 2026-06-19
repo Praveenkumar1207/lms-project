@@ -15,6 +15,7 @@ import {
   tenantAdminRoutes,
 } from './routes/appRoutes';
 import ProtectedRoute from './routes/protectedRoutes';
+import GuestRoute from './routes/guestRoute';
 import AuthLayout from './layouts/AuthLayout/AuthLayout';
 import DashboardLayout from './layouts/DashboardLayout/DashboardLayout';
 import {
@@ -67,7 +68,9 @@ function App() {
     <Routes>
       {renderRoutes(publicRoutes)}
 
-      <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
+      <Route element={<GuestRoute />}>
+        <Route element={<AuthLayout />}>{renderRoutes(authRoutes)}</Route>
+      </Route>
 
       {/* Super Admin — uses DashboardLayout */}
       <Route element={<ProtectedRoute roles={[ROLES.SUPERADMIN]} />}>

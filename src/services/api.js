@@ -28,6 +28,17 @@ api.interceptors.request.use(
 let authStore = null;
 let authActions = null;
 
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+const onRefreshed = (accessToken) => {
+  refreshSubscribers.map((cb) => cb(accessToken));
+};
+
+const addRefreshSubscriber = (cb) => {
+  refreshSubscribers.push(cb);
+};
+
 export const setAuthStore = (store, actions) => {
   authStore = store;
   authActions = actions;
@@ -42,6 +53,19 @@ api.interceptors.response.use(
       // Handle 401 Unauthorized (Token expiry)
       if (error.response?.status === 401 && !originalRequest._retry) {
         originalRequest._retry = true;
+
+        if (isRefreshing) {
+          // If a refresh is already happening, add this request to the queue
+          return new Promise((resolve) => {
+            addRefreshSubscriber((token) => {
+              originalRequest.headers.Authorization = `Bearer ${token}`;
+              resolve(api(originalRequest));
+            });
+          });
+        }
+
+        isRefreshing = true;
+
         try {
           const refreshToken = localStorage.getItem('refreshToken');
           if (refreshToken) {
@@ -59,10 +83,17 @@ api.interceptors.response.use(
             // Retry the original request
             api.defaults.headers.common['Authorization'] =
             `Bearer ${accessToken}`;
+            // Release the lock and process queued requests
+            isRefreshing = false;
+            onRefreshed(accessToken);
+            refreshSubscribers = [];
+
             return api(originalRequest);
           }
         } catch (refreshError) {
-        // If refresh fails, log the user out
+          // If refresh fails, log the user out
+          isRefreshing = false;
+          refreshSubscribers = [];
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
           if (authStore && authActions) {

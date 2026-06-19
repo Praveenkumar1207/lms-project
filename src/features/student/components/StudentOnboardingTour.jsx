@@ -115,7 +115,7 @@ function StudentOnboardingTour({onClose}) {
                 Welcome to Your Learning Workspace, <span className="text-primary">{user?.name || 'Learner'}</span>!
               </h3>
               <p className="text-text2 text-sm md:text-base max-w-md mx-auto mt-3">
-                We have built a state-of-the-art Multi-Tenant Learning Management Platform designed to give you a smooth, focused, and rewarding educational journey.
+                We have built a state-of-the-art Multi-Organization Learning Management Platform designed to give you a smooth, focused, and rewarding educational journey.
               </p>
             </div>
             <div className="bg-surface3/40 border border-white/5 rounded-xl px-5 py-4 w-full max-w-md text-left">

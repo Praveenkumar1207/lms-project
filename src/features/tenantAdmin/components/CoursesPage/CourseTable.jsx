@@ -233,7 +233,7 @@ function CourseTable({courses, loading, total, page, onPageChange, onStatusFilte
             <Select>
               <Option value='free_all'>Free for All Users</Option>
               <Option value='paid_all'>Paid for All Users</Option>
-              <Option value='paid_tenants'>Paid for Users of Selected Tenant(s)</Option>
+              <Option value='paid_tenants'>Paid for Users of Selected Organization(s)</Option>
             </Select>
           </Form.Item>
 
@@ -250,7 +250,7 @@ function CourseTable({courses, loading, total, page, onPageChange, onStatusFilte
           {publishAccessType === 'paid_tenants' && (
             <Form.Item
               name='allowedTenants'
-              label='Allowed Tenant(s)'
+              label='Allowed Organization(s)'
               rules={[{required: true, message: 'Please select at least one organization'}]}
             >
               <Select mode='multiple' placeholder='Select organizations'>

@@ -171,15 +171,15 @@ function AuditLogsPage() {
           <Form.Item name='targetType' label='Target Type' className='min-w-[150px]'>
             <Select placeholder='All Targets' allowClear>
               <Select.Option value='User'>User</Select.Option>
-              <Select.Option value='Tenant'>Tenant</Select.Option>
+              <Select.Option value='Tenant'>Organization</Select.Option>
               <Select.Option value='Course'>Course</Select.Option>
               <Select.Option value='Settings'>Settings</Select.Option>
             </Select>
           </Form.Item>
 
           {user?.role === 'superadmin' && (
-            <Form.Item name='tenantId' label='Tenant ID' className='min-w-[200px]'>
-              <Input placeholder='Filter by Tenant ID' />
+            <Form.Item name='tenantId' label='Organization ID' className='min-w-[200px]'>
+              <Input placeholder='Filter by Organization ID' />
             </Form.Item>
           )}
 

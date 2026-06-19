@@ -47,7 +47,7 @@ export const superadminRoutes = [
   },
   {
     path: SUPERADMIN_ROUTES.TENANT_NEW,
-    element: page('Super Admin', 'New Tenant', 'Create a tenant workspace.'),
+    element: page('Super Admin', 'New Organization', 'Create an organization workspace.'),
   },
   {
     path: SUPERADMIN_ROUTES.TENANT_DETAIL,
@@ -94,7 +94,7 @@ export const tenantAdminRoutes = [
   },
   {
     path: TENANT_ADMIN_ROUTES.USER_NEW,
-    element: page('Tenant Admin', 'New User', 'Invite a tenant user.'),
+    element: page('Organization Admin', 'New User', 'Invite an organization user.'),
   },
   {
     path: TENANT_ADMIN_ROUTES.COURSES,
@@ -122,7 +122,7 @@ export const tenantAdminRoutes = [
   },
   {
     path: TENANT_ADMIN_ROUTES.PROFILE,
-    element: page('Tenant Admin', 'Profile', 'Update your profile.'),
+    element: page('Organization Admin', 'Profile', 'Update your profile.'),
   },
   {
     path: TENANT_ADMIN_ROUTES.AUDIT_LOGS,

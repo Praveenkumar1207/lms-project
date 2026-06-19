@@ -65,7 +65,7 @@ function UserTable({users, loading, total, page, onPageChange, onRoleFilter, onR
           popupMatchSelectWidth={false}
         >
           <Option value='superadmin'>Super Admin</Option>
-          <Option value='tenantadmin'>Tenant Admin</Option>
+          <Option value='tenantadmin'>Organization Admin</Option>
           <Option value='teacher'>Teacher</Option>
           <Option value='student'>Student</Option>
         </Select>
@@ -87,7 +87,7 @@ function UserTable({users, loading, total, page, onPageChange, onRoleFilter, onR
       ),
     },
     {
-      title: 'Tenant',
+      title: 'Organization',
       dataIndex: ['tenantId', 'name'],
       key: 'tenant',
       render: (_, record) => (
