@@ -6,6 +6,22 @@ const asyncHandler = require('../utils/asyncHandler');
 // Handle student registration request
 const register = asyncHandler(async (req, res) => {
   const result = await authService.register(req.body);
+
+  const user = result.user;
+  const userName = user.name || user.email || 'Unknown User';
+
+  await auditService.logAction({
+    tenantId: user.tenantId || null,
+    userId: user.id,
+    userName: userName,
+    userRole: user.role || 'student',
+    action: 'USER_CREATE',
+    targetType: 'User',
+    targetId: user.id,
+    description: `User ${userName} (${user.email}) registered as ${user.role}.`,
+    req,
+  });
+
   return ApiResponse.success(
     res,
     result,
@@ -149,15 +165,17 @@ const googleLogin = asyncHandler(async (req, res) => {
   const result = await authService.googleLogin(idToken, tenantSlug);
 
   const user = result.user;
+  const userName = user.name || user.email || 'Unknown User';
+
   await auditService.logAction({
-    tenantId: user.tenantId,
+    tenantId: user.tenantId || null,
     userId: user.id,
-    userName: user.name,
-    userRole: user.role,
+    userName: userName,
+    userRole: user.role || 'student',
     action: 'USER_LOGIN',
     targetType: 'User',
     targetId: user.id,
-    description: `User ${user.name} (${user.email}) successfully logged in via Google OAuth.`,
+    description: `User ${userName} (${user.email}) successfully logged in via Google OAuth.`,
     req,
   });
 
