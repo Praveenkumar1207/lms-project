@@ -78,10 +78,10 @@ function LandingPage() {
   const features = [
     {
       icon: <SafetyOutlined className="text-2xl text-primary" />,
-      title: 'Secure Tenant Isolation',
+      title: 'Secure Organization Workspaces',
       description:
-        'Fully isolated schemas and resources per organization. ' +
-        'Zero cross-tenant data leakage with custom domain configurations.',
+        'Dedicated and secure learning environments for your organization. ' +
+        'Keep your courses and data completely private and branded.',
     },
     {
       icon: <BookOutlined className="text-2xl text-primary" />,
@@ -94,8 +94,8 @@ function LandingPage() {
       icon: <TeamOutlined className="text-2xl text-primary" />,
       title: 'Granular Role Controls',
       description:
-        'Tailored portals for Super Admin, Tenant Admin, Teacher, ' +
-        'and Student roles with clear permission boundaries.',
+        'Tailored portals for administrators, educators, ' +
+        'and learners with clear access boundaries.',
     },
     {
       icon: <SolutionOutlined className="text-2xl text-primary" />,
@@ -261,7 +261,7 @@ function LandingPage() {
                 'text-primary bg-primary/10 rounded-full border border-primary/20'
               }
             >
-              Next-Gen Multi-Tenant Platform
+              Next-Gen Learning Platform
             </span>
             <h1
               className={
@@ -272,7 +272,7 @@ function LandingPage() {
               Empower Your Organization With Modern Learning
             </h1>
             <p className="text-base md:text-lg text-text2 max-w-xl mb-8 leading-relaxed">
-              A production-grade platform providing seamless course authoring, secure tenant isolation,
+              A production-grade platform providing seamless course authoring, private organization workspaces,
               role-based controls, interactive assessments, and automated certificate issuance.
             </p>
             <div className="flex flex-wrap gap-4">
@@ -397,7 +397,7 @@ function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
             <div className="space-y-1">
               <div className="text-3xl md:text-4xl font-extrabold text-primary font-mono">100%</div>
-              <div className="text-xs uppercase tracking-wider text-text3 font-semibold">Tenant Data Isolation</div>
+              <div className="text-xs uppercase tracking-wider text-text3 font-semibold">Workspace Security</div>
             </div>
             <div className="space-y-1">
               <div className="text-3xl md:text-4xl font-extrabold text-primary font-mono">99.99%</div>
@@ -422,7 +422,7 @@ function LandingPage() {
             </h2>
             <p className="text-text2 text-sm md:text-base leading-relaxed">
               Every detail is engineered to support professional learning management,
-              strict organizational isolation, and rich content creation.
+              secure organization workspaces, and rich content creation.
             </p>
           </div>
 
@@ -473,7 +473,7 @@ function LandingPage() {
             Ready to Experience the Portal?
           </h2>
           <p className="text-text2 text-base md:text-lg max-w-xl mx-auto mb-8 leading-relaxed">
-            Configure your tenant, build beautiful course curriculums, and deliver verified
+            Configure your organization, build beautiful course curriculums, and deliver verified
             educational pathways today.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -512,7 +512,7 @@ function LandingPage() {
             </h2>
             <p className="text-text2 text-sm">
               Submit your details to request a dedicated
-              tenant organization. The Super Admin will review and approve your request.
+              organization workspace. The platform administrators will review and approve your request.
             </p>
           </div>
           <div className="bg-surface/60 border border-white/10 rounded-xl p-6 md:p-8 backdrop-blur-md shadow-2xl">
