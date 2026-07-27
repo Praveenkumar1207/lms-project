@@ -1,110 +1,105 @@
-# Multi-Tenant Learning Management System (LMS)
+# LMS Platform Backend
 
-A production-grade **Multi-Tenant Learning Management Platform** designed to allow independent organizations (tenants) to operate on shared infrastructure with complete logical isolation. 
-
-The platform supports four roles: Super Admin, Tenant Admin, Teacher (Educator), and Student (Learner).
+This is the backend service for the production-grade **Multi-Tenant Learning Management Platform (LMS)**. Built with **Node.js** and **Express.js**, it powers organizations (tenants), courses, assessments, progress tracking, auditing, and certification.
 
 ---
 
-## 🚀 Live Deployed Environments
+## 🚀 Tech Stack
 
-- **Frontend Client Interface:** [https://lms-frontend-tv3g.onrender.com/](https://lms-frontend-tv3g.onrender.com/)
-
----
-
-## 📚 Technical Documentation Suite
-
-For in-depth explanations of specific domains, refer to the documents in the [docs/](lms/docs) folder:
-
-| Document | Purpose |
-|----------|---------|
-| 🌐 [product_overview.md](./docs/product_overview.md) | High-level system overview, tech stack, and user roles |
-| 🛠️ [installation.md](./docs/installation.md) | Quickstart guide for setting up and running locally |
-| 📡 [api_reference.md](./docs/backend/api_reference.md) | REST API endpoints, routing tables, and request/response payloads |
-| 💾 [data_model.md](./docs/backend/data_model.md) | Mongoose collection structures, indexes, and relationships |
-| 🔑 [auth_flow.md](./docs/backend/auth_flow.md) | Custom JWT rotated tokens, authentication logic, and refresh cycles |
-| 👤 [user_guide.md](./docs/user_guide.md) | Multi-role user guides and functional workflows |
-| ☁️ [deployment.md](./docs/backend/deployment.md) | Cloud build instructions for Render, Vercel, and Atlas |
-| ⚠️ [error_handling.md](./docs/backend/error_handling.md) | Global error handling standards and status codes |
-| 🧩 [components.md](./docs/frontend/components.md) | Frontend layout, shell structure, and key UI components |
-| 🚦 [routing.md](./docs/frontend/routing.md) | React Router v6 guards, routes, and layout hierarchies |
-| 📦 [state.md](./docs/frontend/state.md) | Frontend state management, Redux slices, and context logic |
-| ✨ [features.md](./features.md) | Detailed capability lists for students, teachers, and admins |
-
----
-
-## 🛠️ Technology Stack
-
-- **Frontend Client:** React 19 (Vite compilation), Redux Toolkit (global state), Axios client (token interceptors), Tailwind CSS v4, and Ant Design component interfaces.
-- **Backend API Server:** Node.js, Express.js (v5), and Mongoose ODM.
-- **Database Tier:** MongoDB Atlas (NoSQL cloud hosting).
-- **Integrations:** Cloudinary CDN (signed media uploads), Brevo Node SDK (transactional email alerts), and `pdfkit` (completion certificate generator).
-- **Security:** Hashed rotating JWT access + refresh tokens, bcryptjs, Helmet headers, CORS filters, and Express rate-limiters.
+*   **Runtime**: Node.js
+*   **Web Framework**: Express.js
+*   **Database**: MongoDB Atlas with Mongoose ODM
+*   **Authentication**: JSON Web Token (JWT) — Access Tokens (15 min) + Refresh Tokens (7 days, rotated)
+*   **Media Storage**: Cloudinary (video upload, adaptive streaming, image storage)
+*   **Logging**: Centralized Winston Logger (logging to console and local files under `logs/`)
+*   **Validation**: `express-validator` middleware
 
 ---
 
 ## 📂 Project Structure
 
-```
-lms-workspace/
-├── lms-backend/                    # Node.js + Express API Server
-│   ├── config/                     # Configuration definitions
-│   ├── connections/                # MongoDB connections
-│   ├── controllers/                # Request parsing & responses
-│   ├── middleware/                 # Auth & tenant scope validations
-│   ├── models/                     # Mongoose database schemas
-│   ├── routes/                     # REST API routers
-│   ├── services/                   # Business logic layers (Quizzes, Brevo)
-│   ├── validations/                # Joi/express-validator schemas
-│   └── app.js                      # Server entry point
-│
-├── lms-frontend/                   # React 19 Client SPA
-│   ├── src/
-│   │   ├── app/                    # Redux store configuration
-│   │   ├── components/             # Reusable common UI widgets
-│   │   ├── features/               # Role-specific dashboard layouts
-│   │   ├── routes/                 # Nested SPA route tables
-│   │   ├── services/               # Axios API calling modules
-│   │   └── main.jsx                # Vite loader entry point
-│
-└── docs/                           # Markdown documentation suite
+The project follows a clean **Controller-Service-Model** architectural separation:
+
+```text
+lms-backend/
+├── config/             # Config variables loader (dotenv)
+├── connections/        # Database and Cloudinary client initializations
+├── controllers/        # Request handling and response dispatching (Max 50-100 lines)
+├── middleware/         # Auth verification, RBAC, tenant isolation, validation, and error middleware
+├── models/             # Mongoose Schemas (Tenant, User, Course, Enrolment, etc.)
+├── routes/             # Express routes grouped by resource (under v1Router)
+├── services/           # core business logic (auth, certificates, enrolments)
+├── utils/              # Helper utilities (PDF generation, slug generation, logger)
+├── validations/        # Route schemas using express-validator
+├── logs/               # Output error and combined winston logs (gitignored)
+├── app.js              # Express app bootstrap and startup logic
+└── seed.js             # Sandbox database seeding script
 ```
 
 ---
 
-## ⚡ Quick Start Cheat Sheet
+## 🔧 Installation & Setup
 
-For complete local parameters, review the [Installation Guide](./docs/installation.md).
+1.  Navigate to the backend directory:
+    ```bash
+    cd lms-backend
+    ```
 
-### 1. Database & Backend API Setup
-```bash
-cd lms-backend
-npm install
+2.  Install dependencies:
+    ```bash
+    npm install
+    ```
 
-# Seed default workspace settings, mock tenants, and role accounts
-npm run seed
-
-# Run the API server locally on port 5001
-npm run dev
-```
-
-### 2. Frontend Client Setup
-```bash
-cd ../lms-frontend
-npm install
-
-# Run Vite dev server locally on port 5173
-npm run dev
-
-# Or build and test the production preview server:
-npm run build && npm start
-```
+3.  Configure your environment variables. Create a `.env` file in the root of the backend directory using the provided `.env.example`:
+    ```ini
+    PORT=5000
+    NODE_ENV=development
+    MONGODB_URI=mongodb+srv://your_username:your_password@cluster.mongodb.net/database
+    JWT_ACCESS_SECRET=your_jwt_access_secret_key
+    JWT_REFRESH_SECRET=your_jwt_refresh_secret_key
+    JWT_ACCESS_EXPIRES_IN=15m
+    JWT_REFRESH_EXPIRES_IN=7d
+    CLOUDINARY_CLOUD_NAME=your_cloud_name
+    CLOUDINARY_API_KEY=your_api_key
+    CLOUDINARY_API_SECRET=your_api_secret
+    FRONTEND_URL=http://localhost:5173
+    GOOGLE_CLIENT_ID=your_google_client_id
+    BREVO_API_KEY=your_brevo_api_key
+    BREVO_SENDER_EMAIL=no-reply@yourlms.com
+    BREVO_SENDER_NAME="LMS Platform"
+    ```
 
 ---
 
-## 👥 Roles & Access Scopes
+## ⚙️ Available Scripts
 
-- **Super Admin:** Platform-wide oversight. Creates organization workspaces, resets passwords, and monitors platform metrics.
-- **Tenant Admin:** Organization workspace operations. Invites/invokes teachers & students, manages catalog publishing, and monitors organization audit logs.
-- **Teacher:** Content author. Builds course curriculums, uploads lectures, creates quizzes, grades attempts, and posts course announcements.
-- **Student:** Learner. Enrolls in courses, streams lecture videos, attempts quizzes, and downloads completion certificates.
+*   **Start Development Server** (Uses nodemon with hot-reloading):
+    ```bash
+    npm run dev
+    ```
+*   **Start Production Server**:
+    ```bash
+    npm start
+    ```
+*   **Clear and Seed Database**:
+    Purges all collections and inserts a default Super Admin (`admin@platform.com` / `admin@123`):
+    ```bash
+    npm run seed
+    ```
+*   **Lint Checks**:
+    ```bash
+    npm run lint
+    ```
+*   **Lint Autofix**:
+    ```bash
+    npm run lint:fix
+    ```
+
+---
+
+## 🔒 Security & Architecture Rules
+
+1.  **Multi-Tenant Isolation**: Every tenant resource contains a `tenantId`. Non-superadmin queries are scoped strictly to the requester's `tenantId`. Tenant isolation is enforced automatically via `requireTenantScopeMiddleware.js`.
+2.  **Centralized Error Handling**: Uncaught runtime errors are forwarded to `middleware/errorMiddleware.js`. Services throw custom `ApiError` instances.
+3.  **Password Safety**: Passwords are automatically hashed with `bcryptjs` (10 rounds) using Mongoose pre-save hooks.
+4.  **Logging**: `logger.info`, `logger.warn`, and `logger.error` are utilized throughout the codebase. Log dumps are written to `logs/combined.log` and `logs/error.log`.
